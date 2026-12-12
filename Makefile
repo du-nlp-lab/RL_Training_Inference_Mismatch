@@ -48,6 +48,7 @@ new-figure:
 test:
 	$(PY) -m pytest tests -q
 	node tests/test_charts.cjs
+	node tests/test_equations.cjs
 
 check: test
 	$(PY) scripts/build_figures.py --check
