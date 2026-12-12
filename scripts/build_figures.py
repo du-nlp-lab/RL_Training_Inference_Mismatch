@@ -49,7 +49,10 @@ def run(cmd: list[str], cwd: Path, env: dict | None = None, check: bool = False)
 
 
 def digest(tex: Path) -> str:
-    return hashlib.sha1(tex.read_bytes() + b"\0" + PREAMBLE.read_bytes()).hexdigest()
+    """Hash of a figure's source and the shared preamble, line endings normalised: a Windows checkout (CRLF) and
+    CI (LF) must agree on whether a figure is up to date."""
+    text = lambda p: p.read_bytes().replace(b"\r\n", b"\n")  # noqa: E731
+    return hashlib.sha1(text(tex) + b"\0" + text(PREAMBLE)).hexdigest()
 
 
 def load_manifest() -> dict:
