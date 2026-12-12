@@ -3,9 +3,28 @@
 "use strict";
 const assert = require("assert");
 const path = require("path");
-const { fitScale, connectorPath, switchRowFor } = require(path.join(__dirname, "..", "website", "static", "js", "equations.js"));
+const { fitScale, connectorPath, switchRowFor, labelPad, settleMs, contentWidth } = require(path.join(__dirname, "..", "website", "static", "js", "equations.js"));
 
 const tests = {
+  "contentWidth: the room inside a box is its width less its side padding"() {
+    assert.strictEqual(contentWidth(400, "48px", "48px"), 304);
+    assert.strictEqual(contentWidth(400, "0px", ""), 400);
+  },
+  "settleMs: the draw-in ends after the last label (parts only)"() {
+    assert.strictEqual(settleMs(3, 0), 1010);
+    assert.strictEqual(settleMs(10, 0), 1850);
+  },
+  "settleMs: with boxes, after the connectors are drawn"() {
+    assert.strictEqual(settleMs(0, 2), 1400);
+    assert.strictEqual(settleMs(1, 6), 1570);
+  },
+  "labelPad: room for labels that hang past the equation, scaled"() {
+    assert.deepStrictEqual(labelPad({ left: 100, right: 400 }, { left: 70, right: 460 }, 1), { l: 34, r: 64 });
+    assert.deepStrictEqual(labelPad({ left: 100, right: 400 }, { left: 70, right: 460 }, 0.5), { l: 19, r: 34 });
+  },
+  "labelPad: labels inside the equation need only the base gap"() {
+    assert.deepStrictEqual(labelPad({ left: 100, right: 400 }, { left: 120, right: 380 }, 1), { l: 4, r: 4 });
+  },
   "fitScale: 1 when the equation fits"() {
     assert.strictEqual(fitScale(500, 600), 1);
     assert.strictEqual(fitScale(600, 600), 1);

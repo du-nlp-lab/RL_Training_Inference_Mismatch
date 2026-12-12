@@ -1,0 +1,10 @@
+{#- Website layout of figures/src/06_sampling_source.tex: its two rows side by side. rows comes from the .tex
+    array (eqfig.array_rows): each heading and equation is the source's own, braces and labels included. -#}
+<div class="eq-stage eq-compare">
+  {%- for head, tex in rows %}
+  <div class="eq-col">
+    <div class="eq-col-head">{{ head | e }}</div>
+    <div class="eq-main">{{ m(tex, True) }}</div>
+  </div>
+  {%- endfor %}
+</div>

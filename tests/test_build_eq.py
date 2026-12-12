@@ -81,6 +81,36 @@ def test_handmade_figures_render(page):
     assert not page.math.errors
 
 
+@needs_node
+def test_sampling_source_is_side_by_side(page):
+    fig = render(page, "06_sampling_source").find("figure")
+    cols = fig.select(".eq-compare > .eq-col")
+    assert [c.select_one(".eq-col-head").get_text(strip=True) for c in cols] == \
+        ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
+    assert all(c.select_one(".eq-main .katex") is not None for c in cols)
+    assert len(fig.select("[data-eq-part]")) == 2 and "tokens from the sampler" in fig.get_text()
+    assert not page.math.errors
+
+
+@needs_node
+def test_score_mean_is_side_by_side(page):
+    fig = render(page, "07_score_mean").find("figure")
+    cols = fig.select(".eq-compare > .eq-col")
+    assert [c.select_one(".eq-col-head").get_text(strip=True) for c in cols] == \
+        ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
+    assert "cancels" in cols[0].get_text() and "lean toward the sampler" in cols[1].get_text()
+    assert len(fig.select("[data-eq-part]")) == 2 and not page.math.errors
+
+
+@needs_node
+def test_definition_splits_at_qquad_so_it_can_wrap(page):
+    fig = render(page, "12_cispo_objective").find("figure")
+    pieces = fig.select(".eq-def .eq-def-math")
+    assert len(pieces) == 2 and pieces[0].parent == pieces[1].parent
+    assert "clip" in pieces[0].get_text() and "clip" not in pieces[1].get_text()
+    assert not page.math.errors
+
+
 def test_unconvertible_falls_back_to_svg(page, monkeypatch):
     monkeypatch.setattr(eqfig, "convert", lambda src: None)
     soup = render(page, "09_is_identity")

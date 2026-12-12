@@ -1,0 +1,11 @@
+{#- Website layout of figures/src/07_score_mean.tex: its two lines side by side, like "where the tokens come from"
+    (06_sampling_source), under the same two headings. rows: the .tex aligned lines (eqfig.aligned_rows). -#}
+{%- set heads = ["On-Policy (Trainer = Sampler)", "Real RL Systems"] %}
+<div class="eq-stage eq-compare">
+  {%- for tex in lines %}
+  <div class="eq-col">
+    <div class="eq-col-head">{{ heads[loop.index0] }}</div>
+    <div class="eq-main">{{ m(tex, True) }}</div>
+  </div>
+  {%- endfor %}
+</div>

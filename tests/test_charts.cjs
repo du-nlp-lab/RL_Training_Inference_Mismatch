@@ -99,7 +99,19 @@ const tests = {
     assert.deepStrictEqual(layout.xaxis2.domain, [0, 1]);
     assert.ok(layout.yaxis.domain[0] > layout.yaxis2.domain[1], "first subplot above the second");
     assert.strictEqual(layout.meta.stacked, 2);
-    assert.ok(layout.yaxis.domain[0] - layout.yaxis2.domain[1] >= 0.25, "room for an axis title and the next title");
+    const plotPx = layout.height - layout.margin.t - layout.margin.b;
+    const gapPx = (layout.yaxis.domain[0] - layout.yaxis2.domain[1]) * plotPx;
+    assert.ok(gapPx >= 80 && gapPx <= 130, `gap ${gapPx}px: room for an axis title and the next title, no dead space`);
+  },
+
+  "narrow screens: a bars-only panel is shorter than a curve panel"() {
+    const spec = { size: [13, 4], axes: [
+      axes({ domain: [0.05, 0.55, 0.1, 0.9], title: "Training", lines: [line()] }),
+      axes({ domain: [0.65, 0.95, 0.1, 0.9], title: "Final", bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#d4a017", alpha: 1, label: null }] })] };
+    const { layout } = toPlotly(spec, { dark: false, narrow: true });
+    const h1 = layout.yaxis.domain[1] - layout.yaxis.domain[0], h2 = layout.yaxis2.domain[1] - layout.yaxis2.domain[0];
+    assert.ok(h2 < h1 * 0.75, `bar panel ${h2} vs curve panel ${h1}`);
+    assert.ok(layout.height > 0 && layout.height < 760, `total height ${layout.height}`);
   },
 
   "narrow screens: legend below everything, no tiny value labels, flat category labels"() {

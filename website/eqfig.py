@@ -79,6 +79,9 @@ def group(s: str, i: int) -> tuple[str, int]:
     raise Unknown("unbalanced braces")
 
 
+OVER_GAP = r"\rule[-1em]{0pt}{1em}"   # depth under an over-label: lifts it clear of sums' upper limits
+
+
 def label_tex(label: str) -> str:
     lines = [ln.strip() for ln in re.split(r"\\\\", label)]
     if len(lines) == 1:
@@ -119,6 +122,8 @@ def expand(tex: str, parts: list[Part], marks: set[str], plain: bool) -> str:
                 expr = inner if coloured else rf"{{\color{{black}}{inner}}}"
                 script = "_" if where == "under" else "^"
                 lab = rf"\htmlData{{eq-label={part.n}}}{{{label_tex(label)}}}"
+                if where == "over":
+                    lab += OVER_GAP
                 out.append(rf"\htmlData{{eq-part={part.n}, eq-color={color}}}"
                            rf"{{{{\color{{{color}}}\{where}brace{{{expr}}}{script}{{\mathclap{{{lab}}}}}}}}}")
         i = j
@@ -229,3 +234,51 @@ def marked_main(src: str) -> str | None:
         return expand(math_of(text), [], set(), plain=False)
     except Unknown:
         return None
+
+
+def _split_top(s: str, sep: re.Pattern) -> list[str]:
+    """Split s at matches of sep that are outside braces."""
+    out, depth, start, j = [], 0, 0, 0
+    while j < len(s):
+        m = sep.match(s, j) if depth == 0 else None
+        if m:
+            out.append(s[start:j])
+            start = j = m.end()
+            continue
+        c = s[j]
+        if c == "\\":
+            j += 2
+            continue
+        depth += (c == "{") - (c == "}")
+        j += 1
+    out.append(s[start:])
+    return out
+
+
+def array_rows(main: str) -> list[tuple[str, str]] | None:
+    """A two-column array of '\\text{heading:} & equation' rows (Fig. "where the tokens come from") as
+    [(heading, equation)], so the website can show the rows side by side; None for any other shape."""
+    m = re.fullmatch(r"\\begin\{array\}\{\w+\}(.*)\\end\{array\}", main.strip(), re.S)
+    if not m:
+        return None
+    rows = []
+    for row in _split_top(m.group(1), re.compile(r"\\\\(\[[^\]]*\])?")):
+        if not row.strip():
+            continue
+        cells = _split_top(row, re.compile("&"))
+        head = re.fullmatch(r"\s*\\text\{([^{}]*)\}(?:\s*\\q?quad)*\s*", cells[0]) if len(cells) == 2 else None
+        if not head:
+            return None
+        rows.append((head.group(1).strip().rstrip(":").strip(), cells[1].strip()))
+    return rows or None
+
+
+def aligned_rows(main: str) -> list[str] | None:
+    """The lines of an aligned block (Fig. "why the mismatch matters"), each a whole equation without its '&',
+    so the website can show them side by side; None for any other shape."""
+    m = re.fullmatch(r"\\begin\{aligned\}(.*)\\end\{aligned\}", main.strip(), re.S)
+    if not m:
+        return None
+    rows = ["".join(_split_top(row, re.compile("&"))).strip()
+            for row in _split_top(m.group(1), re.compile(r"\\\\(\[[^\]]*\])?"))]
+    return [r for r in rows if r] or None

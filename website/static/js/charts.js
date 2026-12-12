@@ -94,6 +94,12 @@
     var narrow = !!(opts && opts.narrow);
     var stacked = narrow && (spec.axes || []).length > 1;
     var ax = spec.axes || [];
+    // phones: panels one above the other, sized in pixels (a curve panel is taller than a bars-only one)
+    var STACK_GAP = 100, panelPx = ax.map(function (a) {
+      var curve = (a.fills || []).length || (a.lines || []).some(function (l) { return l.ref === "data"; });
+      return curve ? 260 : 170;
+    });
+    var stackPx = panelPx.reduce(function (s, v) { return s + v; }, 0) + STACK_GAP * Math.max(0, ax.length - 1);
     var xs = [], ys = [];
     ax.forEach(function (a) { xs.push(a.domain[0], a.domain[1]); ys.push(a.domain[2], a.domain[3]); });
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -129,8 +135,10 @@
       }
       xa.range = range(a.xlim, a.xscale); ya.range = range(a.ylim, a.yscale);
       if (stacked) {                            // phones: subplots one above the other, full width
-        var n = ax.length, gap = 0.3, h = (1 - gap * (n - 1)) / n, top = 1 - k * (h + gap);
-        xa.domain = [0, 1]; ya.domain = [top - h, top];
+        var above = 0;
+        for (var j = 0; j < k; j++) above += panelPx[j] + STACK_GAP;
+        var top = 1 - above / stackPx;
+        xa.domain = [0, 1]; ya.domain = [Math.max(0, top - panelPx[k] / stackPx), top];
       }
       if (narrow) { xa.tickangle = 0; xa.tickfont.size = 10; ya.tickfont.size = 10; }
       if (a.xticks) { xa.tickvals = a.xticks.map(function (t) { return t[0]; }); xa.ticktext = a.xticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
@@ -278,6 +286,7 @@
       layout.legend.yref = "container"; layout.legend.y = 0; layout.legend.yanchor = "bottom";
       layout.margin.b = showLegend ? 132 : 56; layout.margin.l = 52; layout.margin.r = 8;
     }
+    if (stacked) layout.height = stackPx + layout.margin.t + layout.margin.b;
     return { data: data, layout: layout };
   }
 
@@ -342,9 +351,9 @@
                  toImageButtonOptions: { format: "png", scale: 2 } };
 
   function narrow(el) { return (el.clientWidth || 720) < 560; }
-  function heightFor(box, spec, meta) {
+  function heightFor(box, spec, meta, layout) {
     var w = box.clientWidth || 720, s = spec.size || [8, 4];
-    if (meta && meta.stacked) return Math.round(meta.stacked * Math.max(250, w * 0.66) / 0.7 + 150);
+    if (meta && meta.stacked && layout && layout.height) return layout.height;   // set by toPlotly in pixels
     if (w < 560) return Math.round(Math.max(330, w * 0.8) + 120);
     var h = w * (s[1] / s[0]) + 70;
     return Math.round(Math.max(300, Math.min(h, 560)));
@@ -376,7 +385,7 @@
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", (entry.img && entry.img.alt) || "Interactive plot");
       entry.el.insertBefore(box, entry.el.firstChild);
-      fig.layout.height = heightFor(entry.el, entry.spec, fig.layout.meta);
+      fig.layout.height = heightFor(entry.el, entry.spec, fig.layout.meta, fig.layout);
       box.style.height = fig.layout.height + "px";   // responsive Plotly sizes itself to its container
       var initial = reduceMotion ? fig.data : startState(fig.data);
       return Plotly.newPlot(box, initial, fig.layout, CONFIG).then(function () {

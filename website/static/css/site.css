@@ -37,7 +37,8 @@
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-code: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --measure: 56rem;            /* ONE column: text, figures, code, outputs and tables share it */
+  --measure: 56rem;            /* ONE column: figures, code, outputs and tables share it */
+  --prose: 40rem;              /* running text stays narrower inside it (about 85 characters a line) */
   --sidebar: 18rem;
   --topbar: 3.25rem;
   --radius: 10px;
@@ -159,6 +160,7 @@ img { max-width: 100%; height: auto; }
   max-width: var(--measure); margin-right: auto;
   margin-left: clamp(0px, (100% - var(--measure)) / 2, 3rem);
 }
+.notebook > .md-cell > :is(p, ul, ol, blockquote, dl, h3, h4):not(:has(.katex-display, table, figure)) { max-width: var(--prose); }
 
 /* ───────────── sidebar ───────────── */
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); font-family: var(--font-ui); }
@@ -580,6 +582,7 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
   background: radial-gradient(40rem 16rem at 20% 30%, var(--glow), transparent 70%),
               radial-gradient(26rem 12rem at 70% 10%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 70%);
 }
+@media (max-width: 640px) { .hero::before { inset: -2rem 0 auto 0; } }   /* no sideways scroll on phones */
 .title { font-family: var(--font-text); font-size: clamp(2.2rem, 4.6vw, 3.3rem); font-weight: 700; letter-spacing: -.022em; line-height: 1.08; }
 .title { background: linear-gradient(135deg, var(--heading) 30%, color-mix(in srgb, var(--accent) 75%, var(--heading)));
          -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -660,6 +663,7 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
 .toc-part > ol a { font-size: .79rem; color: var(--text-2); }
 .toc-part > ol a .h-num { flex: none; min-width: 1.9rem; font-family: var(--font-code); font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .toc-part > ol a.active .h-num { color: var(--accent); }
+.toc-part > ol a:not(:has(.h-num)) { padding-left: calc(.7rem + 1.9rem + .5rem); }   /* line up with numbered entries */
 @media (prefers-reduced-motion: no-preference) {
   .toc-part > ol { animation: toc-open .3s ease both; }
   .toc a:hover { transform: translateX(2px); }
@@ -700,7 +704,7 @@ details.code-fold > summary:hover { border-color: var(--ring); }
   position: absolute; top: .55rem; left: .7rem; z-index: 2; display: inline-flex; align-items: center; gap: .35rem;
   padding: .22rem .65rem .22rem .5rem; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px);
-  font: 500 .74rem var(--font-text); color: var(--text-2); opacity: .0; transition: opacity .2s, color .2s, border-color .2s;
+  font: 500 .74rem var(--font-text); color: var(--text-2); opacity: .6; transition: opacity .2s, color .2s, border-color .2s;
 }
 .output-chart:hover .chart-replay, .chart-replay:focus-visible, .chart-replay.is-playing { opacity: 1; }
 .chart-replay:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
@@ -742,7 +746,7 @@ details.code-fold > summary:hover { border-color: var(--ring); }
   .output-chart::after { display: none; }
   .topbar { gap: .5rem; padding: 0 .6rem; }
   .actions { gap: 0; padding: .12rem; }
-  .icon-btn, .pill { height: 1.85rem; min-width: 1.85rem; padding: 0 .35rem; }
+  .icon-btn, .pill { height: 2.75rem; min-width: 2.75rem; padding: 0 .35rem; }   /* 44px to tap */
   .logo { width: 1.7rem; height: 1.7rem; }
   .brand { gap: .45rem; }
   .brand-short { font-size: .92rem; }
@@ -785,14 +789,41 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
   opacity: .55;
 }
 .eq-live figcaption { max-width: 44rem; margin: .85rem auto 0; }
+/* the card hugs its equation (labels are zero-width in KaTeX, hence the floor) instead of spanning the column */
+.eq-live .eq-stage { width: fit-content; min-width: min(100%, 30rem); max-width: 100%; margin-inline: auto; padding-inline: 2rem; box-sizing: border-box; }
+.eq-live .eq-stage.eq-family { width: auto; }
+
+/* "where the tokens come from": the two cases side by side, a rule between them; stacked on phones */
+.eq-live .eq-compare { display: grid; grid-template-columns: 1fr auto 1fr; padding: 1.25rem 1rem 1.2rem; }
+.eq-live .eq-compare::after { content: ""; grid-row: 1; grid-column: 2; width: 1px; margin: 0 1rem; background: var(--border); }
+.eq-live .eq-compare > .eq-col:first-child { grid-column: 1; }
+.eq-live .eq-compare > .eq-col:last-child { grid-column: 3; grid-row: 1; }
+.eq-live .eq-col { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.eq-live .eq-col-head { font: 600 .8rem/1.3 var(--font-text); letter-spacing: .02em; color: var(--muted); margin-bottom: 1rem; }
+.eq-live .eq-col .eq-main { width: 100%; box-sizing: border-box; padding-inline: 3rem; }   /* room for the labels; JS sets it exactly */
+.eq-js .eq-live .eq-col .eq-main { width: auto; max-width: 100%; }
+@media (max-width: 640px) {
+  .eq-live .eq-compare { grid-template-columns: 1fr; }
+  .eq-live .eq-compare::after { grid-row: 2; grid-column: 1; width: auto; height: 1px; margin: 1.1rem 0; }
+  .eq-live .eq-compare > .eq-col:last-child { grid-column: 1; grid-row: 3; }
+}
 
 /* the equation: a touch larger than the text, labels in the text font */
 .eq-live .eq-main { --eq-scale: 1; position: relative; z-index: 1; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
-.eq-live .katex-display { background: none; }                /* no scroll-shadow card inside the figure card */
+.eq-live .katex-display { background: none; }
+.eq-live .katex-mathml { left: 0; top: 0; }       /* the hidden screen-reader copy must not make the box scroll */
+/* \mathclap labels: KaTeX leaves the label's box half a width to the right of the text; centre the box itself */
+.eq-live .clap > .inner { transform: translateX(-50%); }
+.eq-live .clap > .inner > span { margin-left: 0; margin-right: 0; }                /* no scroll-shadow card inside the figure card */
 .eq-live .eq-main .katex-display { margin: 0; overflow: visible; }
 .eq-live .eq-main .katex { font-size: calc(1.3em * var(--eq-scale)); }
 .eq-live .eq-def-math { --eq-scale: 1; overflow-x: auto; overflow-y: hidden; }
+.eq-js .eq-live .eq-main, .eq-js .eq-live .eq-def-math { overflow-x: hidden; }
+/* a scrollbar only when fit-to-width says the equation is wider than it can shrink (equations.js adds .eq-scrolls) */
+.eq-js .eq-live .eq-main.eq-scrolls, .eq-js .eq-live .eq-def-math.eq-scrolls { overflow-x: auto; }
 .eq-live .eq-def-math .katex-display { margin: 0; }
+.eq-live .eq-def-maths { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem 2rem; }   /* pieces of a definition: a row, wrapping on phones */
+.eq-live .eq-def-maths > .eq-def-math { min-width: 0; max-width: 100%; }
 .eq-live .eq-def-math .katex { font-size: calc(1.08em * var(--eq-scale)); }
 /* the plain words of a label (class exactly "mord"); math inside a label keeps the math font */
 .eq-live [data-eq-label] .text > [class="mord"], .eq-live [data-eq-label] .text > .sizing { font-family: var(--font-text); font-weight: 500; letter-spacing: 0; }
@@ -815,7 +846,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-live .eq-defs.above { margin-bottom: 1.6rem; }
 .eq-live .eq-defs.below { margin-top: 1.6rem; }
 .eq-live .eq-def {
-  max-width: 100%; padding: .5rem .85rem; border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent);
+  max-width: 100%; min-width: 0; box-sizing: border-box; padding: .5rem .85rem; border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent);
   border-radius: 10px; background: color-mix(in srgb, var(--c) 4%, var(--surface)); cursor: default; outline: none;
   transition: border-color .2s, background-color .2s, opacity .2s, box-shadow .2s, transform .2s;
 }
@@ -839,6 +870,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-anim .eq-live.eq-in .eq-links path { stroke-dashoffset: 0; transition: stroke-dashoffset .8s ease .6s, stroke .2s, stroke-width .2s; }
 .eq-anim .eq-live.eq-in .eq-links path:not(.is-on) { stroke-dasharray: 4 4; transition-delay: 0s; }
 .eq-anim .eq-live.eq-focus .eq-def:not(.is-on) { opacity: .45; }
+.eq-anim .eq-live.eq-settled [data-eq-label], .eq-anim .eq-live.eq-settled .eq-def { transition-delay: 0s; }   /* hover answers at once */
 
 /* "one family": the weight table and the switch */
 .eq-family .eq-def.eq-table { text-align: left; padding: .65rem .95rem .7rem; }
@@ -858,7 +890,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-family .eq-defs { align-items: flex-start; }
 
 /* the RL system diagram (sampler ⇄ trainer) */
-.rl-system { display: grid; grid-template-columns: 1fr minmax(8.5rem, .8fr) 1fr; grid-template-rows: auto auto; align-items: center; gap: .9rem 0; font-family: var(--font-text); }
+.rl-system { display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: auto auto; align-items: center; gap: .9rem 0; font-family: var(--font-text); }
 .rl-engine { padding: .9rem 1rem; border: 1.5px solid var(--c); border-radius: 14px; background: color-mix(in srgb, var(--c) 7%, var(--surface)); line-height: 1.35; }
 .rl-sampler { --c: var(--eq-sampler); } .rl-trainer { --c: var(--eq-learner); }
 .rl-name { font-weight: 700; letter-spacing: .08em; color: var(--c); }
@@ -871,8 +903,13 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .rl-track::before { content: ""; position: absolute; left: 0; right: 8px; top: 5px; height: 2px; border-radius: 2px; background: var(--c); }
 .rl-track::after { content: ""; position: absolute; right: 0; top: 1px; border: 5px solid transparent; border-left: 9px solid var(--c); border-right: 0; }
 .rl-fwd { --c: var(--eq-sampler); }
-.rl-back { --c: var(--eq-learner); grid-column: 1 / -1; padding: 0 12%; }
-.rl-back .rl-track { transform: scaleX(-1); }
+/* the way back, as in the TikZ figure: down from the trainer, across, up into the sampler (column centres: 1/5.6) */
+.rl-back { --c: var(--eq-learner); grid-column: 1 / -1; position: relative; margin: -.9rem 17.857% 0; padding-top: 2.6rem; }
+.rl-loop { position: absolute; left: 0; right: 0; top: 10px; height: 22px; border: 2px solid var(--c); border-top: 0; border-radius: 0 0 12px 12px; }
+.rl-loop::before { content: ""; position: absolute; right: -2px; top: -10px; width: 2px; height: 10px; background: var(--c); }
+.rl-loop::after { content: ""; position: absolute; left: -7px; top: -10px; border: 6px solid transparent; border-bottom: 10px solid var(--c); border-top: 0; }
+.rl-back .rl-track { position: absolute; left: 12px; right: 12px; top: 25px; width: auto; transform: scaleX(-1); }
+.rl-back .rl-track::before, .rl-back .rl-track::after { display: none; }
 .rl-track i { position: absolute; top: 2px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .eq-anim .eq-onscreen .rl-track i { animation: rl-dot 2.4s linear infinite; }
@@ -895,14 +932,19 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
   .rl-link .rl-track::before { left: 5px; right: auto; top: 0; bottom: 8px; width: 2px; height: auto; }
   .rl-link .rl-track::after { left: 1px; right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top: 9px solid var(--c); border-bottom: 0; }
   .rl-link .rl-track i { left: 2px; top: 0; }
-  .rl-back { padding: 0 6%; }
+  .rl-back { margin: 0; padding: 0; flex-direction: row; justify-content: center; gap: .55rem; }
+  .rl-loop { display: none; }
+  .rl-back .rl-track { position: relative; left: auto; right: auto; top: auto; width: 12px; height: 34px; flex: none; transform: scaleY(-1); }
+  .rl-back .rl-track::before { display: block; left: 5px; right: auto; top: 0; bottom: 8px; width: 2px; height: auto; }
+  .rl-back .rl-track::after { display: block; left: 1px; right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top: 9px solid var(--c); border-bottom: 0; }
+  .rl-back .rl-track i { left: 2px; top: 0; }
   .eq-live .eq-links { display: none; }        /* boxes wrap into a column: the highlight links them instead */
   .eq-live .eq-scroll-hint { display: block; }
   .eq-family .eq-weights tbody { display: grid; grid-template-columns: auto 1fr; }
   .eq-family .eq-weights tr { display: contents; }
   .eq-family .eq-weights th:empty, .eq-family .eq-weights td:empty { display: none; }
   @keyframes rl-dot-v { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { top: 22px; opacity: 0; } }
-  .eq-anim .eq-onscreen .rl-link .rl-track i { animation-name: rl-dot-v; }
+  .eq-anim .eq-onscreen .rl-link .rl-track i, .eq-anim .eq-onscreen .rl-back .rl-track i { animation-name: rl-dot-v; }
 }
 @media print {
   .eq-anim .eq-live [data-eq-label], .eq-anim .eq-live .eq-def { opacity: 1 !important; transform: none !important; }

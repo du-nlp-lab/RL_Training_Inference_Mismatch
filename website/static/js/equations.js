@@ -13,6 +13,24 @@
     return Math.max(floor, boxW / contentW);
   }
 
+  // Side padding that keeps zero-width labels hanging past the equation inside its box, so the card grows to hold
+  // them instead of scrolling. base, ink: {left, right} of the equation and of equation + labels; s: the scale.
+  function labelPad(base, ink, s) {
+    return { l: Math.round(Math.max(0, base.left - ink.left) * s) + 4, r: Math.round(Math.max(0, ink.right - base.right) * s) + 4 };
+  }
+
+  // The width a box gives its content (clientWidth counts the padding; the labels' room is not the equation's).
+  function contentWidth(clientW, padL, padR) {
+    return clientW - (parseFloat(padL) || 0) - (parseFloat(padR) || 0);
+  }
+
+  // When the draw-in (site.css) is over, in ms: labels rise at .15s + i*.12s, boxes at .35s + i*.12s, each for .5s;
+  // connectors draw from .6s for .8s. After it, .eq-settled drops those delays so hover answers at once.
+  function settleMs(nParts, nDefs) {
+    var end = Math.max(0.15 + nParts * 0.12 + 0.5, nDefs ? Math.max(0.35 + nDefs * 0.12 + 0.5, 1.4) : 0);
+    return Math.round(end * 1000);
+  }
+
   // A cubic from the definition box to the term it defines. Rects are {x, y, w, h} in the stage's coordinates.
   function connectorPath(from, to, side) {
     var x1 = from.x + from.w / 2, x2 = to.x + to.w / 2, y1, y2;
@@ -34,7 +52,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { fitScale: fitScale, connectorPath: connectorPath, switchRowFor: switchRowFor };
+    module.exports = { fitScale: fitScale, labelPad: labelPad, settleMs: settleMs, contentWidth: contentWidth, connectorPath: connectorPath, switchRowFor: switchRowFor };
     return;
   }
 
@@ -134,8 +152,15 @@
       var k = box.querySelector(".katex-display > .katex, .katex");
       if (!k) return;
       box.style.setProperty("--eq-scale", 1);
+      var hug = box.classList.contains("eq-main") && box.parentNode.classList.contains("eq-stage");
+      var col = box.classList.contains("eq-main") && box.parentNode.classList.contains("eq-col");   // side by side
+      if (hug || col) { box.style.paddingLeft = ""; box.style.paddingRight = ""; }
       // labels are zero-width (\mathclap) and hang out sideways: measure the whole ink
-      var left = Infinity, right = -Infinity;
+      var left = Infinity, right = -Infinity, bl = Infinity, br = -Infinity;
+      Array.prototype.forEach.call(k.querySelectorAll(".katex-html > .base"), function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) { bl = Math.min(bl, r.left); br = Math.max(br, r.right); }
+      });
       // .katex is a full-width block in display mode: measure its .base runs (the ink), plus the labels
       Array.prototype.slice.call(k.querySelectorAll(".katex-html > .base"))
         .concat(Array.prototype.slice.call(box.querySelectorAll("[data-eq-label]"))).forEach(function (el) {
@@ -143,9 +168,28 @@
         if (r.width) { left = Math.min(left, r.left); right = Math.max(right, r.right); }
       });
       var floor = root.innerWidth < 640 ? 0.74 : 0.62;     // phones: keep it readable and let it scroll
-      var s = fitScale(right - left + 8, box.clientWidth, floor);
+      var bs = root.getComputedStyle(box);
+      var avail = contentWidth(box.clientWidth, bs.paddingLeft, bs.paddingRight);
+      if (hug) {             // the card hugs its equation: the room it may take is the figure's, less the card's sides
+        var cs = root.getComputedStyle(box.parentNode);
+        avail = box.parentNode.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+          - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      }
+      if (col) {                 // side by side: the figure's room, less the card's sides and the rule, shared out
+        var stage = box.parentNode.parentNode, ss = root.getComputedStyle(stage), rule = root.getComputedStyle(stage, "::after");
+        var n = stage.querySelectorAll(".eq-col").length;
+        var inner = stage.parentNode.clientWidth - parseFloat(ss.paddingLeft) - parseFloat(ss.paddingRight)
+          - parseFloat(ss.borderLeftWidth) - parseFloat(ss.borderRightWidth);
+        var stacked = root.getComputedStyle(stage).gridTemplateColumns.split(" ").length < 3;
+        avail = stacked ? inner : (inner - (parseFloat(rule.width) || 0) - parseFloat(rule.marginLeft || 0) - parseFloat(rule.marginRight || 0)) / n;
+      }
+      var s = fitScale(right - left + 8, avail, floor);
       box.style.setProperty("--eq-scale", s);
-      box.classList.toggle("eq-scrolls", (right - left) * s > box.clientWidth + 1);
+      if ((hug || col) && isFinite(bl)) {
+        var pad = labelPad({ left: bl, right: br }, { left: left, right: right }, s);
+        box.style.paddingLeft = pad.l + "px"; box.style.paddingRight = pad.r + "px";
+      }
+      box.classList.toggle("eq-scrolls", (right - left) * s > avail + 1);
     });
   };
 
@@ -185,7 +229,16 @@
       self.focus(self.pinned);
     });
     fig.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { self.pinned = null; self.focus(null); }
+      if (e.key === "Escape") { self.pinned = null; self.focus(null); return; }
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-eq-part], .eq-def[data-eq-target]")) {
+        e.preventDefault();                                   // like a click: pin it, again to unpin
+        var key = keyOf(e.target);
+        self.pinned = key && key !== self.pinned ? key : null;
+        self.focus(self.pinned || key);
+      }
+    });
+    doc.addEventListener("click", function (e) {            // a tap anywhere else lets go
+      if (self.pinned && !fig.contains(e.target)) { self.pinned = null; self.focus(null); }
     });
     var main = fig.querySelector(".eq-main");
     if (main) {
@@ -258,7 +311,12 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         en.target.classList.toggle("eq-onscreen", en.isIntersecting);
-        if (en.isIntersecting) en.target.classList.add("eq-in");
+        if (en.isIntersecting && !en.target.classList.contains("eq-in")) {
+          var t = en.target;
+          t.classList.add("eq-in");
+          setTimeout(function () { t.classList.add("eq-settled"); },
+            settleMs(t.querySelectorAll("[data-eq-label]").length, t.querySelectorAll(".eq-def").length) + 100);
+        }
       });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.2 });
     figs.forEach(function (F) { io.observe(F.fig); });

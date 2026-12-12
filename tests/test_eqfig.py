@@ -100,3 +100,29 @@ def test_colors_map_to_css_variables():
     html = '<span style="color:learner;">x</span><span style="color:black">y</span>'
     assert eqfig.css_colors(html) == ('<span style="color:var(--eq-learner);">x</span>'
                                       '<span style="color:var(--eq-ink)">y</span>')
+
+
+def test_array_rows_split_heading_and_math():
+    main = eqfig.marked_main((SRC / "06_sampling_source.tex").read_text(encoding="utf-8"))
+    rows = eqfig.array_rows(main)
+    assert [h for h, _ in rows] == ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
+    assert "tokens from the learner" in rows[0][1] and "eq-part=1," in rows[0][1]
+    assert "tokens from the sampler" in rows[1][1] and "eq-part=2," in rows[1][1]
+    assert all("\\text{On" not in t and "\\qquad" not in t for _, t in rows)
+    assert eqfig.array_rows(r"x + y") is None
+
+
+def test_over_labels_stand_clear_of_the_brace():
+    # an over-label carries a depth strut, so it sits above tall neighbours (the sum's upper limit in Fig. 14)
+    main = eqfig.convert(wrap(r"\sum^{M}\ob{bad}{x}{importance weight}\ub{signal}{y}{advantage}")).main
+    over, under = main.split(r"\underbrace")
+    assert r"\rule[" in over and r"\rule[" not in under
+
+
+def test_aligned_rows_give_each_line_whole():
+    main = eqfig.marked_main((SRC / "07_score_mean.tex").read_text(encoding="utf-8"))
+    rows = eqfig.aligned_rows(main)
+    assert len(rows) == 2 and all("&" not in r and "aligned" not in r for r in rows)
+    assert "cancels" in rows[0] and "eq-part=1," in rows[0]
+    assert "lean toward the sampler" in rows[1] and r"\neq 0" in rows[1]
+    assert eqfig.aligned_rows(r"x = y") is None

@@ -425,7 +425,11 @@ class Page:
         ph = lambda tex, display=False: self.math.placeholder(tex, display, trusted=True)  # noqa: E731
         if (WEB / "templates" / "figures" / f"{stem}.html.j2").exists():      # hand-made layout, same equation
             main = eqfig.marked_main(src)                                    # None for a pure diagram (04a)
-            return FIG_ENV.get_template(f"figures/{stem}.html.j2").render(eq=ph(main, True) if main else "", m=ph)
+            rows = eqfig.array_rows(main) if main else None
+            return FIG_ENV.get_template(f"figures/{stem}.html.j2").render(eq=ph(main, True) if main else "",
+                                                                          rows=rows or [],
+                                                                          lines=eqfig.aligned_rows(main) or [] if main else [],
+                                                                          m=ph)
         fig = eqfig.convert(src)
         if fig is None:
             self.problems.append(f"figure {stem}: website/eqfig.py could not turn figures/src/{stem}.tex into live "
@@ -435,7 +439,10 @@ class Page:
         def box(d: eqfig.Def) -> str:
             label = (f'<div class="eq-def-label">{MD.renderInline(self.math.extract(d.label))}</div>'
                      if d.label else "")
-            math_ = f'<div class="eq-def-math">{ph(d.tex, True)}</div>'
+            pieces = [t.strip() for t in eqfig._split_top(d.tex, re.compile(r"\\qquad(?![A-Za-z])")) if t.strip()]
+            math_ = "".join(f'<div class="eq-def-math">{ph(t, True)}</div>' for t in pieces)   # \qquad: may wrap
+            if len(pieces) > 1:
+                math_ = f'<div class="eq-def-maths">{math_}</div>'
             inner = label + math_ if d.side == "above" else math_ + label
             return f'<div class="eq-def" data-eq-target="{d.target}" data-eq-color="{d.color}">{inner}</div>'
 
