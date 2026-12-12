@@ -1,0 +1,96 @@
+"""website/build.py: equation figures become live KaTeX figures; the picture stays only as a fallback."""
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "website"))
+import build  # noqa: E402
+import eqfig  # noqa: E402
+
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="KaTeX renders through Node")
+
+
+@pytest.fixture
+def page(tmp_path):
+    (tmp_path / "assets" / "outputs").mkdir(parents=True)
+    return build.Page(cfg=build.load_config(), out=tmp_path)
+
+
+def render(page, stem: str) -> BeautifulSoup:
+    soup = BeautifulSoup(f'<div class="cell md-cell"><p><img src="figures/svg/{stem}.svg" alt="Figure {stem}"></p></div>',
+                         "html.parser")
+    page.figure(soup.find("img"), soup)
+    return BeautifulSoup(page.math.substitute(str(soup)), "html.parser")
+
+
+@needs_node
+def test_live_figure_has_math_not_img(page):
+    soup = render(page, "09_is_identity")
+    fig = soup.find("figure", id="fig-09_is_identity")
+    assert "eq-live" in fig["class"]
+    assert fig.find(class_="katex") is not None and fig.find("img") is None
+    assert len(fig.select("[data-eq-part]")) == 3 and len(fig.select("[data-eq-label]")) == 3
+    assert not page.math.errors
+
+
+@needs_node
+def test_live_figure_keeps_caption_and_number(page):
+    fig = render(page, "09_is_identity").find("figure")
+    cap = fig.find("figcaption")
+    assert cap.find(class_="fig-num").get_text() == "Figure 1."
+    assert "importance-sampling identity" in cap.get_text()
+
+
+@needs_node
+def test_colors_become_css_vars(page):
+    html = str(render(page, "09_is_identity"))
+    assert "color:learner" not in html and "color:sampler" not in html
+    assert "var(--eq-learner)" in html and "var(--eq-sampler)" in html
+
+
+@needs_node
+def test_definition_boxes(page):
+    fig = render(page, "14_sc_definition").find("figure")
+    defs = fig.select(".eq-defs.below .eq-def")
+    assert [d["data-eq-target"] for d in defs] == ["s", "sbar"]
+    assert "average score under the sampler" in defs[1].get_text()
+    assert fig.select_one('[data-eq-mark="sbar"]') is not None
+    assert not page.math.errors
+
+
+@needs_node
+def test_every_figure_renders_without_katex_errors(page):
+    for svg in sorted((build.FIG_DIR / "svg").glob("*.svg")):
+        fig = render(page, svg.stem).find("figure")
+        assert "eq-live" in fig["class"], svg.stem
+    assert not page.math.errors, page.math.errors
+    assert not page.problems, page.problems
+
+
+@needs_node
+def test_handmade_figures_render(page):
+    fam = render(page, "18_one_family").find("figure")
+    assert fam.select_one('[data-eq-mark="t1"]') and fam.select_one('[data-eq-mark="c"]')
+    assert "the weight" in fam.get_text() and "the switch" in fam.get_text()
+    rl = render(page, "04a_rl_system").find("figure")
+    assert rl.select_one(".rl-system") is not None
+    assert "SAMPLER" in rl.get_text() and "new weights after every update" in rl.get_text()
+    assert not page.math.errors
+
+
+def test_unconvertible_falls_back_to_svg(page, monkeypatch):
+    monkeypatch.setattr(eqfig, "convert", lambda src: None)
+    soup = render(page, "09_is_identity")
+    fig = soup.find("figure")
+    assert "eq-live" not in fig["class"] and fig.find("img") is not None
+    assert any("09_is_identity" in p for p in page.problems)
+
+
+@needs_node
+def test_prose_math_is_not_trusted(page):
+    ph = page.math.placeholder(r"\htmlData{x=1}{a}", False)
+    html = page.math.substitute(ph)
+    assert "data-x" not in html

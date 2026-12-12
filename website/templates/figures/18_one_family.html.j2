@@ -1,0 +1,26 @@
+{#- Website layout of figures/src/18_one_family.tex. The equation itself ({{ eq }}) is read from the .tex source;
+    the boxes and labels below are the same text as the TikZ nodes there. m(tex) renders math with the figure macros. -#}
+<div class="eq-stage eq-family">
+  <div class="eq-defs above">
+    <div class="eq-def eq-table" data-eq-target="t1" data-eq-color="defn">
+      <div class="eq-def-title"><strong>the weight {{ m("w_t") }}</strong> (one choice per method)</div>
+      <table class="eq-weights">
+        <tr data-method="reinforce"><th>REINFORCE</th><td>{{ m("1") }}</td><th>IS</th><td>{{ m("r_t") }}</td></tr>
+        <tr data-method="tis"><th>TIS</th><td>{{ m("\\min(r_t,\\,C)") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
+        <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(r_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th></th><td></td></tr>
+      </table>
+    </div>
+    <div class="eq-def eq-tag" data-eq-target="t2" data-eq-color="bad"><strong>centering term</strong>, switched on by {{ m("c") }}</div>
+  </div>
+  <div class="eq-main">{{ eq }}</div>
+  <div class="eq-defs below">
+    <div class="eq-def eq-tag" data-eq-target="t1" data-eq-color="signal"><strong>push</strong> on the written token</div>
+    <div class="eq-def eq-table" data-eq-target="c" data-eq-color="bad">
+      <div class="eq-def-title"><strong>the switch {{ m("c") }}</strong></div>
+      <table class="eq-switch">
+        <tr><th>{{ m("c = 0") }}:</th><td>REINFORCE, IS, TIS, CISPO, IcePop</td></tr>
+        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("w = 1") }}) and SC + TIS ({{ m("w = \\min(r, C)") }})</td></tr>
+      </table>
+    </div>
+  </div>
+</div>

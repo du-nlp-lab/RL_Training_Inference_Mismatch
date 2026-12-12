@@ -38,6 +38,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+
+import eqfig
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader
 from markdown_it import MarkdownIt
@@ -48,6 +50,7 @@ from pygments.lexers import PythonLexer
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 FIG_DIR = ROOT / "figures"
+FIG_ENV = Environment(loader=FileSystemLoader(WEB / "templates"), autoescape=False)   # equation figure layouts
 KATEX_JS = WEB / "static" / "vendor" / "katex" / "katex.min.js"
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 PLACEHOLDER = re.compile(r"KXMATH(\d{6})Q")
@@ -90,13 +93,15 @@ class MathRenderer:
     """
 
     def __init__(self) -> None:
-        self.items: list[tuple[str, bool]] = []
+        self.items: list[tuple[str, bool, bool]] = []   # (tex, display, trusted: an equation figure)
         self.errors: list[str] = []
         self._rendered: list[str] | None = None
         self.server_side = shutil.which("node") is not None and KATEX_JS.exists()
 
-    def placeholder(self, tex: str, display: bool) -> str:
-        self.items.append((tex.strip(), display))
+    def placeholder(self, tex: str, display: bool, trusted: bool = False) -> str:
+        """trusted: TeX this repository wrote for an equation figure (website/eqfig.py). Only those may use
+        \\htmlData / \\htmlClass and the figure macros (\\pL, \\pS, \\pO); notebook math may not."""
+        self.items.append((tex.strip(), display, trusted))
         self._rendered = None
         return f"KXMATH{len(self.items) - 1:06d}Q"
 
@@ -183,18 +188,19 @@ class MathRenderer:
         if not self.items:
             return []
         if not self.server_side:
-            return [html.escape(("\\[" + t + "\\]") if d else ("\\(" + t + "\\)")) for t, d in self.items]
-        payload = json.dumps([{"tex": t, "display": d} for t, d in self.items])
+            return [html.escape(("\\[" + t + "\\]") if d else ("\\(" + t + "\\)")) for t, d, _ in self.items]
+        payload = json.dumps([{"tex": t, "display": d, "trust": tr, "macros": eqfig.MACROS if tr else {}}
+                              for t, d, tr in self.items])
         env = dict(os.environ, KATEX_JS=str(KATEX_JS))
         r = subprocess.run(["node", str(WEB / "katex_render.cjs")], input=payload, text=True, encoding="utf-8",
                            capture_output=True, env=env)
         if r.returncode != 0:
             raise RuntimeError("KaTeX rendering failed (website/katex_render.cjs):\n" + r.stderr)
         results = json.loads(r.stdout)
-        for (tex, _), res in zip(self.items, results):
+        for (tex, _, _), res in zip(self.items, results):
             if res["error"]:
                 self.errors.append(f"{res['error']}  in  {tex[:80]}")
-        return [res["html"] for res in results]
+        return [eqfig.css_colors(res["html"]) if tr else res["html"] for (_, _, tr), res in zip(self.items, results)]
 
     def substitute(self, s: str) -> str:
         if self._rendered is None:
@@ -370,7 +376,8 @@ class Page:
 
     # figures ─────────────────────────────
     def figure(self, img, soup: BeautifulSoup) -> None:
-        """Turn a markdown image that points at an equation figure into a numbered, captioned figure."""
+        """Turn a markdown image that points at an equation figure into a numbered, captioned figure: live math
+        (website/eqfig.py) when the figure source converts, else the picture."""
         stem = Path(img.get("src", "").removeprefix("attachment:")).stem
         svg = FIG_DIR / "svg" / f"{stem}.svg"
         self.n_figures += 1
@@ -381,13 +388,21 @@ class Page:
             self.notices.append(f"figure {stem}: no caption in figures/captions.yaml (using the alt text)")
             caption_md = alt
         caption_html = MD.renderInline(self.math.extract(caption_md)) if caption_md else ""
+        number = f'<span class="fig-num">Figure {self.n_figures}.</span> ' if self.cfg["page"]["number_figures"] else ""
+        live = self.live_figure(stem) if self.math.server_side else None
+        if live is not None:
+            fig = BeautifulSoup(
+                f'<figure class="eq-figure eq-live" id="fig-{stem}" aria-label="{html.escape(alt)}">{live}'
+                f'<figcaption>{number}{caption_html}</figcaption></figure>', "html.parser").figure
+            img.replace_with(fig)
+            hoist_out_of_paragraph(fig, soup)
+            return
         size = ""
         m = re.search(r'<svg[^>]*\swidth="([\d.]+)pt"[^>]*\sheight="([\d.]+)pt"', svg.read_text(encoding="utf-8")[:800])
         if m:   # natural size: 1pt = 4/3 px, scaled so the figure labels read at about body size
             k = 4 / 3 * float(self.cfg["page"]["figure_scale"])
             w, h = float(m.group(1)) * k, float(m.group(2)) * k
             size = f' width="{w:.0f}" height="{h:.0f}" style="--w:{w:.0f}px"'
-        number = f'<span class="fig-num">Figure {self.n_figures}.</span> ' if self.cfg["page"]["number_figures"] else ""
         note = self.cfg["page"].get("figure_note") or ""
         note_html = f'<span class="fig-note">{MD.renderInline(self.math.extract(note))}</span>' if note else ""
         fig = BeautifulSoup(
@@ -399,6 +414,38 @@ class Page:
             f'<figcaption>{number}{caption_html}</figcaption></figure>', "html.parser").figure
         img.replace_with(fig)
         hoist_out_of_paragraph(fig, soup)
+
+    def live_figure(self, stem: str) -> str | None:
+        """The inside of a live equation figure (math as trusted placeholders), or None to keep the picture."""
+        src_path = FIG_DIR / "src" / f"{stem}.tex"
+        if not src_path.exists():
+            self.problems.append(f"figure {stem}: no figures/src/{stem}.tex, so the website shows the picture")
+            return None
+        src = src_path.read_text(encoding="utf-8")
+        ph = lambda tex, display=False: self.math.placeholder(tex, display, trusted=True)  # noqa: E731
+        if (WEB / "templates" / "figures" / f"{stem}.html.j2").exists():      # hand-made layout, same equation
+            main = eqfig.marked_main(src)                                    # None for a pure diagram (04a)
+            return FIG_ENV.get_template(f"figures/{stem}.html.j2").render(eq=ph(main, True) if main else "", m=ph)
+        fig = eqfig.convert(src)
+        if fig is None:
+            self.problems.append(f"figure {stem}: website/eqfig.py could not turn figures/src/{stem}.tex into live "
+                                 f"math (an unknown TikZ construct); the website shows the picture")
+            return None
+
+        def box(d: eqfig.Def) -> str:
+            label = (f'<div class="eq-def-label">{MD.renderInline(self.math.extract(d.label))}</div>'
+                     if d.label else "")
+            math_ = f'<div class="eq-def-math">{ph(d.tex, True)}</div>'
+            inner = label + math_ if d.side == "above" else math_ + label
+            return f'<div class="eq-def" data-eq-target="{d.target}" data-eq-color="{d.color}">{inner}</div>'
+
+        above = "".join(box(d) for d in fig.defs if d.side == "above")
+        below = "".join(box(d) for d in fig.defs if d.side == "below")
+        return ('<div class="eq-stage">'
+                + (f'<div class="eq-defs above">{above}</div>' if above else "")
+                + f'<div class="eq-main">{ph(fig.main, True)}</div>'
+                + (f'<div class="eq-defs below">{below}</div>' if below else "")
+                + "</div>")
 
 
 def code_lines(src: str) -> str:
@@ -426,7 +473,7 @@ def figures_replace_equations(soup: BeautifulSoup, page: "Page") -> None:
         if not stems or not piece or any(f is None for f in figs):
             page.problems.append(f"figures/replaces.yaml: {stems}: figure not on the page (or rule incomplete)")
             continue
-        hits = [i for i, (tex, display) in enumerate(page.math.items) if display and piece in tex]
+        hits = [i for i, (tex, display, trusted) in enumerate(page.math.items) if display and not trusted and piece in tex]
         if len(hits) != 1:
             page.problems.append(f"figures/replaces.yaml: {stems}: the equation matches {len(hits)} displayed "
                                  f"equations, not exactly one: {piece!r}")
@@ -737,7 +784,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         shutil.rmtree(old, ignore_errors=True)
 
     if not quiet:
-        print(f"site: {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}/index.html  ({len(nb['cells'])} cells, {len(page.math.items)} equations, "
+        print(f"site: {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}/index.html  ({len(nb['cells'])} cells, {sum(not tr for _, _, tr in page.math.items)} equations, "
               f"{page.n_figures} figures, {page.n_outputs} plots ({page.n_charts} interactive), "
               f"{'KaTeX at build time' if page.math.server_side else 'KaTeX in the browser'}) in {time.time() - t0:.1f}s")
     for p in page.problems:

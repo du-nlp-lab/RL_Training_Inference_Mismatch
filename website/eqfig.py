@@ -215,3 +215,17 @@ def _convert(src: str) -> EqFig:
 def css_colors(html: str) -> str:
     """KaTeX writes \\color{learner} as style="color:learner": point the named colours at CSS variables."""
     return re.sub(r"color:(%s)(?=[;\"])" % "|".join(COLOR_NAMES), lambda m: "color:" + KATEX_COLORS[m.group(1)], html)
+
+
+def marked_main(src: str) -> str | None:
+    """Only the equation node of a figure, with its marks and braces (for the hand-made figures, whose other
+    nodes are rebuilt in HTML)."""
+    try:
+        src = re.sub(r"(?<!\\)%[^\n]*", "", src)
+        m = re.search(r"\\node\[inner sep=0\]\s*\(eq\)\s*(?=\{)", src)
+        if not m:
+            return None
+        text, _ = group(src, m.end())
+        return expand(math_of(text), [], set(), plain=False)
+    except Unknown:
+        return None
