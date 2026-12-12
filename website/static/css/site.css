@@ -696,6 +696,19 @@ details.code-fold > summary:hover { border-color: var(--ring); }
 .output-chart .js-plotly-plot .modebar-container { opacity: 0; transition: opacity .2s; }
 .output-chart:hover .js-plotly-plot .modebar-container { opacity: 1; }
 .output-chart .js-plotly-plot .legend .traces { cursor: pointer; }
+.chart-replay {
+  position: absolute; top: .55rem; left: .7rem; z-index: 2; display: inline-flex; align-items: center; gap: .35rem;
+  padding: .22rem .65rem .22rem .5rem; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px);
+  font: 500 .74rem var(--font-text); color: var(--text-2); opacity: .0; transition: opacity .2s, color .2s, border-color .2s;
+}
+.output-chart:hover .chart-replay, .chart-replay:focus-visible, .chart-replay.is-playing { opacity: 1; }
+.chart-replay:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.chart-replay:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+.chart-replay.is-playing svg { animation: chart-spin 1s linear infinite; }
+@keyframes chart-spin { to { transform: rotate(-360deg); } }
+@media (hover: none) { .chart-replay { opacity: 1; } }
+.output-chart .js-plotly-plot .hoverlayer .hovertext rect { rx: 8px; }
 .output-chart::after {                          /* a quiet hint the first time a chart is shown */
   content: "Hover for values · click a legend entry to hide it"; position: absolute; right: 1rem; bottom: .35rem;
   font: 500 .68rem var(--font-text); color: var(--muted); opacity: 0; transition: opacity .3s; pointer-events: none;

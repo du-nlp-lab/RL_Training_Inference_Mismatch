@@ -5,9 +5,38 @@
   "use strict";
 
   var THEMES = {
-    light: { text: "#334155", muted: "#64748b", grid: "rgba(15, 42, 74, 0.08)", axis: "#cbd5e1", hoverbg: "#ffffff", hoverborder: "#e2e8f0" },
-    dark: { text: "#dbe3ee", muted: "#94a3b8", grid: "rgba(148, 163, 184, 0.14)", axis: "#334155", hoverbg: "#111c31", hoverborder: "#24324a" },
+    light: { text: "#334155", muted: "#64748b", grid: "rgba(15, 42, 74, 0.07)", axis: "#cbd5e1", hoverbg: "#ffffff", hoverborder: "#e2e8f0" },
+    dark: { text: "#dbe3ee", muted: "#94a3b8", grid: "rgba(148, 163, 184, 0.12)", axis: "#334155", hoverbg: "#111c31", hoverborder: "#24324a" },
   };
+  // The notebook's matplotlib colours -> a validated palette (dataviz skill's reference hues, light | dark steps).
+  // Each method keeps one colour on the whole page; red means only "the uncorrected run". The assignment was
+  // searched so that series that share a chart stay apart (normal vision ΔE >= 15, CVD as far as possible).
+  var HUE = { blue: ["#257de0", "#338ced"], red: ["#ec4647", "#eb6263"], gold: ["#c98f00", "#f2c94c"],
+              green: ["#008a17", "#0aac23"], magenta: ["#ee7fac", "#e24d8b"], pink: ["#d6336c", "#f783ac"],
+              aqua: ["#00b894", "#00a888"], orange: ["#f47230", "#e76624"], yellow: ["#f2a600", "#d28e05"] };
+  var PALETTE = {
+    "#008080": "blue",    // on-policy REINFORCE (the target) and the true update: the learner's blue
+    "#1f77b4": "blue",    // trainer p
+    "#ff7f0e": "orange",  // sampler q
+    "#d62728": "red",     // REINFORCE (uncorrected)
+    "#daa520": "magenta", // GRPO · INT8
+    "#d4a017": "gold",    // IS
+    "#2ca02c": "green",   // TIS
+    "#8c564b": "gold",    // PPO-Simplified
+    "#f4a460": "gold",    // PPO-Simplified on q (dashed vs solid where both appear)
+    "#bcbd22": "magenta", // CISPO
+    "#17becf": "pink",    // IcePop
+    "#9400d3": "aqua",    // Score Centering
+    "#ff1493": "gold",    // SC + TIS
+    "#9467bd": "green",   // GRPO
+    "#7f7f7f": "green",   // reuse 4x, no clip
+    "#5aa9a3": "magenta", // every reward +1
+    "#3a3f47": "yellow",  // every reward -1
+  };
+  function paletteFor(hex, dark) {
+    var h = PALETTE[String(hex).toLowerCase()];
+    return h ? HUE[h][dark ? 1 : 0] : hex;
+  }
   var FONT = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
   function rgba(hex, a) {
@@ -34,8 +63,32 @@
   function axisRef(kind, k) { return kind + (k ? k + 1 : ""); }          // x, x2, ...
 
   /* spec (from plot_export.figure_spec) -> { data, layout } for Plotly. Pure: no DOM, testable in Node. */
+  /* Direct labels at the end of each named line, pushed apart so they never overlap (>= 14 px). */
+  function endLabels(traces, yrange, plotPx, textColor) {
+    var gap = 14 / Math.max(1, plotPx) * Math.abs(yrange[1] - yrange[0]);
+    var ends = [];
+    traces.forEach(function (t) {
+      if (t._role !== "line" || !t.name) return;
+      for (var i = t.x.length - 1; i >= 0; i--) {
+        if (t.x[i] != null && t.y[i] != null) { ends.push({ t: t, x: t.x[i], y: t.y[i] }); break; }
+      }
+    });
+    ends.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < gap) ends[i].y = ends[i - 1].y + gap;
+    var over = ends.length ? ends[ends.length - 1].y - Math.max(yrange[0], yrange[1]) : 0;
+    if (over > 0) ends.forEach(function (e) { e.y -= over; });           // keep the top label inside the plot
+    return ends.map(function (e) {
+      return { _end: true, text: '<span style="color:' + e.t.line.color + '">\u2501</span> ' + e.t.name,
+               x: e.x, y: e.y, xref: e.t.xaxis, yref: e.t.yaxis, xanchor: "left", yanchor: "middle", xshift: 6,
+               showarrow: false, align: "left", font: { size: 11.5, color: textColor || "#334155" } };
+    });
+  }
+
   function toPlotly(spec, opts) {
-    var th = THEMES[opts && opts.dark ? "dark" : "light"];
+    var isDark = !!(opts && opts.dark);
+    var th = THEMES[isDark ? "dark" : "light"];
+    var col = function (c) { return paletteFor(c, isDark); };
+    var replay = false;
     var data = [], shapes = [], annotations = [], showLegend = false, seen = {};
     var titleLines = 0;
     var narrow = !!(opts && opts.narrow);
@@ -62,12 +115,14 @@
       var gap = ax.length > 1 ? 0.035 : 0;
       var xa = { domain: [Math.max(0, nx(a.domain[0]) + gap), Math.min(1, nx(a.domain[1]) - gap)], anchor: yr,
                  title: { text: a.xlabel || "", font: { size: 12, color: th.muted }, standoff: 8 },
-                 type: a.xscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false,
-                 linecolor: th.axis, showline: true, ticks: "outside", tickcolor: th.axis, ticklen: 4, automargin: true };
+                 type: a.xscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false, showgrid: true,
+                 linecolor: th.axis, showline: true, ticks: "outside", tickcolor: th.axis, ticklen: 4, automargin: true,
+                 tickfont: { size: 11, color: th.muted } };
       var ya = { domain: [ny(a.domain[2]), ny(a.domain[3])], anchor: xr,
                  title: { text: a.ylabel || "", font: { size: 12, color: th.muted }, standoff: 8 },
-                 type: a.yscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false,
-                 linecolor: th.axis, showline: true, ticks: "outside", tickcolor: th.axis, ticklen: 4, automargin: true };
+                 type: a.yscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false, showgrid: true,
+                 linecolor: th.axis, showline: false, ticks: "", ticklen: 0, automargin: true,
+                 tickfont: { size: 11, color: th.muted } };
       function range(lim, scale) {
         if (!lim || lim[0] == null || lim[1] == null) return undefined;
         return scale === "log" ? [Math.log10(lim[0]), Math.log10(lim[1])] : [lim[0], lim[1]];
@@ -77,7 +132,7 @@
         var n = ax.length, gap = 0.3, h = (1 - gap * (n - 1)) / n, top = 1 - k * (h + gap);
         xa.domain = [0, 1]; ya.domain = [top - h, top];
       }
-      if (narrow) { xa.tickangle = 0; xa.tickfont = { size: 10 }; ya.tickfont = { size: 10 }; }
+      if (narrow) { xa.tickangle = 0; xa.tickfont.size = 10; ya.tickfont.size = 10; }
       if (a.xticks) { xa.tickvals = a.xticks.map(function (t) { return t[0]; }); xa.ticktext = a.xticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
       if (a.yticks) { ya.tickvals = a.yticks.map(function (t) { return t[0]; }); ya.ticktext = a.yticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
       layout[axisName("xaxis", k)] = xa;
@@ -101,19 +156,37 @@
         return null;
       };
 
+      var bands = {};                            // colour -> {x: [lo, hi]} from the seed band polygon
       (a.fills || []).forEach(function (f) {
-        data.push({ type: "scatter", mode: "lines", x: f.x, y: f.y, fill: "toself", fillcolor: rgba(f.color, f.alpha),
-                    line: { width: 0 }, hoverinfo: "skip", showlegend: false, xaxis: xr, yaxis: yr, _role: "fill" });
+        data.push({ type: "scatter", mode: "lines", x: f.x, y: f.y, fill: "toself",
+                    fillcolor: rgba(col(f.color), Math.min(0.14, f.alpha)), line: { width: 0 },
+                    hoverinfo: "skip", showlegend: false, xaxis: xr, yaxis: yr, _role: "fill" });
+        var b = bands[f.color] = bands[f.color] || {};
+        f.x.forEach(function (x, i) {
+          var y = f.y[i]; if (x == null || y == null) return;
+          b[x] = b[x] ? [Math.min(b[x][0], y), Math.max(b[x][1], y)] : [y, y];
+        });
       });
+      var hasBandLine = false;
 
       (a.lines || []).forEach(function (l) {
         if (l.ref === "data") {
-          var marker = l.marker ? { symbol: l.marker, size: 7, color: l.color, line: { color: "#fff", width: 1 } } : undefined;
+          var c = isGray(l.color) ? th.muted : col(l.color);
+          var marker = l.marker ? { symbol: l.marker, size: 8, color: c, line: { color: isDark ? "#111c31" : "#fff", width: 2 } } : undefined;
+          var band = bands[l.color], sd = null;
+          if (band && l.x.length > 2) {
+            sd = l.x.map(function (x) { return band[x] ? (band[x][1] - band[x][0]) / 2 : null; });
+            if (!sd.some(function (v) { return v != null; })) sd = null;
+          }
+          if (sd && l.x.length >= 20) hasBandLine = true;
+          var name = l.label ? "<b>" + l.label + "</b>  " : "";
           data.push({ type: "scatter", mode: l.visible_line === false ? "markers" : (marker ? "lines+markers" : "lines"),
                       x: l.x, y: l.y, name: l.label || "", legendgroup: l.label || undefined,
                       showlegend: legendFor(l.label), opacity: l.alpha,
-                      line: { color: l.color, width: Math.max(1, l.width * 1.15), dash: l.dash, shape: "linear" }, marker: marker,
-                      hovertemplate: l.label ? "<b>" + l.label + "</b><br>%{x}: %{y:.3f}<extra></extra>" : "%{x}: %{y:.3f}<extra></extra>",
+                      line: { color: c, width: l.width >= 2.5 ? 2.5 : 2, dash: l.dash, shape: "linear" }, marker: marker,
+                      customdata: sd || undefined,
+                      hovertemplate: sd ? name + "%{y:.2f} <span style=\"opacity:.7\">± %{customdata:.2f}</span><extra></extra>"
+                                        : name + "%{y:.3f}<extra></extra>",
                       hoverinfo: l.label ? undefined : "skip",
                       xaxis: xr, yaxis: yr, _role: "line" });
           return;
@@ -122,10 +195,10 @@
         shapes.push({ type: "line", layer: "above", xref: vertical ? xr : xr + " domain", yref: vertical ? yr + " domain" : yr,
                       x0: vertical ? l.x[0] : l.x[0], x1: vertical ? l.x[0] : l.x[1],
                       y0: vertical ? l.y[0] : l.y[0], y1: vertical ? l.y[1] : l.y[0],
-                      line: { color: isGray(l.color) ? th.muted : l.color, width: l.width, dash: l.dash }, opacity: l.alpha });
+                      line: { color: isGray(l.color) ? th.muted : col(l.color), width: Math.max(1.5, l.width), dash: l.dash }, opacity: l.alpha });
         if (l.label && legendFor(l.label)) {
           data.push({ type: "scatter", mode: "lines", x: [null], y: [null], name: l.label, showlegend: true,
-                      line: { color: l.color, width: l.width, dash: l.dash }, hoverinfo: "skip", xaxis: xr, yaxis: yr, _role: "legend" });
+                      line: { color: isGray(l.color) ? th.muted : col(l.color), width: 2, dash: l.dash }, hoverinfo: "skip", xaxis: xr, yaxis: yr, _role: "legend" });
         }
       });
 
@@ -138,10 +211,10 @@
       order.forEach(function (key) {
         var bars = groups[key], b0 = bars[0], v = b0.orient === "v";
         var names = bars.map(function (b) { return tickLabel(v ? a.xticks : a.yticks, v ? b.x : b.y) || ""; });
-        var colors = bars.map(function (b) { return rgba(b.color, b.alpha); });
+        var colors = bars.map(function (b) { return rgba(col(b.color), b.alpha); });
         var t = { type: "bar", orientation: b0.orient, name: b0.label || "", legendgroup: b0.label || undefined,
                   showlegend: legendFor(b0.label), xaxis: xr, yaxis: yr, _role: "bar",
-                  marker: { color: colors, line: { color: colors, width: 0 } }, customdata: names };
+                  marker: { color: colors, line: { width: 0 }, cornerradius: 3 }, customdata: names };
         if (v) {
           t.x = bars.map(function (b) { return b.x; }); t.y = bars.map(function (b) { return b.h; });
           t.base = bars.map(function (b) { return b.y; }); t.width = bars.map(function (b) { return Math.abs(b.w); });
@@ -156,7 +229,7 @@
 
       (a.spans || []).forEach(function (s) {
         var vx = s.axis === "x";
-        shapes.push({ type: "rect", layer: "below", line: { width: 0 }, fillcolor: rgba(s.color, Math.max(s.alpha, 0.05)),
+        shapes.push({ type: "rect", layer: "below", line: { width: 0 }, fillcolor: rgba(col(s.color), Math.min(0.1, Math.max(s.alpha, 0.05))),
                       xref: vx ? xr : xr + " domain", yref: vx ? yr + " domain" : yr,
                       x0: vx ? s.lo : 0, x1: vx ? s.hi : 1, y0: vx ? 0 : s.lo, y1: vx ? 1 : s.hi });
       });
@@ -171,8 +244,21 @@
                            showarrow: false, textangle: -(t.rotation || 0),
                            xanchor: t.ha === "center" ? "center" : t.ha === "right" ? "right" : "left",
                            yanchor: t.va === "top" ? "top" : t.va === "center" ? "middle" : "bottom",
-                           font: { size: Math.max(9, t.size * 1.25), color: isGray(t.color) ? th.muted : t.color } });
+                           font: { size: Math.max(9, t.size * 1.25), color: isGray(t.color) ? th.muted : col(t.color) } });
       });
+      if (hasBandLine) replay = true;
+      // one panel of named lines (and room for it): label each line at its end instead of a legend
+      var mine = data.filter(function (t) { return t.xaxis === xr && t._role === "line" && t.name; });
+      if (ax.length === 1 && !narrow && mine.length >= 2 && mine.length <= 5 && !(a.bars || []).length
+          && a.yscale !== "log" && ya.range) {
+        var s0 = spec.size || [8, 4];
+        var est = Math.max(300, Math.min(720 * s0[1] / s0[0] + 70, 560)) - 90;
+        endLabels(mine, ya.range, est, th.text).forEach(function (e) { annotations.push(e); });
+        var longest = Math.max.apply(null, mine.map(function (t) { return t.name.length; }));
+        layout.margin.r = Math.max(layout.margin.r, Math.round(24 + longest * 6.6));
+        var others = data.filter(function (t) { return t.showlegend && mine.indexOf(t) === -1; });
+        if (!others.length) { mine.forEach(function (t) { t.showlegend = false; }); showLegend = false; }
+      }
     });
 
     var lineCount = data.filter(function (t) { return t._role === "line"; }).length;
@@ -185,7 +271,9 @@
     layout.annotations = annotations;
     if (!showLegend) layout.margin.b = 48;
     if (titleLines > 1) layout.margin.t += 18 * (titleLines - 1);
-    if (stacked) layout.meta = { stacked: ax.length };
+    if (stacked || replay) layout.meta = {};
+    if (stacked) layout.meta.stacked = ax.length;
+    if (replay) layout.meta.replay = true;
     if (narrow) {                               // phones: the legend gets its own rows under the x-axis title
       layout.legend.yref = "container"; layout.legend.y = 0; layout.legend.yanchor = "bottom";
       layout.margin.b = showLegend ? 132 : 56; layout.margin.l = 52; layout.margin.r = 8;
@@ -221,7 +309,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { toPlotly: toPlotly, startState: startState, revealFrame: revealFrame };
+    module.exports = { toPlotly: toPlotly, startState: startState, revealFrame: revealFrame, paletteFor: paletteFor, endLabels: endLabels };
     return;
   }
 
@@ -262,8 +350,8 @@
     return Math.round(Math.max(300, Math.min(h, 560)));
   }
 
-  function animate(Plotly, box, start) {
-    var t0 = null, D = 1100;
+  function animate(Plotly, box, start, D) {
+    var t0 = null; D = D || 1100;
     var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
     return new Promise(function (resolve) {
       function frame(ts) {
@@ -294,6 +382,8 @@
       return Plotly.newPlot(box, initial, fig.layout, CONFIG).then(function () {
         entry.el.classList.add("chart-ready");
         entry.box = box;
+        entry.height = fig.layout.height;
+        if (fig.layout.meta && fig.layout.meta.replay && !reduceMotion) addReplay(Plotly, entry);
         if (!reduceMotion) return animate(Plotly, box, initial);
       });
     }).catch(function (e) {
@@ -304,17 +394,34 @@
     });
   }
 
+  // "Replay": redraw a training run over its steps, slower than the first draw-in
+  function addReplay(Plotly, entry) {
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.className = "chart-replay";
+    b.setAttribute("aria-label", "Replay the training curves");
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span>';
+    b.addEventListener("click", function () {
+      if (entry.playing) return;
+      entry.playing = true;
+      b.classList.add("is-playing");
+      var fig = toPlotly(entry.spec, { dark: dark(), narrow: narrow(entry.el) });
+      fig.layout.height = entry.height;
+      var start = startState(fig.data);
+      Plotly.react(entry.box, start, fig.layout, CONFIG).then(function () { return animate(Plotly, entry.box, start, 2600); })
+        .then(function () { entry.playing = false; b.classList.remove("is-playing"); });
+    });
+    entry.el.appendChild(b);
+  }
+
+  // theme switch: rebuild the figure (palette, bands, labels and axes all change) without animating
   function retheme() {
     if (!root.Plotly) return;
     charts.forEach(function (c) {
-      if (!c.box) return;
+      if (!c.box || c.playing) return;
       var fig = toPlotly(c.spec, { dark: dark(), narrow: narrow(c.el) });
-      var lay = { font: fig.layout.font, hoverlabel: fig.layout.hoverlabel, shapes: fig.layout.shapes, annotations: fig.layout.annotations };
-      Object.keys(fig.layout).forEach(function (k) { if (/^[xy]axis\d*$/.test(k)) {
-        ["gridcolor", "linecolor", "tickcolor"].forEach(function (p) { lay[k + "." + p] = fig.layout[k][p]; });
-        lay[k + ".title.font.color"] = fig.layout[k].title.font.color;
-      } });
-      root.Plotly.relayout(c.box, lay);
+      fig.layout.height = c.height;
+      root.Plotly.react(c.box, fig.data, fig.layout, CONFIG);
     });
   }
 

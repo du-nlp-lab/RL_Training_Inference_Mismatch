@@ -3,7 +3,7 @@
 "use strict";
 const assert = require("assert");
 const path = require("path");
-const { toPlotly, startState, revealFrame } = require(path.join(__dirname, "..", "website", "static", "js", "charts.js"));
+const { toPlotly, startState, revealFrame, paletteFor, endLabels } = require(path.join(__dirname, "..", "website", "static", "js", "charts.js"));
 
 const axes = (over) => Object.assign({
   domain: [0.1, 0.9, 0.1, 0.9], title: "", xlabel: "", ylabel: "", xlim: [0, 10], ylim: [0, 1],
@@ -124,6 +124,81 @@ const tests = {
     const dark = toPlotly(spec, { dark: true }).layout.font.color;
     assert.notStrictEqual(light, dark);
     assert.ok(parseInt(dark.slice(1, 3), 16) > 0x99, "dark-mode text is light");
+  },
+
+  // ── v2 design layer ──────────────────────────────────────────────────────────────────────────
+  "paletteFor: notebook colours map to the validated palette, per theme"() {
+    assert.strictEqual(paletteFor("#d62728", false), "#ec4647");     // REINFORCE red
+    assert.strictEqual(paletteFor("#d62728", true), "#eb6263");
+    assert.strictEqual(paletteFor("#008080", false), "#257de0");     // on-policy target: learner blue
+    assert.strictEqual(paletteFor("#2ca02c", true), "#0aac23");      // TIS green
+    assert.strictEqual(paletteFor("#123456", false), "#123456");     // unknown colours pass through
+    assert.strictEqual(paletteFor("#3b528b", false), "#3b528b");     // viridis (a sequential ramp) is kept
+  },
+  "lines use the palette colour of the theme"() {
+    const spec = { size: [8, 4], axes: [axes({ lines: [line({ color: "#d62728", label: "REINFORCE" })] })] };
+    assert.strictEqual(toPlotly(spec, { dark: false }).data[0].line.color, "#ec4647");
+    assert.strictEqual(toPlotly(spec, { dark: true }).data[0].line.color, "#eb6263");
+    assert.strictEqual(toPlotly(spec, { dark: false }).data[0].line.width, 2);
+  },
+  "seed bands are light and the hover card shows mean ± std"() {
+    const xs = [0, 1, 2];
+    const spec = { size: [8, 4], axes: [axes({
+      lines: [line({ x: xs, y: [0.2, 0.5, 0.7], color: "#d4a017", label: "IS" })],
+      fills: [{ x: [0, 1, 2, 2, 1, 0], y: [0.1, 0.4, 0.6, 0.8, 0.6, 0.3], color: "#d4a017", alpha: 0.3 }],
+    })] };
+    const { data } = toPlotly(spec, { dark: false });
+    const fill = data.find((t) => t._role === "fill"), ln = data.find((t) => t._role === "line");
+    const alpha = Number(fill.fillcolor.match(/,([\d.]+)\)$/)[1]);
+    assert.ok(alpha <= 0.16, `band alpha ${alpha}`);
+    assert.deepStrictEqual(ln.customdata.map((v) => Math.round(v * 100) / 100), [0.1, 0.1, 0.1]);
+    assert.ok(ln.hovertemplate.includes("±"));
+  },
+  "axes are quiet: no y-axis line, no box, soft grid"() {
+    const { layout } = toPlotly({ size: [8, 4], axes: [axes({ lines: [line()] })] }, { dark: false });
+    assert.strictEqual(layout.yaxis.showline, false);
+    assert.ok(!layout.xaxis.mirror && !layout.yaxis.mirror);
+    assert.ok(/0\.0[0-9]\)$/.test(layout.yaxis.gridcolor) || layout.yaxis.gridcolor.startsWith("rgba"));
+  },
+  "endLabels: one per named line at its last point, nudged apart"() {
+    const traces = [
+      { _role: "line", name: "IS", x: [0, 1, 2], y: [0, 0.5, 0.50], line: { color: "#f00" }, xaxis: "x", yaxis: "y" },
+      { _role: "line", name: "TIS", x: [0, 1, 2], y: [0, 0.4, 0.51], line: { color: "#0f0" }, xaxis: "x", yaxis: "y" },
+      { _role: "line", name: "", x: [0, 2], y: [1, 1], line: { color: "#999" }, xaxis: "x", yaxis: "y" },
+    ];
+    const ann = endLabels(traces, [0, 1], 200);                       // 200 px of plot for a y range of 1
+    assert.strictEqual(ann.length, 2);
+    assert.ok(ann.every((a) => a.x === 2));
+    const ys = ann.map((a) => a.y).sort();
+    assert.ok((ys[1] - ys[0]) * 200 >= 14 - 1e-9, `gap ${(ys[1] - ys[0]) * 200}px`);
+    assert.ok(ann[0].text.includes("IS") || ann[1].text.includes("IS"));
+  },
+  "single-panel line charts get end labels instead of a legend"() {
+    const spec = { size: [8, 3.4], axes: [axes({ lines: [line({ label: "IS", y: [0, 0.2] }), line({ label: "TIS", color: "#2ca02c", y: [0, 0.8] })] })] };
+    const { layout } = toPlotly(spec, { dark: false });
+    const ends = layout.annotations.filter((a) => a._end);
+    assert.strictEqual(ends.length, 2);
+    assert.strictEqual(layout.showlegend, false);
+    assert.ok(layout.margin.r > 40);
+    const phone = toPlotly(spec, { dark: false, narrow: true }).layout;   // phones keep the legend
+    assert.strictEqual(phone.annotations.filter((a) => a._end).length, 0);
+    assert.strictEqual(phone.showlegend, true);
+  },
+  "training curves can be replayed; other charts not"() {
+    const steps = Array.from({ length: 30 }, (_, i) => i * 20);
+    const curve = { size: [13, 3.8], axes: [axes({ domain: [0.05, 0.6, 0.1, 0.9], xlabel: "training step",
+      lines: [line({ x: steps, y: steps.map((s) => s / 600), label: "IS" })],
+      fills: [{ x: steps.concat(steps.slice().reverse()), y: steps.map(() => 0).concat(steps.map(() => 1)), color: "#1f77b4", alpha: 0.12 }] }),
+      axes({ domain: [0.7, 0.95, 0.1, 0.9], bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#d4a017", alpha: 1, label: null }] })] };
+    assert.strictEqual(toPlotly(curve, { dark: false }).layout.meta.replay, true);
+    const weights = { size: [8, 3.4], axes: [axes({ lines: [line({ label: "IS" })] })] };
+    assert.ok(!(toPlotly(weights, { dark: false }).layout.meta || {}).replay);
+  },
+  "bars have rounded data ends"() {
+    const spec = { size: [8, 4], axes: [axes({ bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#d62728", alpha: 1, label: "REINFORCE" }] })] };
+    const bar = toPlotly(spec, { dark: false }).data.find((t) => t._role === "bar");
+    assert.ok(bar.marker.cornerradius >= 2);
+    assert.strictEqual(bar.marker.color[0], "rgba(236,70,71,1)");
   },
 };
 
