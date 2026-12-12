@@ -80,6 +80,9 @@ def text_of(x) -> str:
 
 
 # ───────────────────────────── math ─────────────────────────────
+CHART_MIME = "application/vnd.tim.plot+json"      # written by website/plot_export.py
+
+
 class MathRenderer:
     """Collects TeX snippets, renders them all in one KaTeX call (Node + the vendored KaTeX), substitutes them back.
 
@@ -213,6 +216,7 @@ class Page:
     captions: dict = field(default_factory=load_captions)
     n_figures: int = 0
     n_outputs: int = 0
+    n_charts: int = 0                                     # plots redrawn with Plotly on the page
     used_figures: set = field(default_factory=set)
     problems: list[str] = field(default_factory=list)    # fail --strict
     notices: list[str] = field(default_factory=list)     # printed, never fatal
@@ -304,6 +308,17 @@ class Page:
         return (f'<figure class="output output-image"><img src="{src}" alt="{html.escape(alt)}"{size} '
                 f'loading="lazy" decoding="async"></figure>')
 
+    def chart_tag(self, raw: bytes, spec, alt: str) -> str:
+        """A plot saved by website/plot_export.py: the PNG (shown without JavaScript) plus the data to redraw it."""
+        if isinstance(spec, str):
+            spec = json.loads(spec)
+        img = self.image_tag(raw, ".png", alt)
+        payload = json.dumps(spec, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        self.n_charts += 1
+        return img.replace('<figure class="output output-image">',
+                           '<figure class="output output-image output-chart">', 1).replace(
+            "</figure>", f'<script type="application/json" class="chart-spec">{payload}</script></figure>', 1)
+
     def output(self, o: dict, cell: int, alt: str) -> str:
         kind = o.get("output_type")
         if kind == "stream":
@@ -317,6 +332,8 @@ class Page:
             self.notices.append(f"cell {cell}: the saved output is an error ({o.get('ename', '')})")
             return f'<pre class="output error">{html.escape(tb)}</pre>'
         data = o.get("data", {})
+        if "image/png" in data and CHART_MIME in data:
+            return self.chart_tag(base64.b64decode(text_of(data["image/png"])), data[CHART_MIME], alt)
         if "image/png" in data:
             return self.image_tag(base64.b64decode(text_of(data["image/png"])), ".png", alt)
         if "image/jpeg" in data:
@@ -476,6 +493,36 @@ def hoist_out_of_paragraph(el, soup: BeautifulSoup) -> None:
             piece.decompose()
 
 
+HEAD_NUM = {1: re.compile(r"^(Part\s+[0-9IVXL]+)\s*[—–-]\s*"),
+            2: re.compile(r"^(\d+(?:\.\d+)*|[A-Z])\.?\s+"), 3: re.compile(r"^(\d+(?:\.\d+)+)\.?\s+")}
+
+
+def number_heading(h, soup: BeautifulSoup) -> None:
+    """Set a heading's leading number apart so it can be styled: "Part III — The fixes", "0.10 The tools", "6. IS"."""
+    rx = HEAD_NUM.get(int(h.name[1]))
+    first = h.contents[0] if h.contents else None
+    if rx is None or not isinstance(first, str):
+        return
+    m = rx.match(first)
+    if not m:
+        return
+    num = soup.new_tag("span", attrs={"class": "h-num"})
+    num.string = m.group(1)
+    rest = soup.new_tag("span", attrs={"class": "h-text"})
+    first.replace_with(num)
+    rest.append(first[m.end():])
+    for sib in list(num.next_siblings):
+        rest.append(sib.extract())
+    num.insert_after(rest)
+    num.insert_after(" ")
+
+
+def prose_word_count(soup: BeautifulSoup) -> int:
+    """Words a reader reads: not code (<pre>) and not the data behind interactive charts (<script>)."""
+    return sum(len(re.findall(r"[A-Za-z0-9][\w'’-]*", PLACEHOLDER.sub(" x ", s)))
+               for s in soup.find_all(string=True) if not s.find_parent(["pre", "script"]))
+
+
 def slugify(text: str) -> str:
     text = re.sub(r"\\[a-zA-Z]+", " ", text)              # TeX commands
     s = re.sub(r"[^\w\s.-]", "", text.lower())
@@ -572,8 +619,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
             p["class"] = p.get("class", []) + ["paper-link"]
     # reading time: prose at 230 words a minute, visible code at 40 lines a minute. Outputs are not counted, and
     # neither is code that starts folded (hide-input, or longer than page.collapse_code_over lines).
-    prose_words = sum(len(re.findall(r"[A-Za-z0-9][\w'’-]*", PLACEHOLDER.sub(" x ", s)))
-                      for s in soup.find_all(string=True) if not s.find_parent("pre"))
+    prose_words = prose_word_count(soup)
     fold = cfg["page"]["collapse_code_over"]
     code_lines = 0
     for c in nb["cells"]:
@@ -608,6 +654,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         h["id"] = unique(slug, used)
         if level >= 3 and text.strip().lower() == "code":
             h["class"] = h.get("class", []) + ["code-heading"]
+        number_heading(h, soup)
         label = h.decode_contents()
         anchor = soup.new_tag("a", href=f"#{h['id']}", attrs={"class": "anchor", "aria-hidden": "true", "tabindex": "-1"})
         anchor.string = "#"
@@ -664,8 +711,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         reading_minutes=reading_minutes,
         cfg=cfg, title=title, subtitle=subtitle, authors=authors, links=links, body=body, toc=toc_tree,
         notebook_name=nb_path.name, server_math=page.math.server_side, dev=dev,
-        build_time=time.strftime("%Y-%m-%d"),
-        v={p: version(p) for p in ["static/css/site.css", "static/css/pygments.css", "static/js/site.js"]},
+        build_time=time.strftime("%Y-%m-%d"), has_charts=page.n_charts > 0,
+        v={p: version(p) for p in ["static/css/site.css", "static/css/pygments.css", "static/js/site.js",
+                                   "static/js/charts.js"]},
     )
     (tmp / "index.html").write_text(html_out, encoding="utf-8")
 
@@ -690,7 +738,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
 
     if not quiet:
         print(f"site: {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}/index.html  ({len(nb['cells'])} cells, {len(page.math.items)} equations, "
-              f"{page.n_figures} figures, {page.n_outputs} plots, "
+              f"{page.n_figures} figures, {page.n_outputs} plots ({page.n_charts} interactive), "
               f"{'KaTeX at build time' if page.math.server_side else 'KaTeX in the browser'}) in {time.time() - t0:.1f}s")
     for p in page.problems:
         print("  problem:", p, file=sys.stderr)
