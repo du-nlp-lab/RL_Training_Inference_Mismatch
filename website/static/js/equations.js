@@ -148,7 +148,9 @@
 
   // shrink a wide equation (or definition) to fit its column: font-size scale, so KaTeX's em layout holds
   Figure.prototype.fit = function () {
-    Array.prototype.forEach.call(this.fig.querySelectorAll(".eq-main, .eq-def-math"), function (box) {
+    var fig = this.fig, boxes = Array.prototype.slice.call(fig.querySelectorAll(".eq-main"))
+      .concat(Array.prototype.slice.call(fig.querySelectorAll(".eq-def-math")));   // mains first: the boxes follow them
+    boxes.forEach(function (box) {
       var k = box.querySelector(".katex-display > .katex, .katex");
       if (!k) return;
       box.style.setProperty("--eq-scale", 1);
@@ -190,6 +192,7 @@
         box.style.paddingLeft = pad.l + "px"; box.style.paddingRight = pad.r + "px";
       }
       box.classList.toggle("eq-scrolls", (right - left) * s > avail + 1);
+      if (box.classList.contains("eq-main")) fig.style.setProperty("--eq-main-scale", s);  // definitions never outgrow it
     });
   };
 
@@ -237,7 +240,7 @@
         self.focus(self.pinned || key);
       }
     });
-    doc.addEventListener("click", function (e) {            // a tap anywhere else lets go
+    doc.addEventListener("pointerup", function (e) {        // a tap anywhere else lets go (iOS fires no click on text)
       if (self.pinned && !fig.contains(e.target)) { self.pinned = null; self.focus(null); }
     });
     var main = fig.querySelector(".eq-main");

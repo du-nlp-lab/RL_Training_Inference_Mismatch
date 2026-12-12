@@ -127,7 +127,14 @@ const tests = {
   "narrow screens wrap a long single title"() {
     const spec = { size: [8, 4], axes: [axes({ title: "IS recovers the true update exactly (on average)" })] };
     assert.ok(!toPlotly(spec, { dark: false }).layout.annotations[0].text.includes("<br>"), "fits on a desktop");
-    assert.ok(toPlotly(spec, { dark: false, narrow: true }).layout.annotations[0].text.includes("<br>"), "wraps on a phone");
+    const phone = toPlotly(spec, { dark: false, narrow: true }).layout;
+    assert.ok(phone.title && phone.title.text.includes("<br>"), "wraps on a phone");
+    // centred on the whole chart, not on a plot that long category names push sideways
+    assert.strictEqual(phone.title.xref, "container"); assert.strictEqual(phone.title.x, 0.5);
+    assert.ok(phone.title.text.replace(/<\/?b>/g, "").split("<br>").every((l) => l.length <= 28));
+    assert.ok(!(phone.annotations || []).some((a) => a.text.includes("IS recovers")), "no second copy");
+    const withLine = { size: [8, 4], axes: [axes({ title: "IS recovers the true update exactly (on average)", lines: [line({ label: "IS" })] })] };
+    assert.strictEqual(toPlotly(withLine, { dark: false, narrow: true }).data.length, 1, "the panel still draws its traces");
   },
 
   "dark theme uses light text"() {

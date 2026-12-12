@@ -141,16 +141,23 @@
         xa.domain = [0, 1]; ya.domain = [Math.max(0, top - panelPx[k] / stackPx), top];
       }
       if (narrow) { xa.tickangle = 0; xa.tickfont.size = 10; ya.tickfont.size = 10; }
-      if (a.xticks) { xa.tickvals = a.xticks.map(function (t) { return t[0]; }); xa.ticktext = a.xticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
-      if (a.yticks) { ya.tickvals = a.yticks.map(function (t) { return t[0]; }); ya.ticktext = a.yticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
+      if (a.xticks) { xa.tickvals = a.xticks.map(function (t) { return t[0]; }); xa.ticktext = a.xticks.map(function (t) { return narrow && t[1].indexOf("\n") < 0 ? wrap(t[1], 16).join("<br>") : t[1].replace(/\n/g, "<br>"); }); }
+      if (a.yticks) { ya.tickvals = a.yticks.map(function (t) { return t[0]; }); ya.ticktext = a.yticks.map(function (t) { return narrow && t[1].indexOf("\n") < 0 ? wrap(t[1], 16).join("<br>") : t[1].replace(/\n/g, "<br>"); }); }
       layout[axisName("xaxis", k)] = xa;
       layout[axisName("yaxis", k)] = ya;
       if (a.title) {
         // about 100 bold characters fit across the whole chart (about 40 on a phone): wrap to the subplot's share
         var lines = wrap(a.title, Math.max(18, Math.floor((xa.domain[1] - xa.domain[0]) * (narrow ? 40 : 100))));
-        titleLines = Math.max(titleLines, lines.length);
-        annotations.push({ text: "<b>" + lines.join("<br>") + "</b>", xref: "paper", yref: "paper", x: (xa.domain[0] + xa.domain[1]) / 2,
-                           y: ya.domain[1], xanchor: "center", yanchor: "bottom", yshift: 8, showarrow: false, font: { size: 13.5, color: th.text } });
+        if (narrow && ax.length === 1) {        // phones: centred on the whole chart (long category names push the plot right)
+          lines = wrap(a.title, 28);
+          titleLines = Math.max(titleLines, lines.length);
+          layout.title = { text: "<b>" + lines.join("<br>") + "</b>", xref: "container", x: 0.5, xanchor: "center",
+                           yref: "container", y: 1, yanchor: "top", pad: { t: 10 }, font: { size: 13.5, color: th.text } };
+        } else {
+          titleLines = Math.max(titleLines, lines.length);
+          annotations.push({ text: "<b>" + lines.join("<br>") + "</b>", xref: "paper", yref: "paper", x: (xa.domain[0] + xa.domain[1]) / 2,
+                             y: ya.domain[1], xanchor: "center", yanchor: "bottom", yshift: 8, showarrow: false, font: { size: 13.5, color: th.text } });
+        }
       }
       function legendFor(label) {
         if (!label || !a.legend) return false;
