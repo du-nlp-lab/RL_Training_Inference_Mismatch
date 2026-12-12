@@ -19,7 +19,7 @@ def wrap(body: str, extra: str = "") -> str:
 def test_ub_becomes_marked_underbrace():
     fig = eqfig.convert(wrap(r"a = \ub{defn}{x}{importance ratio}"))
     assert r"\htmlData{eq-part=1, eq-color=defn}{" in fig.main
-    assert r"\underbrace{" in fig.main and r"\text{\small importance ratio}" in fig.main
+    assert r"\underbrace{" in fig.main and r"\text{\scriptsize importance ratio}" in fig.main
     assert fig.parts == [eqfig.Part(1, "defn", "importance ratio")]
 
 
@@ -32,7 +32,7 @@ def test_ob_and_colored_variants():
 
 def test_multiline_label_uses_array_and_keeps_math():
     fig = eqfig.convert(wrap(r"\ub{signal}{R(y)}{its reward\\($\pm 1$)}"))
-    assert r"\begin{array}{c}\text{\small its reward}\\\text{\small ($\pm 1$)}\end{array}" in fig.main
+    assert r"\begin{array}{c}\text{\scriptsize its reward}\\\text{\scriptsize ($\pm 1$)}\end{array}" in fig.main
 
 
 def test_tikzmarknode_becomes_mark():

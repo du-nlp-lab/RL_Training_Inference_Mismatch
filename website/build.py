@@ -564,6 +564,13 @@ def number_heading(h, soup: BeautifulSoup) -> None:
     num.insert_after(" ")
 
 
+def wrap_tables(soup: BeautifulSoup) -> None:
+    """Page tables get a scrolling card; tables that are part of an equation figure keep the figure's layout."""
+    for table in soup.find_all("table"):
+        if table.find_parent("figure", class_="eq-live") is None:
+            table.wrap(soup.new_tag("div", attrs={"class": "table-wrap"}))
+
+
 def prose_word_count(soup: BeautifulSoup) -> int:
     """Words a reader reads: not code (<pre>) and not the data behind interactive charts (<script>)."""
     return sum(len(re.findall(r"[A-Za-z0-9][\w'’-]*", PLACEHOLDER.sub(" x ", s)))
@@ -708,8 +715,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         h.append(anchor)
         if level in cfg["page"]["toc_levels"]:
             toc.append({"level": level, "id": h["id"], "html": label})
-    for table in soup.find_all("table"):
-        table.wrap(soup.new_tag("div", attrs={"class": "table-wrap"}))
+    wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS
     for a in soup.find_all("a", href=True):
         href = a["href"]
@@ -758,9 +764,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         reading_minutes=reading_minutes,
         cfg=cfg, title=title, subtitle=subtitle, authors=authors, links=links, body=body, toc=toc_tree,
         notebook_name=nb_path.name, server_math=page.math.server_side, dev=dev,
-        build_time=time.strftime("%Y-%m-%d"), has_charts=page.n_charts > 0,
+        build_time=time.strftime("%Y-%m-%d"), has_charts=page.n_charts > 0, has_eq="eq-live" in body,
         v={p: version(p) for p in ["static/css/site.css", "static/css/pygments.css", "static/js/site.js",
-                                   "static/js/charts.js"]},
+                                   "static/js/charts.js", "static/js/equations.js"]},
     )
     (tmp / "index.html").write_text(html_out, encoding="utf-8")
 

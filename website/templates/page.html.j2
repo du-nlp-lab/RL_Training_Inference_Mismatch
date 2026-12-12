@@ -133,6 +133,9 @@
   </script>
   {% endif %}
   <script src="static/js/site.js?v={{ v['static/js/site.js'] }}" defer></script>
+  {% if has_eq %}
+  <script src="static/js/equations.js?v={{ v['static/js/equations.js'] }}" defer></script>
+  {% endif %}
   {% if has_charts %}
   <script data-plotly-src="static/vendor/plotly/plotly-basic.min.js" src="static/js/charts.js?v={{ v['static/js/charts.js'] }}" defer></script>
   {% endif %}

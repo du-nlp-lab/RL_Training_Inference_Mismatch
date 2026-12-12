@@ -82,8 +82,8 @@ def group(s: str, i: int) -> tuple[str, int]:
 def label_tex(label: str) -> str:
     lines = [ln.strip() for ln in re.split(r"\\\\", label)]
     if len(lines) == 1:
-        return rf"\text{{\small {lines[0]}}}"
-    return r"\begin{array}{c}" + r"\\".join(rf"\text{{\small {ln}}}" for ln in lines) + r"\end{array}"
+        return rf"\text{{\scriptsize {lines[0]}}}"
+    return r"\begin{array}{c}" + r"\\".join(rf"\text{{\scriptsize {ln}}}" for ln in lines) + r"\end{array}"
 
 
 def expand(tex: str, parts: list[Part], marks: set[str], plain: bool) -> str:

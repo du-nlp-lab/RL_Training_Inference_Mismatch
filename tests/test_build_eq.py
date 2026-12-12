@@ -94,3 +94,12 @@ def test_prose_math_is_not_trusted(page):
     ph = page.math.placeholder(r"\htmlData{x=1}{a}", False)
     html = page.math.substitute(ph)
     assert "data-x" not in html
+
+
+def test_figure_tables_are_not_wrapped_as_page_tables():
+    soup = BeautifulSoup('<table id="a"><tr><td>1</td></tr></table>'
+                         '<figure class="eq-figure eq-live"><table id="b"><tr><td>2</td></tr></table></figure>',
+                         "html.parser")
+    build.wrap_tables(soup)
+    assert soup.find(id="a").parent.get("class") == ["table-wrap"]
+    assert soup.find(id="b").parent.name == "figure"

@@ -54,6 +54,7 @@ html = re.sub(r'<script data-plotly-src="[^"]*" src="static/js/charts\.js[^"]*" 
               lambda m: inline_js(static / "vendor/plotly/plotly-basic.min.js") + "\n" + inline_js(static / "js/charts.js"), html)
 html = re.sub(r'<link rel="stylesheet" href="static/css/pygments\.css[^"]*">', lambda m: inline_css(static / "css/pygments.css"), html)
 html = re.sub(r'<link rel="stylesheet" href="static/css/site\.css[^"]*">', lambda m: inline_css(static / "css/site.css"), html)
+html = re.sub(r'<script src="static/js/equations\.js[^"]*" defer></script>', lambda m: inline_js(static / "js/equations.js"), html)
 html = html.replace('<script defer src="static/vendor/katex/katex.min.js"></script>', inline_js(static / "vendor/katex/katex.min.js"))
 html = html.replace('<script defer src="static/vendor/katex/auto-render.min.js"></script>', inline_js(static / "vendor/katex/auto-render.min.js"))
 html = re.sub(r'<script src="static/js/site\.js[^"]*" defer></script>', lambda m: inline_js(static / "js/site.js"), html)

@@ -1,0 +1,56 @@
+// Tests for website/static/js/equations.js: the pure helpers behind the interactive equation figures.
+// Run: node tests/test_equations.cjs
+"use strict";
+const assert = require("assert");
+const path = require("path");
+const { fitScale, connectorPath, switchRowFor } = require(path.join(__dirname, "..", "website", "static", "js", "equations.js"));
+
+const tests = {
+  "fitScale: 1 when the equation fits"() {
+    assert.strictEqual(fitScale(500, 600), 1);
+    assert.strictEqual(fitScale(600, 600), 1);
+  },
+  "fitScale: shrinks to the box width above the floor"() {
+    assert.ok(Math.abs(fitScale(800, 600) - 0.75) < 1e-9);
+  },
+  "fitScale: never below the floor (then it scrolls)"() {
+    assert.strictEqual(fitScale(2000, 600), 0.62);
+    assert.strictEqual(fitScale(2000, 600, 0.5), 0.5);
+  },
+  "fitScale: no width yet means no scaling"() {
+    assert.strictEqual(fitScale(0, 600), 1);
+    assert.strictEqual(fitScale(500, 0), 1);
+  },
+  "connectorPath above: box bottom centre to term top centre"() {
+    const d = connectorPath({ x: 100, y: 0, w: 200, h: 50 }, { x: 300, y: 120, w: 40, h: 30 }, "above");
+    const nums = d.match(/-?[\d.]+/g).map(Number);
+    assert.ok(d.startsWith("M"));
+    assert.deepStrictEqual(nums.slice(0, 2), [200, 50]);       // start: bottom centre of the box
+    assert.deepStrictEqual(nums.slice(-2), [320, 120]);        // end: top centre of the term
+  },
+  "connectorPath below: box top centre to term bottom centre"() {
+    const d = connectorPath({ x: 0, y: 200, w: 100, h: 40 }, { x: 10, y: 100, w: 20, h: 30 }, "below");
+    const nums = d.match(/-?[\d.]+/g).map(Number);
+    assert.deepStrictEqual(nums.slice(0, 2), [50, 200]);
+    assert.deepStrictEqual(nums.slice(-2), [20, 130]);
+  },
+  "connectorPath: a vertical-ish cubic"() {
+    const d = connectorPath({ x: 0, y: 0, w: 100, h: 50 }, { x: 0, y: 100, w: 100, h: 20 }, "above");
+    assert.ok(/ C /.test(d));
+  },
+  "switchRowFor: which c-row lists a method"() {
+    const rows = ["REINFORCE, IS, TIS, CISPO, IcePop", "score centering (w = 1) and SC + TIS (w = min(r, C))"];
+    assert.strictEqual(switchRowFor("TIS", rows), 0);
+    assert.strictEqual(switchRowFor("IcePop", rows), 0);
+    assert.strictEqual(switchRowFor("REINFORCE", rows), 0);
+    assert.strictEqual(switchRowFor("SC + TIS", rows), 1);
+    assert.strictEqual(switchRowFor("nothing", rows), -1);
+  },
+};
+
+let failed = 0;
+for (const [name, fn] of Object.entries(tests)) {
+  try { fn(); console.log("ok  ", name); } catch (e) { failed++; console.log("FAIL", name, "\n     ", e.message); }
+}
+console.log(`${Object.keys(tests).length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
