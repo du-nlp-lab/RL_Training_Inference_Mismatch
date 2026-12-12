@@ -1,0 +1,66 @@
+# Rebuild and publish the website whenever anything in the repository changes on main.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# CI never compiles LaTeX: equation figures are built locally with `make figures` and committed.
+# CI only checks (by content hash) that the committed figures and the notebook's embedded copies are up to date,
+# so a forgotten `make figures` fails the build instead of silently publishing an old figure.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:          # build + checks only, no deploy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # never cancel a deploy in progress
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: website/requirements.txt
+
+      - uses: actions/setup-node@v4     # runs the vendored KaTeX at build time (no npm install needed)
+        with:
+          node-version: "20"
+
+      - name: Install site dependencies
+        run: pip install -r website/requirements.txt
+
+      - name: Equation figures are up to date
+        run: python scripts/build_figures.py --check
+
+      - name: The notebook carries the current figures
+        run: python scripts/embed_figures.py --check
+
+      - name: Build the website (strict)
+        run: python website/build.py --strict
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

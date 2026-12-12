@@ -1,0 +1,8 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC+TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\operatorname{sg}\big(\tikzmarknode{w}{{\color{bad}w(y_t)}}\big)\,\log\pL(y_t)\;-\;\sum_{v}\operatorname{sg}\big(\pS(v)\,{\color{bad}w(v)}\big)\,\log\pL(v)\Big)$};
+\node[defbox, draw=bad, above=20pt of eq.north -| w] (box) {$\displaystyle w(v) = \min\Big(\frac{\pL(v)}{\pS(v)},\; C\Big)$};
+\node[bad, above=2pt of box] {\normalsize TIS weight, on both terms};
+\draw[link, draw=bad] (box.south) -- (w.north);
+\end{tikzpicture}
+\end{document}

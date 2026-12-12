@@ -1,0 +1,7 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{PPO}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\min\Big(\ub{signal}{\tikzmarknode{rho}{\rho_t}\,A_t}{unclipped},\;\;\ub{bad}{\operatorname{clip}\big(\rho_t,\,1-\epsilon,\,1+\epsilon\big)\,A_t}{clipped: no gradient\\outside $[1-\epsilon,\,1+\epsilon]$}\Big)$};
+\node[defbox, above=28pt of eq.north -| rho] (box) {$\displaystyle \rho_t = \frac{\pL(y_t)}{\pO(y_t)}$};
+\draw[link, shorten >=3pt] (box.south) -- (rho.north);
+\end{tikzpicture}
+\end{document}

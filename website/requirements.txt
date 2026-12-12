@@ -1,0 +1,7 @@
+# Building the website (no deep-learning libraries needed)
+markdown-it-py>=3.0
+pygments>=2.17
+jinja2>=3.1
+pyyaml>=6.0
+beautifulsoup4>=4.12
+pillow>=10.0        # only for scripts/build_figures.py

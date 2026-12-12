@@ -1,0 +1,30 @@
+\documentclass[border=40pt]{standalone}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{tikzmark,positioning,arrows.meta,calc}
+% ---- colours (same meaning in every figure) ----
+\definecolor{learner}{RGB}{31,95,170}    % trainer / learner  (blue, as in the notebook plots)
+\definecolor{sampler}{RGB}{222,110,0}    % sampler / inference engine (orange, as in the notebook plots)
+\definecolor{old}{RGB}{118,42,131}       % PPO's old policy (purple)
+\definecolor{defn}{RGB}{56,118,29}       % definitions, dashed boxes, arrows (green)
+\definecolor{bad}{RGB}{178,34,34}        % the problem / what a method removes (brick red)
+\definecolor{score}{RGB}{160,64,120}     % scores (plum)
+\definecolor{signal}{RGB}{0,121,121}     % signal / advantage (teal)
+\definecolor{tip}{RGB}{190,120,0}        % small notes (gold)
+\newcommand{\pL}{{\color{learner}\pi_{\text{learner}}}}
+\newcommand{\pS}{{\color{sampler}\pi_{\text{sampler}}}}
+\newcommand{\pO}{{\color{old}\pi_{\text{old}}}}
+\newcommand{\lab}[1]{\text{\normalsize\begin{tabular}{@{}c@{}}#1\end{tabular}}}
+% coloured brace + coloured label, expression keeps its own colours
+\newcommand{\ub}[3]{{\color{#1}\underbrace{{\color{black}#2}}_{\mathclap{\lab{#3}}}}}
+\newcommand{\ob}[3]{{\color{#1}\overbrace{{\color{black}#2}}^{\mathclap{\lab{#3}}}}}
+% same, but the expression is coloured too
+\newcommand{\ubc}[3]{{\color{#1}\underbrace{#2}_{\mathclap{\lab{#3}}}}}
+\newcommand{\obc}[3]{{\color{#1}\overbrace{#2}^{\mathclap{\lab{#3}}}}}
+\tikzset{defbox/.style={draw=defn, dashed, line width=0.9pt, inner sep=7pt},
+         link/.style={-{Stealth[length=7pt]}, draw=defn, line width=1pt}}
+\begin{document}
+\Large

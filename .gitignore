@@ -1,0 +1,12 @@
+# built site (deployed by GitHub Actions; remove this line if you prefer to commit docs/)
+docs/
+docs.tmp/
+docs.old/
+website/node_modules/
+__pycache__/
+.ipynb_checkpoints/
+*.aux
+*.log
+.DS_Store
+artifact-export/
+artifact-export-build/

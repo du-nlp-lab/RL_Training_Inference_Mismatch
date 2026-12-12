@@ -1,0 +1,34 @@
+# Website configuration. Everything here can be edited by hand; `make site` (or a push) rebuilds the page.
+#
+# The page title and subtitle come from the notebook's first cell (its "# Title" and the heading under it).
+# Uncomment these only to override them:
+# title: "When the Sampler Is Not the Trainer"
+# subtitle: "Training–inference mismatch in LLM reinforcement learning: from REINFORCE to Score Centering"
+
+authors: ["Your Name"]            # shown under the title (a placeholder name is hidden until you replace it)
+date: "November 2026"
+description: >-
+  An annotated, runnable walkthrough of training–inference mismatch in RL for language models:
+  REINFORCE, PPO, GRPO, importance sampling, TIS, CISPO, IcePop and score centering, with code and experiments.
+
+notebook: training_inference_mismatch.ipynb   # the single source of the page
+output_dir: docs                              # built site; deployed by .github/workflows/pages.yml
+
+links:                                        # header/hero buttons; links still containing YOUR-USER are hidden
+  github: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch"
+  colab: "https://colab.research.google.com/github/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"
+  notebook_download: true                     # offer the .ipynb (with embedded figures) for download
+
+page:
+  toc_levels: [1, 2]          # heading levels in the side table of contents (1 = parts, 2 = sections)
+  number_figures: true        # "Figure 1.", "Figure 2.", ... under the equation figures
+  figure_scale: 1.3           # equation figure size relative to their LaTeX size (1.0 = natural size; capped at the column width)
+  figure_note: ""             # small label on every equation figure ("" = none)
+  collapse_code_over: 40      # code cells longer than this many lines start folded (0 = never)
+  show_code: true             # initial state of the "Code" toggle in the header
+  max_output_lines: 60        # longer text outputs are folded
+
+
+footer: >-
+  Built from the notebook with <code>make site</code>. Inspired by
+  <a href="https://nlp.seas.harvard.edu/annotated-transformer/">The Annotated Transformer</a>.

@@ -1,0 +1,17 @@
+% Template for a new equation figure: `make new-figure NAME=19_my_method` copies it to figures/src/.
+% Colours and macros come from figures/preamble.tex:
+%   \pL \pS \pO                 π_learner (blue), π_sampler (orange), π_old (purple)
+%   \ub{colour}{expr}{label}    underbrace + label below (expression keeps its colours)
+%   \ob{colour}{expr}{label}    overbrace + label above
+%   \ubc / \obc                 same, but the expression is coloured too
+%   colours: learner sampler old defn bad score signal tip
+%   \tikzmarknode{name}{expr}   names a piece of the equation, so a defbox can point at it
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle
+  \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M} \ubc{bad}{\tikzmarknode{w}{w_t}}{the new weight}\,A_t\,\log\pL(y_t)
+$};
+\node[defbox, above=20pt of eq.north -| w] (box) {$\displaystyle w_t = \dots$};
+\draw[link] (box.south) -- (w.north);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,5 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle \nabla_\theta J \;=\; \sum_{y}\ub{tip}{\pL(y)\,R(y)\,\nabla_\theta\log\pL(y)}{using $\nabla p = p\,\nabla\log p$} \;=\; \ob{learner}{\mathbb{E}_{y\sim\pL}}{an average: estimate it\\by sampling (rollouts)}\Big[\,\ub{signal}{R(y)}{reward}\;\ub{score}{\nabla_\theta\log\pL(y)}{score}\,\Big]$};
+\end{tikzpicture}
+\end{document}

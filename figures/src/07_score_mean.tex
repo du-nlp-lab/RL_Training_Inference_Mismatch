@@ -1,0 +1,9 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle \begin{aligned}
+\mathbb{E}_{y\sim\pL}\big[e_y - \pL\big] &= \pL - \pL = \ubc{signal}{0}{cancels}\\[30pt]
+\mathbb{E}_{y\sim\pS}\big[e_y - \pL\big] &= \ubc{bad}{\pS - \pL}{lean toward the sampler} \neq 0
+\end{aligned}$};
+
+\end{tikzpicture}
+\end{document}

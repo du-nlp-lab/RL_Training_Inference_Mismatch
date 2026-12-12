@@ -1,0 +1,33 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+% the loss; the two terms and the switch c are marked so they can be highlighted
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\;\;\;\tikzmarknode{t1}{\operatorname{sg}({\color{defn}w_t})\,\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\,\tikzmarknode{t2}{\sum_{v}\operatorname{sg}\big(\pS(v)\,w(v)\big)\log\pL(v)}\;\;\;\Big)$};
+% soft highlight boxes behind the two terms
+\fill[signal, fill opacity=.09, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
+\draw[signal, line width=.9pt, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
+\fill[bad, fill opacity=.07, rounded corners=5pt] ($(c.west |- t2.south)+(-5pt,-7pt)$) rectangle ($(t2.north east)+(5pt,7pt)$);
+\draw[bad, line width=.9pt, rounded corners=5pt] ($(c.west |- t2.south)+(-5pt,-7pt)$) rectangle ($(t2.north east)+(5pt,7pt)$);
+% labels of the two terms
+\node[signal, below=12pt of t1.south, align=center] {\normalsize \textbf{push} on the written token};
+\node[bad, above=12pt of t2.north, align=center] {\normalsize \textbf{centering term}, switched on by $c$};
+% the weight: one choice per method
+\node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, above=44pt of t1.north, anchor=south] (box) {\normalsize
+\renewcommand{\arraystretch}{1.4}%
+\begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
+\multicolumn{4}{@{}l}{\color{defn}\textbf{the weight $w_t$} \;(one choice per method)}\\[2pt]
+\textbf{REINFORCE} & $1$ & \textbf{IS} & $r_t$\\
+\textbf{TIS} & $\min(r_t,\,C)$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
+\textbf{CISPO} & $\min(r_t,\,1{+}\epsilon_{\text{high}})$ & & \\
+\end{tabular}};
+\draw[link] (box.south -| t1.north) -- ($(t1.north)+(0,7pt)$);
+% the switch c
+\node[defbox, solid, draw=bad, rounded corners=6pt, fill=bad!4, below=44pt of t2.south, anchor=north] (cbox) {\normalsize
+\renewcommand{\arraystretch}{1.4}%
+\begin{tabular}{@{}l@{\quad}l@{}}
+\multicolumn{2}{@{}l}{\color{bad}\textbf{the switch $c$}}\\[2pt]
+$c = 0$: & REINFORCE, IS, TIS, CISPO, IcePop\\
+$c = 1$: & score centering ($w = 1$) \;and\; SC + TIS ($w = \min(r, C)$)\\
+\end{tabular}};
+\draw[link, draw=bad] (cbox.north -| c) -- ($(c.south)+(0,-7pt)$);
+\end{tikzpicture}
+\end{document}

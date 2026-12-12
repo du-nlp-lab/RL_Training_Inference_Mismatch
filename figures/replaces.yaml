@@ -1,0 +1,40 @@
+# Website only: equation figures that REPLACE the displayed equation they annotate.
+# The notebook keeps both the equation and the figure. On the website the equation is dropped and the figure
+# (or figures, in order) takes its place, so the reader sees each equation once, annotated.
+#
+#   figures:  figure file names (without extension), in the order they should appear
+#   equation: a piece of the TeX source of the displayed ($$ … $$) equation they replace; it must match exactly
+#             one displayed equation of the notebook (single quotes keep the backslashes as they are)
+#
+# A figure not listed here stays where it is in the notebook.
+
+- figures: [00a_expected_reward]
+  equation: 'J = \mathbb E_{y\sim p}[R(y)] = \sum_{\text{all answers'
+- figures: [00b_exact_gradient]
+  equation: '\nabla J = \sum_{y} R(y)\,\nabla p(y)'
+- figures: [00c_log_derivative_trick]
+  equation: '\nabla J = \sum_y p(y)\,R(y)\,\nabla \log p(y)'
+- figures: [02_reinforce_loss]
+  equation: '\mathcal L_{\text{REINFORCE}} = -\frac{1}{M}'
+- figures: [03_ppo_simplified_loss]
+  equation: '\mathcal L_{\text{PPO}}'
+- figures: [04_grpo_objective]
+  equation: 'A_i = \frac{R_i - \operatorname{mean}'
+- figures: [07_score_mean]
+  equation: '\mathbb E_{y\sim p}[e_y - p] = p - p = 0'
+- figures: [08_signal_drift]
+  equation: '\underbrace{\mathbb E_q\big[(A - \bar A)'
+- figures: [10a_is_gradient, 10b_is_loss]
+  equation: '\mathcal L_{\text{IS}} = -\frac1M'
+- figures: [11_tis_loss]
+  equation: '\mathcal L_{\text{TIS}}'
+- figures: [12_cispo_objective]
+  equation: '\mathcal L_{\text{CISPO}}'
+- figures: [13_icepop_loss]
+  equation: '\mathcal L_{\text{IcePop}}'
+- figures: [14_sc_definition]
+  equation: '\tilde s_{y_t} = s_{y_t} - \bar s'
+- figures: [16_sc_loss]
+  equation: '\mathcal L_{\text{SC}} = '
+- figures: [17_sc_tis_loss]
+  equation: '\mathcal L_{\text{SC+TIS}}'

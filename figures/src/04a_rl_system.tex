@@ -1,0 +1,24 @@
+\input{preamble}
+\begin{tikzpicture}[
+  engine/.style={rounded corners=10pt, line width=1.3pt, minimum width=215pt, minimum height=96pt,
+                 align=center, inner sep=10pt},
+  flow/.style={-{Stealth[length=10pt]}, line width=1.5pt}]
+% the two engines
+\node[engine, draw=sampler, fill=sampler!7] (S) {%
+  {\color{sampler}\textbf{SAMPLER}}\\[1pt]
+  {\normalsize\color{black!60} vLLM / SGLang}\\[6pt]
+  {\normalsize fast inference: writes the answers}\\[2pt]
+  {\normalsize its probabilities: $\pS = {\color{sampler}q}$}};
+\node[engine, draw=learner, fill=learner!7, right=150pt of S] (T) {%
+  {\color{learner}\textbf{TRAINER}}\\[1pt]
+  {\normalsize\color{black!60} FSDP / Megatron}\\[6pt]
+  {\normalsize computes the gradients}\\[2pt]
+  {\normalsize its probabilities: $\pL = {\color{learner}p}$}};
+% answers go to the trainer
+\draw[flow, draw=sampler] (S.east) -- node[above=5pt, align=center, text=black]{\normalsize answers + $\log q$} (T.west);
+% the mismatch, between the two
+\node[bad, below=7pt of $(S.east)!.5!(T.west)$, align=center] {\normalsize same weights,\\ \normalsize but $q \neq p$};
+% new weights go back to the sampler
+\draw[flow, draw=learner] (T.south) -- ++(0,-36pt) -| node[pos=.25, below=4pt, text=black]{\normalsize new weights after every update} (S.south);
+\end{tikzpicture}
+\end{document}

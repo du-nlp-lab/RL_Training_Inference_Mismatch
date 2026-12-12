@@ -1,0 +1,10 @@
+\input{preamble}
+\begin{tikzpicture}[remember picture]
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}_{x\sim\mathcal{D},\ \{o_i\}_{i=1}^{G}\sim\pO(\cdot\mid x)}\Bigg[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\Big(\min\Big(\tikzmarknode{rho}{\rho_{i,t}}\,\tikzmarknode{A}{\hat A_{i,t}},\;\operatorname{clip}\big(\rho_{i,t},\,1-\varepsilon,\,1+\varepsilon\big)\,\hat A_{i,t}\Big) \;-\; \ub{tip}{\beta\,\mathbb{D}_{\text{KL}}\big(\pL\,\|\,\pi_{\text{ref}}\big)}{stay close to the\\reference model}\Big)\Bigg]$};
+\node[defbox, above=22pt of eq.north -| rho, xshift=-70pt] (box) {$\displaystyle \rho_{i,t} = \frac{\pL(o_{i,t}\mid x, o_{i,<t})}{\pO(o_{i,t}\mid x, o_{i,<t})}$};
+\draw[link] (box.south -| rho) -- (rho.north);
+\node[defbox, draw=bad, below=22pt of eq.south -| A, xshift=40pt] (abox) {$\displaystyle \hat A_{i,t} = \frac{R_i - \operatorname{mean}\big(\{R_j\}_{j=1}^{G}\big)}{\operatorname{std}\big(\{R_j\}_{j=1}^{G}\big)}$};
+\node[bad, below=2pt of abox] {\normalsize group-relative advantage (no critic)};
+\draw[link, draw=bad] (abox.north -| A) -- (A.south);
+\end{tikzpicture}
+\end{document}
