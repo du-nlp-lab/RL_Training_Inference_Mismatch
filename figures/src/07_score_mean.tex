@@ -1,9 +1,10 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \begin{aligned}
-\mathbb{E}_{y\sim\pL}\big[e_y - \pL\big] &= \pL - \pL = \ubc{signal}{0}{cancels}\\[30pt]
-\mathbb{E}_{y\sim\pS}\big[e_y - \pL\big] &= \ubc{bad}{\pS - \pL}{lean toward the sampler} \neq 0
-\end{aligned}$};
+\node[inner sep=0] (eq) {$\displaystyle \begin{array}{c@{\hspace{36pt}}|@{\hspace{36pt}}c}
+\colhead{On-Policy (Trainer = Sampler)} & \colhead{Real RL Systems}\\[18pt]
+\mathbb{E}_{y\sim\pL}\big[e_y - \pL\big] = \pL - \pL = \ubc{signal}{0}{cancels} &
+\mathbb{E}_{y\sim\pS}\big[e_y - \pL\big] = \ubc{bad}{\pS - \pL}{lean toward the sampler} \neq 0
+\end{array}$};
 
 \end{tikzpicture}
 \end{document}

@@ -102,14 +102,18 @@ def test_colors_map_to_css_variables():
                                       '<span style="color:var(--eq-ink)">y</span>')
 
 
-def test_array_rows_split_heading_and_math():
-    main = eqfig.marked_main((SRC / "06_sampling_source.tex").read_text(encoding="utf-8"))
-    rows = eqfig.array_rows(main)
-    assert [h for h, _ in rows] == ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
-    assert "tokens from the learner" in rows[0][1] and "eq-part=1," in rows[0][1]
-    assert "tokens from the sampler" in rows[1][1] and "eq-part=2," in rows[1][1]
-    assert all("\\text{On" not in t and "\\qquad" not in t for _, t in rows)
-    assert eqfig.array_rows(r"x + y") is None
+HEADS = ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
+
+
+def test_side_by_side_columns_from_the_source():
+    # 06 and 07 are drawn side by side in the notebook too: a row of \colhead headings over a row of equations
+    for stem, labels in (("06_sampling_source", ("tokens from the learner", "tokens from the sampler")),
+                         ("07_score_mean", ("cancels", "lean toward the sampler"))):
+        cols = eqfig.columns(eqfig.marked_main((SRC / f"{stem}.tex").read_text(encoding="utf-8")))
+        assert [h for h, _ in cols] == HEADS, stem
+        for (_, tex), lab, n in zip(cols, labels, (1, 2)):
+            assert lab in tex and f"eq-part={n}," in tex and "colhead" not in tex and "&" not in tex, stem
+    assert eqfig.columns(r"x + y") is None
 
 
 def test_over_labels_stand_clear_of_the_brace():
@@ -117,12 +121,3 @@ def test_over_labels_stand_clear_of_the_brace():
     main = eqfig.convert(wrap(r"\sum^{M}\ob{bad}{x}{importance weight}\ub{signal}{y}{advantage}")).main
     over, under = main.split(r"\underbrace")
     assert r"\rule[" in over and r"\rule[" not in under
-
-
-def test_aligned_rows_give_each_line_whole():
-    main = eqfig.marked_main((SRC / "07_score_mean.tex").read_text(encoding="utf-8"))
-    rows = eqfig.aligned_rows(main)
-    assert len(rows) == 2 and all("&" not in r and "aligned" not in r for r in rows)
-    assert "cancels" in rows[0] and "eq-part=1," in rows[0]
-    assert "lean toward the sampler" in rows[1] and r"\neq 0" in rows[1]
-    assert eqfig.aligned_rows(r"x = y") is None

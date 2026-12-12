@@ -17,13 +17,17 @@
 \newcommand{\pL}{{\color{learner}\pi_{\text{learner}}}}
 \newcommand{\pS}{{\color{sampler}\pi_{\text{sampler}}}}
 \newcommand{\pO}{{\color{old}\pi_{\text{old}}}}
+% space under an over-label, so it clears tall neighbours such as a sum's upper limit
+\newcommand{\overgap}{\rule[-6pt]{0pt}{0pt}}
+% heading over one of two side-by-side cases (Figs. "where the tokens come from" and "why the mismatch matters")
+\newcommand{\colhead}[1]{\text{\normalsize\bfseries\color{black!60}#1}}
 \newcommand{\lab}[1]{\text{\normalsize\begin{tabular}{@{}c@{}}#1\end{tabular}}}
 % coloured brace + coloured label, expression keeps its own colours
 \newcommand{\ub}[3]{{\color{#1}\underbrace{{\color{black}#2}}_{\mathclap{\lab{#3}}}}}
-\newcommand{\ob}[3]{{\color{#1}\overbrace{{\color{black}#2}}^{\mathclap{\lab{#3}}}}}
+\newcommand{\ob}[3]{{\color{#1}\overbrace{{\color{black}#2}}^{\mathclap{\lab{#3}}\overgap}}}
 % same, but the expression is coloured too
 \newcommand{\ubc}[3]{{\color{#1}\underbrace{#2}_{\mathclap{\lab{#3}}}}}
-\newcommand{\obc}[3]{{\color{#1}\overbrace{#2}^{\mathclap{\lab{#3}}}}}
+\newcommand{\obc}[3]{{\color{#1}\overbrace{#2}^{\mathclap{\lab{#3}}\overgap}}}
 \tikzset{defbox/.style={draw=defn, dashed, line width=0.9pt, inner sep=7pt},
          link/.style={-{Stealth[length=7pt]}, draw=defn, line width=1pt}}
 \begin{document}

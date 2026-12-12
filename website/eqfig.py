@@ -25,6 +25,7 @@ MACROS = {
     r"\pL": r"{\color{learner}\pi_{\text{learner}}}",
     r"\pS": r"{\color{sampler}\pi_{\text{sampler}}}",
     r"\pO": r"{\color{old}\pi_{\text{old}}}",
+    r"\colhead": r"\text{#1}",          # a side-by-side case's heading (figures/preamble.tex)
 }
 BRACES = {"ub": ("under", False), "ob": ("over", False), "ubc": ("under", True), "obc": ("over", True)}
 MACRO = re.compile(r"\\(ubc|obc|ub|ob|tikzmarknode)(?![A-Za-z])")
@@ -255,30 +256,22 @@ def _split_top(s: str, sep: re.Pattern) -> list[str]:
     return out
 
 
-def array_rows(main: str) -> list[tuple[str, str]] | None:
-    """A two-column array of '\\text{heading:} & equation' rows (Fig. "where the tokens come from") as
-    [(heading, equation)], so the website can show the rows side by side; None for any other shape."""
-    m = re.fullmatch(r"\\begin\{array\}\{\w+\}(.*)\\end\{array\}", main.strip(), re.S)
-    if not m:
+def columns(main: str) -> list[tuple[str, str]] | None:
+    """Two cases side by side (Figs. "where the tokens come from", "why the mismatch matters"): an array whose
+    first row is \\colhead{heading} cells and whose second row is the equations. [(heading, equation)], or None."""
+    m = re.match(r"\s*\\begin\{array\}", main)
+    if not m or not main.rstrip().endswith(r"\end{array}"):
         return None
-    rows = []
-    for row in _split_top(m.group(1), re.compile(r"\\\\(\[[^\]]*\])?")):
-        if not row.strip():
-            continue
-        cells = _split_top(row, re.compile("&"))
-        head = re.fullmatch(r"\s*\\text\{([^{}]*)\}(?:\s*\\q?quad)*\s*", cells[0]) if len(cells) == 2 else None
-        if not head:
-            return None
-        rows.append((head.group(1).strip().rstrip(":").strip(), cells[1].strip()))
-    return rows or None
-
-
-def aligned_rows(main: str) -> list[str] | None:
-    """The lines of an aligned block (Fig. "why the mismatch matters"), each a whole equation without its '&',
-    so the website can show them side by side; None for any other shape."""
-    m = re.fullmatch(r"\\begin\{aligned\}(.*)\\end\{aligned\}", main.strip(), re.S)
-    if not m:
+    try:
+        _, j = group(main, m.end())                      # the column spec, e.g. {c@{\hspace{36pt}}|@{\hspace{36pt}}c}
+    except Unknown:
         return None
-    rows = ["".join(_split_top(row, re.compile("&"))).strip()
-            for row in _split_top(m.group(1), re.compile(r"\\\\(\[[^\]]*\])?"))]
-    return [r for r in rows if r] or None
+    body = main[j:main.rstrip().rindex(r"\end{array}")]
+    rows = [r for r in _split_top(body, re.compile(r"\\\\(\[[^\]]*\])?")) if r.strip()]
+    if len(rows) != 2:
+        return None
+    heads = [re.fullmatch(r"\s*\\colhead\{([^{}]*)\}\s*", c) for c in _split_top(rows[0], re.compile("&"))]
+    eqs = [c.strip() for c in _split_top(rows[1], re.compile("&"))]
+    if not all(heads) or len(heads) != len(eqs):
+        return None
+    return [(h.group(1).strip(), e) for h, e in zip(heads, eqs)]

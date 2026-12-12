@@ -425,11 +425,9 @@ class Page:
         ph = lambda tex, display=False: self.math.placeholder(tex, display, trusted=True)  # noqa: E731
         if (WEB / "templates" / "figures" / f"{stem}.html.j2").exists():      # hand-made layout, same equation
             main = eqfig.marked_main(src)                                    # None for a pure diagram (04a)
-            rows = eqfig.array_rows(main) if main else None
-            return FIG_ENV.get_template(f"figures/{stem}.html.j2").render(eq=ph(main, True) if main else "",
-                                                                          rows=rows or [],
-                                                                          lines=eqfig.aligned_rows(main) or [] if main else [],
-                                                                          m=ph)
+            cols = eqfig.columns(main) if main else None
+            return FIG_ENV.get_template(f"figures/{stem}.html.j2").render(eq=ph(main, True) if main and not cols else "",
+                                                                          cols=cols or [], m=ph)   # cols: shown per column
         fig = eqfig.convert(src)
         if fig is None:
             self.problems.append(f"figure {stem}: website/eqfig.py could not turn figures/src/{stem}.tex into live "
