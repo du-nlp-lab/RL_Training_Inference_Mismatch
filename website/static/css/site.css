@@ -37,8 +37,7 @@
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-code: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --measure: 56rem;            /* ONE column: figures, code, outputs and tables share it */
-  --prose: 40rem;              /* running text stays narrower inside it (about 85 characters a line) */
+  --measure: 56rem;            /* ONE column: text, figures, code, outputs and tables share it */
   --sidebar: 18rem;
   --topbar: 3.25rem;
   --radius: 10px;
@@ -160,7 +159,6 @@ img { max-width: 100%; height: auto; }
   max-width: var(--measure); margin-right: auto;
   margin-left: clamp(0px, (100% - var(--measure)) / 2, 3rem);
 }
-.notebook > .md-cell > :is(p, ul, ol, blockquote, dl, h3, h4):not(:has(.katex-display, table, figure)) { max-width: var(--prose); }
 
 /* ───────────── sidebar ───────────── */
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); font-family: var(--font-ui); }
