@@ -38,6 +38,12 @@ jobs:
       - name: Install site dependencies
         run: pip install -r website/requirements.txt
 
+      - name: Tests (plot export, chart renderer, builder)
+        run: |
+          pip install pytest matplotlib ipython
+          python -m pytest tests -q
+          node tests/test_charts.cjs
+
       - name: Equation figures are up to date
         run: python scripts/build_figures.py --check
 

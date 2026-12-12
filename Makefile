@@ -2,6 +2,7 @@
 #   make site        build the website into docs/
 #   make serve       build, watch for changes and serve on http://localhost:8000
 #   make figures     rebuild changed equation figures (LaTeX → SVG + PNG) and embed them in the notebook
+#   make test        unit tests (plot export, chart renderer, builder)
 #   make check       what CI runs: figures up to date + strict build (missing outputs/figures, math, links)
 #   make run         re-execute the notebook in place (needs requirements.txt)
 
@@ -9,7 +10,7 @@ PY      ?= python3
 NB      := training_inference_mismatch.ipynb
 NAME    ?=
 
-.PHONY: help install site serve watch figures figures-all new-figure check run clean
+.PHONY: help install site serve watch figures figures-all new-figure test check run clean
 
 help:
 	@grep -E '^#   make' Makefile | sed 's/^#   //'
@@ -44,7 +45,11 @@ new-figure:
 	@echo "  ![Short title](figures/png/$(NAME).png)   in a notebook markdown cell"
 	@echo "then add a caption to figures/captions.yaml and run 'make figures'"
 
-check:
+test:
+	$(PY) -m pytest tests -q
+	node tests/test_charts.cjs
+
+check: test
 	$(PY) scripts/build_figures.py --check
 	$(PY) scripts/embed_figures.py --check
 	$(PY) website/build.py --strict

@@ -38,14 +38,18 @@ figures/
   template.tex                      ← starting point for a new figure
 website/
   build.py                          ← notebook → docs/index.html
+  plot_export.py                    ← saves the data behind each plot so the site can redraw it with Plotly
   katex_render.cjs                  ← renders all math at build time with the vendored KaTeX (no JS needed to read it)
   templates/page.html.j2            ← page layout
   static/css/site.css               ← the look (colours, fonts, spacing)
   static/js/site.js                 ← table of contents, dark mode, code toggle, figure zoom, copy buttons
+  static/js/charts.js               ← interactive plots: draw-in animation, hover values, legend toggles
+  static/vendor/                    ← KaTeX, Plotly (basic), Inter and JetBrains Mono: no external requests
 scripts/build_figures.py            ← LaTeX → SVG + PNG, tightly cropped (`--check`: are they up to date?)
 scripts/embed_figures.py            ← puts the figure PNGs inside the notebook as cell attachments
 scripts/make_blog_notebook.py       ← notebook → training_inference_mismatch_blog.ipynb
 scripts/export_artifact.py          ← optional: the site as a single self-contained page (CSS, JS, fonts inlined)
+tests/                              ← unit tests (`make test`; CI runs them too)
 .github/workflows/pages.yml         ← builds and publishes the site on every push to main
 docs/                               ← built website (not committed; created by `make site`)
 ```
@@ -96,6 +100,15 @@ Figure colours have one meaning everywhere: **blue** = learner $p$, **orange** =
 Building figures needs a LaTeX install with TikZ (`texlive-latex-extra`, `texlive-pictures`) and poppler
 (`pdftocairo`, `pdftoppm`). Only figures whose LaTeX changed (by content hash) are rebuilt; `make figures-all`
 rebuilds all of them. CI does not need LaTeX: it only checks the hashes and fails if you forgot `make figures`.
+
+### Interactive plots
+
+Every plot on the website is redrawn with [Plotly](https://plotly.com/javascript/) from the data it was made from:
+curves draw themselves in as they scroll into view, hovering shows exact values, and clicking a legend entry hides
+or shows a method. A hidden cell right after the plotting tools (tag `remove-cell`) installs
+`website/plot_export.py`, which makes `plt.show()` save that data next to the usual PNG. Jupyter, Colab and GitHub
+ignore the data and show the PNG, so the notebook looks exactly as before; outside this repository (e.g. in Colab)
+the cell does nothing. Without JavaScript the website shows the PNG too.
 
 ### Controlling what appears on the page (cell tags)
 
