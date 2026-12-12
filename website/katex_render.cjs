@@ -11,8 +11,11 @@ let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (input += chunk));
 process.stdin.on("end", () => {
-  const out = JSON.parse(input).map(({ tex, display }) => {
-    const opts = { displayMode: display, strict: "ignore", trust: false, output: "htmlAndMathml" };
+  // trust: only the equation figures (website/eqfig.py) may use \htmlData / \htmlClass, and nothing else
+  const figureTrust = (ctx) => ctx.command === "\\htmlData" || ctx.command === "\\htmlClass";
+  const out = JSON.parse(input).map(({ tex, display, trust, macros }) => {
+    const opts = { displayMode: display, strict: "ignore", trust: trust ? figureTrust : false,
+                   macros: { ...(macros || {}) }, output: "htmlAndMathml" };
     try {
       return { html: katex.renderToString(tex, { ...opts, throwOnError: true }), error: null };
     } catch (err) {

@@ -90,6 +90,8 @@
     var activeLink = document.querySelector(".toc a.active");
     var activePart = activeLink ? activeLink.closest(".toc-part") : parts[0];
     for (var k = 0; k < parts.length; k++) parts[k].classList.toggle("open", parts[k] === activePart);
+    moveMarker();
+    showSection(activeLink);
     var link = document.querySelector(".toc a.active");
     var box = document.querySelector(".sidebar-inner");
     if (link && box && !body.classList.contains("toc-visible")) {
@@ -98,9 +100,62 @@
     }
   }
 
+  /* ── sidebar: a marker that slides to the current section ── */
+  var marker = document.querySelector(".toc-marker");
+  var tocNav = document.querySelector(".toc");
+  function moveMarker() {
+    if (!marker || !tocNav) return;
+    var a = tocNav.querySelector("a.active");
+    if (!a || !a.offsetParent) { marker.classList.remove("on"); return; }
+    var nav = tocNav.getBoundingClientRect(), r = a.getBoundingClientRect();
+    marker.style.transform = "translateY(" + (r.top - nav.top) + "px)";
+    marker.style.height = r.height + "px";
+    marker.classList.add("on");
+  }
+  // the part list unfolds with a short animation: follow it
+  if (tocNav) tocNav.addEventListener("animationend", moveMarker);
+  window.addEventListener("resize", moveMarker);
+
+  /* ── top bar: the part and section being read ── */
+  var sectionLabel = document.querySelector(".topbar-section");
+  function plain(a) {                     // the link's text without its MathML copy
+    var c = a.cloneNode(true);
+    c.querySelectorAll(".katex-mathml").forEach(function (m) { m.remove(); });
+    return c;
+  }
+  function showSection(activeLink) {
+    if (!sectionLabel) return;
+    var part = activeLink && activeLink.closest(".toc-part");
+    if (!activeLink || !part || window.scrollY < 400) { sectionLabel.classList.remove("on"); return; }
+    var partLink = part.querySelector(":scope > a");
+    var partNum = partLink.querySelector(".h-num");
+    var html = '<span class="ts-part">' + (partNum ? partNum.textContent : plain(partLink).textContent) + "</span>";
+    if (activeLink !== partLink) {
+      var t = plain(activeLink).querySelector(".h-text") || plain(activeLink);
+      html += '<span class="ts-sep">/</span><span class="ts-sec">' + t.innerHTML + "</span>";
+    } else if (partNum) {
+      var pt = plain(partLink).querySelector(".h-text");
+      if (pt) html += '<span class="ts-sep">/</span><span class="ts-sec">' + pt.innerHTML + "</span>";
+    }
+    sectionLabel.innerHTML = html;
+    sectionLabel.classList.add("on");
+  }
+
+  /* ── cells fade in as they scroll into view (not with reduced motion) ── */
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var cells = document.querySelectorAll(".notebook > .cell");
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.02 });
+    // cells already on screen (or above it, after a jump to an anchor) are shown at once
+    cells.forEach(function (c) { if (c.getBoundingClientRect().top < window.innerHeight) c.classList.add("in"); else seen.observe(c); });
+    body.classList.add("reveal");
+  }
+
   /* ── reading progress + back to top ── */
   var bar = document.querySelector(".progress span");
   var toTop = document.querySelector(".to-top");
+  var topbar = document.querySelector(".topbar");
   var ticking = false;
   function onScroll() {
     if (ticking) return;
@@ -109,6 +164,7 @@
       var h = document.documentElement.scrollHeight - window.innerHeight;
       if (bar) bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
       if (toTop) toTop.hidden = window.scrollY < 1200;
+      if (topbar) topbar.classList.toggle("scrolled", window.scrollY > 8);
       updateSpy();
       ticking = false;
     });

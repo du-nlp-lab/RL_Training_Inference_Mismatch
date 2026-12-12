@@ -1,0 +1,10 @@
+{#- Website layout of figures/src/06_sampling_source.tex: two cases side by side, as in the notebook figure.
+    cols comes from the .tex (eqfig.columns): each \colhead heading and its equation, braces and labels included. -#}
+<div class="eq-stage eq-compare">
+  {%- for head, tex in cols %}
+  <div class="eq-col">
+    <div class="eq-col-head">{{ head | e }}</div>
+    <div class="eq-main">{{ m(tex, True) }}</div>
+  </div>
+  {%- endfor %}
+</div>

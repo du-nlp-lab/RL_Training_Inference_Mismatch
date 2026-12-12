@@ -40,8 +40,21 @@ def inline_js(path):
     return "<script>\n" + path.read_text(encoding="utf-8").replace("</script", "<\\/script") + "\n</script>"
 
 html = html.replace('<link rel="stylesheet" href="static/vendor/katex/katex.min.css">', "<style>\n" + kcss + "\n</style>")
+
+# site fonts (IBM Plex Sans, IBM Plex Mono) with their files inlined
+fcss = (static / "vendor/fonts/fonts.css").read_text(encoding="utf-8")
+def site_font(m):
+    data = base64.b64encode((static / "vendor/fonts" / m.group(1)).read_bytes()).decode()
+    return f"url(data:font/woff2;base64,{data})"
+fcss = re.sub(r"url\(([\w/.-]+\.woff2)\)", site_font, fcss)
+html = html.replace('<link rel="stylesheet" href="static/vendor/fonts/fonts.css">', "<style>\n" + fcss + "\n</style>")
+html = re.sub(r'<link rel="preload" href="static/vendor/fonts/[^"]+"[^>]*>\n?', "", html)
+# interactive charts: Plotly first (so charts.js finds it), then the renderer
+html = re.sub(r'<script data-plotly-src="[^"]*" src="static/js/charts\.js[^"]*" defer></script>',
+              lambda m: inline_js(static / "vendor/plotly/plotly-basic.min.js") + "\n" + inline_js(static / "js/charts.js"), html)
 html = re.sub(r'<link rel="stylesheet" href="static/css/pygments\.css[^"]*">', lambda m: inline_css(static / "css/pygments.css"), html)
 html = re.sub(r'<link rel="stylesheet" href="static/css/site\.css[^"]*">', lambda m: inline_css(static / "css/site.css"), html)
+html = re.sub(r'<script src="static/js/equations\.js[^"]*" defer></script>', lambda m: inline_js(static / "js/equations.js"), html)
 html = html.replace('<script defer src="static/vendor/katex/katex.min.js"></script>', inline_js(static / "vendor/katex/katex.min.js"))
 html = html.replace('<script defer src="static/vendor/katex/auto-render.min.js"></script>', inline_js(static / "vendor/katex/auto-render.min.js"))
 html = re.sub(r'<script src="static/js/site\.js[^"]*" defer></script>', lambda m: inline_js(static / "js/site.js"), html)
