@@ -8,7 +8,7 @@
     light: { text: "#334155", muted: "#64748b", grid: "rgba(15, 42, 74, 0.08)", axis: "#cbd5e1", hoverbg: "#ffffff", hoverborder: "#e2e8f0" },
     dark: { text: "#dbe3ee", muted: "#94a3b8", grid: "rgba(148, 163, 184, 0.14)", axis: "#334155", hoverbg: "#111c31", hoverborder: "#24324a" },
   };
-  var FONT = "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  var FONT = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
   function rgba(hex, a) {
     var n = parseInt(hex.slice(1), 16);

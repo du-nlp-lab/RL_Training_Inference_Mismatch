@@ -41,7 +41,7 @@ def inline_js(path):
 
 html = html.replace('<link rel="stylesheet" href="static/vendor/katex/katex.min.css">', "<style>\n" + kcss + "\n</style>")
 
-# site fonts (Inter, JetBrains Mono) with their files inlined
+# site fonts (IBM Plex Sans, IBM Plex Mono) with their files inlined
 fcss = (static / "vendor/fonts/fonts.css").read_text(encoding="utf-8")
 def site_font(m):
     data = base64.b64encode((static / "vendor/fonts" / m.group(1)).read_bytes()).decode()
