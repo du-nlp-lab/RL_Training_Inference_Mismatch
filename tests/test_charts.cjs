@@ -91,6 +91,33 @@ const tests = {
     assert.deepStrictEqual(end.bars[0].values, [0.8]);
   },
 
+  "narrow screens stack side-by-side subplots"() {
+    const spec = { size: [13, 4], axes: [axes({ domain: [0.05, 0.55, 0.1, 0.9], title: "Training" }),
+                                         axes({ domain: [0.65, 0.95, 0.1, 0.9], title: "Final" })] };
+    const { layout } = toPlotly(spec, { dark: false, narrow: true });
+    assert.deepStrictEqual(layout.xaxis.domain, [0, 1]);
+    assert.deepStrictEqual(layout.xaxis2.domain, [0, 1]);
+    assert.ok(layout.yaxis.domain[0] > layout.yaxis2.domain[1], "first subplot above the second");
+    assert.strictEqual(layout.meta.stacked, 2);
+    assert.ok(layout.yaxis.domain[0] - layout.yaxis2.domain[1] >= 0.25, "room for an axis title and the next title");
+  },
+
+  "narrow screens: legend below everything, no tiny value labels, flat category labels"() {
+    const spec = { size: [8, 4], axes: [axes({ xticks: [[0, "token 0\nR=1.0"]],
+      texts: [{ x: 0, y: 0.1, ref: "data", text: "+0.12", color: "#696969", size: 7, ha: "center", va: "bottom", rotation: 0, bold: false },
+              { x: 0, y: 0.9, ref: "data", text: "pushed up", color: "#2ca02c", size: 8, ha: "left", va: "bottom", rotation: 0, bold: false }] })] };
+    const { layout } = toPlotly(spec, { dark: false, narrow: true });
+    assert.strictEqual(layout.legend.yref, "container");
+    assert.deepStrictEqual(layout.annotations.map((a) => a.text), ["pushed up"]);
+    assert.strictEqual(layout.xaxis.tickangle, 0);
+  },
+
+  "narrow screens wrap a long single title"() {
+    const spec = { size: [8, 4], axes: [axes({ title: "IS recovers the true update exactly (on average)" })] };
+    assert.ok(!toPlotly(spec, { dark: false }).layout.annotations[0].text.includes("<br>"), "fits on a desktop");
+    assert.ok(toPlotly(spec, { dark: false, narrow: true }).layout.annotations[0].text.includes("<br>"), "wraps on a phone");
+  },
+
   "dark theme uses light text"() {
     const spec = { size: [8, 4], axes: [axes({})] };
     const light = toPlotly(spec, { dark: false }).layout.font.color;

@@ -38,6 +38,8 @@
     var th = THEMES[opts && opts.dark ? "dark" : "light"];
     var data = [], shapes = [], annotations = [], showLegend = false, seen = {};
     var titleLines = 0;
+    var narrow = !!(opts && opts.narrow);
+    var stacked = narrow && (spec.axes || []).length > 1;
     var ax = spec.axes || [];
     var xs = [], ys = [];
     ax.forEach(function (a) { xs.push(a.domain[0], a.domain[1]); ys.push(a.domain[2], a.domain[3]); });
@@ -71,13 +73,18 @@
         return scale === "log" ? [Math.log10(lim[0]), Math.log10(lim[1])] : [lim[0], lim[1]];
       }
       xa.range = range(a.xlim, a.xscale); ya.range = range(a.ylim, a.yscale);
+      if (stacked) {                            // phones: subplots one above the other, full width
+        var n = ax.length, gap = 0.3, h = (1 - gap * (n - 1)) / n, top = 1 - k * (h + gap);
+        xa.domain = [0, 1]; ya.domain = [top - h, top];
+      }
+      if (narrow) { xa.tickangle = 0; xa.tickfont = { size: 10 }; ya.tickfont = { size: 10 }; }
       if (a.xticks) { xa.tickvals = a.xticks.map(function (t) { return t[0]; }); xa.ticktext = a.xticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
       if (a.yticks) { ya.tickvals = a.yticks.map(function (t) { return t[0]; }); ya.ticktext = a.yticks.map(function (t) { return t[1].replace(/\n/g, "<br>"); }); }
       layout[axisName("xaxis", k)] = xa;
       layout[axisName("yaxis", k)] = ya;
       if (a.title) {
-        // about 100 bold characters fit across the whole chart: wrap a title to its own subplot's share
-        var lines = wrap(a.title, Math.max(18, Math.floor((xa.domain[1] - xa.domain[0]) * 100)));
+        // about 100 bold characters fit across the whole chart (about 40 on a phone): wrap to the subplot's share
+        var lines = wrap(a.title, Math.max(18, Math.floor((xa.domain[1] - xa.domain[0]) * (narrow ? 40 : 100))));
         titleLines = Math.max(titleLines, lines.length);
         annotations.push({ text: "<b>" + lines.join("<br>") + "</b>", xref: "paper", yref: "paper", x: (xa.domain[0] + xa.domain[1]) / 2,
                            y: ya.domain[1], xanchor: "center", yanchor: "bottom", yshift: 8, showarrow: false, font: { size: 13.5, color: th.text } });
@@ -155,6 +162,7 @@
       });
 
       (a.texts || []).forEach(function (t) {
+        if (narrow && t.size < 7.5) return;        // phones: per-bar value labels would collide (hover shows them)
         var data_ = t.ref === "data";
         annotations.push({ text: (t.bold ? "<b>" : "") + t.text.replace(/\n/g, "<br>") + (t.bold ? "</b>" : ""),
                            xref: data_ ? xr : xr + " domain", yref: data_ ? yr : yr + " domain",
@@ -177,6 +185,11 @@
     layout.annotations = annotations;
     if (!showLegend) layout.margin.b = 48;
     if (titleLines > 1) layout.margin.t += 18 * (titleLines - 1);
+    if (stacked) layout.meta = { stacked: ax.length };
+    if (narrow) {                               // phones: the legend gets its own rows under the x-axis title
+      layout.legend.yref = "container"; layout.legend.y = 0; layout.legend.yanchor = "bottom";
+      layout.margin.b = showLegend ? 132 : 56; layout.margin.l = 52; layout.margin.r = 8;
+    }
     return { data: data, layout: layout };
   }
 
@@ -240,8 +253,11 @@
                  modeBarButtons: [["toImage", "resetScale2d"]],
                  toImageButtonOptions: { format: "png", scale: 2 } };
 
-  function heightFor(box, spec) {
+  function narrow(el) { return (el.clientWidth || 720) < 560; }
+  function heightFor(box, spec, meta) {
     var w = box.clientWidth || 720, s = spec.size || [8, 4];
+    if (meta && meta.stacked) return Math.round(meta.stacked * Math.max(250, w * 0.66) / 0.7 + 150);
+    if (w < 560) return Math.round(Math.max(330, w * 0.8) + 120);
     var h = w * (s[1] / s[0]) + 70;
     return Math.round(Math.max(300, Math.min(h, 560)));
   }
@@ -266,13 +282,14 @@
     if (entry.drawn) return;
     entry.drawn = true;
     loadPlotly().then(function (Plotly) {
-      var fig = toPlotly(entry.spec, { dark: dark() });
+      var fig = toPlotly(entry.spec, { dark: dark(), narrow: narrow(entry.el) });
       var box = doc.createElement("div");
       box.className = "chart-box";
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", (entry.img && entry.img.alt) || "Interactive plot");
       entry.el.insertBefore(box, entry.el.firstChild);
-      fig.layout.height = heightFor(entry.el, entry.spec);
+      fig.layout.height = heightFor(entry.el, entry.spec, fig.layout.meta);
+      box.style.height = fig.layout.height + "px";   // responsive Plotly sizes itself to its container
       var initial = reduceMotion ? fig.data : startState(fig.data);
       return Plotly.newPlot(box, initial, fig.layout, CONFIG).then(function () {
         entry.el.classList.add("chart-ready");
@@ -291,7 +308,7 @@
     if (!root.Plotly) return;
     charts.forEach(function (c) {
       if (!c.box) return;
-      var fig = toPlotly(c.spec, { dark: dark() });
+      var fig = toPlotly(c.spec, { dark: dark(), narrow: narrow(c.el) });
       var lay = { font: fig.layout.font, hoverlabel: fig.layout.hoverlabel, shapes: fig.layout.shapes, annotations: fig.layout.annotations };
       Object.keys(fig.layout).forEach(function (k) { if (/^[xy]axis\d*$/.test(k)) {
         ["gridcolor", "linecolor", "tickcolor"].forEach(function (p) { lay[k + "." + p] = fig.layout[k][p]; });
