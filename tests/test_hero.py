@@ -107,9 +107,12 @@ def test_summary_table_links_every_method_to_its_section(site):
     assert intro.startswith("Every method in this notebook")
 
 
-def test_summary_defines_w_r_and_rho_right_above_the_table():
+def test_summary_defines_w_above_and_r_rho_inside_the_table():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     s = next(text(c) for c in nb["cells"] if "## 11. All methods side by side" in text(c))
     head = s[:s.index("| Method |")]
     assert r"\operatorname{sg}(w_t)\,\log p(y_t)" in head                 # w_t: the weight in the shared loss
-    assert r"r_t = \frac{p(y_t)}{q(y_t)}" in head and r"\rho_t = \frac{p(y_t)}{p_{\text{old}}(y_t)}" in head
+    assert "r_t =" not in head and r"\rho_t =" not in head                 # r and rho are defined in the table rows
+    rows = {ln.split("|")[1].strip(): ln for ln in s.splitlines() if ln.startswith("| ")}
+    assert r"\rho_t = \dfrac{p(y_t)}{p_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
+    assert r"r_t = \dfrac{p(y_t)}{q(y_t)}" in rows["IS"]
