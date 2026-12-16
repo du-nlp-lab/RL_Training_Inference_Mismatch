@@ -9,6 +9,8 @@ What changes in the copy (the same rules the website uses):
     annotates, and that equation is dropped (the main notebook keeps both);
   * every equation figure gets a "**Figure N.** caption" line (captions from figures/captions.yaml), numbered in
     page order like the website;
+  * the hero cell at the top (tag hero) shows its pictures without numbers or captions; Figure 8 is numbered where
+    it belongs in the text;
   * cells the website hides (tag remove-cell) are kept, because later cells need them to run, but start collapsed.
 
 Usage:  python scripts/make_blog_notebook.py
@@ -34,8 +36,8 @@ def text_of(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def main() -> int:
-    nb = json.loads(SRC.read_text(encoding="utf-8"))
+def blog(nb: dict) -> dict:
+    """The blog version of the notebook `nb` (changed in place and returned)."""
     rules = yaml.safe_load((FIG / "replaces.yaml").read_text(encoding="utf-8")) or []
     captions = yaml.safe_load((FIG / "captions.yaml").read_text(encoding="utf-8")) or {}
     is_eq_figure = lambda stem: (FIG / "src" / f"{stem}.tex").exists()
@@ -73,13 +75,15 @@ def main() -> int:
         if cell["cell_type"] != "markdown":
             continue
         s = text_of(cell)
+        hero = "hero" in cell.get("metadata", {}).get("tags", [])
 
         def add_caption(m: re.Match) -> str:
             nonlocal n
             stem = m.group(2)
             if not is_eq_figure(stem):
                 return m.group(0)
-            n += 1
+            if not hero:
+                n += 1
             # same size as on the website: natural size (from the SVG, in pt) x figure_scale, at most the column width
             svg = (FIG / "svg" / f"{stem}.svg").read_text(encoding="utf-8")[:800]
             w = re.search(r'\swidth="([\d.]+)pt"', svg)
@@ -92,6 +96,9 @@ def main() -> int:
             if not data:
                 raise SystemExit(f"{stem}: no embedded PNG in its cell (run scripts/embed_figures.py)")
             used.add(f"{stem}.png")
+            if hero:                                    # the hero shows the picture only
+                return (f'<div align="center" style="text-align:center"><img src="data:image/png;base64,{data}" '
+                        f'alt="{alt}" width="{width}" style="display:inline-block; margin:0 auto"></div>\n')
             img = (f'<div align="center" style="text-align:center"><img src="data:image/png;base64,{data}" '
                    f'alt="{alt}" width="{width}" style="display:inline-block; margin:0 auto"></div>')
             cap = " ".join(str(captions.get(stem, m.group(1))).split())
@@ -125,7 +132,13 @@ def main() -> int:
         if "remove-cell" in tags:
             cell["metadata"].setdefault("jupyter", {}).update({"source_hidden": True, "outputs_hidden": True})
             hidden += 1
+    blog.stats = (replaced, n, hidden)
+    return nb
 
+
+def main() -> int:
+    nb = blog(json.loads(SRC.read_text(encoding="utf-8")))
+    replaced, n, hidden = blog.stats
     OUT.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{OUT.name}: {replaced} equations replaced by figures, {n} figure captions, {hidden} cells collapsed")
     return 0

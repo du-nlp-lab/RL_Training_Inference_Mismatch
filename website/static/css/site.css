@@ -115,13 +115,11 @@ img { max-width: 100%; height: auto; }
   display: flex; align-items: center; gap: .65rem; min-width: 0;
   color: var(--heading); text-decoration: none; white-space: nowrap; overflow: hidden;
 }
-.logo { width: 1.9rem; height: 1.9rem; flex: none; border-radius: 8px; box-shadow: 0 1px 3px rgba(15, 42, 74, .25); }
-.logo-bg { fill: #0f2a4a; }
-.logo-q, .logo-p { stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.logo-q { fill: rgba(245, 158, 11, .28); stroke: #f59e0b; }
-.logo-p { fill: rgba(96, 165, 250, .3); stroke: #60a5fa; }
-.logo-base { stroke: rgba(255, 255, 255, .35); stroke-width: 1; }
-:root[data-theme="dark"] .logo-bg { fill: #1e3a5f; }
+.logo { width: 1.9rem; height: 1.9rem; flex: none; overflow: visible; }   /* no background: two colourful curves */
+.logo-q, .logo-p { stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.logo-q { fill: url(#logo-gq); fill-opacity: .55; stroke: url(#logo-gq); }
+.logo-p { fill: url(#logo-gp); fill-opacity: .5; stroke: url(#logo-gp); }
+.logo-base { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 1.4; stroke-linecap: round; }
 .brand-text {
   font: 700 1.02rem/1.2 var(--font-text); letter-spacing: -.005em;
 }
@@ -601,7 +599,7 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
 }
 .topbar.scrolled { border-bottom-color: var(--border); box-shadow: 0 6px 24px -18px rgba(15, 42, 74, .45); }
 .brand-text, .brand-short { font-family: var(--font-text); font-weight: 650; letter-spacing: -.02em; font-size: .98rem; }
-.logo { border-radius: 9px; }
+.logo { border-radius: 0; }
 .topbar-section {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; overflow: hidden;
   font-size: .83rem; color: var(--muted); white-space: nowrap; opacity: 0; transform: translateY(4px);
@@ -819,7 +817,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-js .eq-live .eq-main, .eq-js .eq-live .eq-def-math { overflow-x: hidden; }
 /* a scrollbar only when fit-to-width says the equation is wider than it can shrink (equations.js adds .eq-scrolls) */
 .eq-js .eq-live .eq-main.eq-scrolls, .eq-js .eq-live .eq-def-math.eq-scrolls { overflow-x: auto; }
-.eq-live .eq-def-math .katex-display { margin: 0; }
+.eq-live .eq-def-math .katex-display { margin: 0; overflow: visible; }   /* KaTeX's own box can be 1-2px wider than its ink: never a scrollbar of its own (the box around it scrolls if it must) */
 .eq-live .eq-def-maths { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem 2rem; }   /* pieces of a definition: a row, wrapping on phones */
 .eq-live .eq-def-maths > .eq-def-math { min-width: 0; max-width: 100%; }
 .eq-live .eq-def-math .katex { font-size: calc(min(1.08em, 1.3em * var(--eq-main-scale, 1)) * var(--eq-scale)); }   /* never larger than the main equation */
@@ -971,3 +969,40 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
   .notebook h1, .notebook h2 { break-after: avoid; }
   figure, pre, table { break-inside: avoid; }
 }
+
+/* 2026-12 prof feedback: the linked outline at the top (scripts/make_outline.py). Only top and bottom margins are set,
+   so the card keeps the text column's left/right margins (centred with the text and the figures). */
+.notebook nav.outline-card { margin-top: .6rem; margin-bottom: 1.6rem; padding: 1rem 1.25rem; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface); box-sizing: border-box; }
+.notebook nav.outline-card .outline-title { margin: 0 0 .7rem; font-family: var(--font-ui); font-weight: 700;
+  color: var(--heading); }
+.notebook ul.outline { list-style: none; margin: 0; padding: 0; columns: 2 18rem; column-gap: 2.5rem; font-size: .875rem; line-height: 1.45; }
+.notebook ul.outline > li { break-inside: avoid; margin: 0 0 .7rem; padding: 0; }
+.notebook ul.outline > li > strong > a { color: var(--heading); font-weight: 650; }
+.notebook ul.outline ul { list-style: none; margin: .25rem 0 0; padding: 0 0 0 .8rem; border-left: 1px solid var(--border); }
+.notebook ul.outline ul li { margin: .12rem 0; }
+.notebook ul.outline a { color: var(--text-2); text-decoration: none; }
+.notebook ul.outline a:hover { color: var(--accent); text-decoration: underline; }
+
+/* 2026-12 prof feedback: the opening paragraph with Figure 8 again (unnumbered), read as part of the introduction */
+.notebook section.hero-intro > p:first-child { margin-top: 0; }
+.notebook section.hero-intro figure.eq-figure { margin-top: 1.2rem; margin-bottom: 1.6rem; }
+
+/* tables: a formula or a "Section N" link stays on one line (on phones the earlier rule for .katex-html still lets long formulas wrap) */
+.notebook td .katex, .notebook td a[href^="#sec-"] { white-space: nowrap; }
+
+/* 2026-12: the three hero buttons, each with its logo (in a white chip) and its own colour */
+.hero-links .btn { gap: .55rem; padding: 0 1.05rem 0 .35rem; border: 1px solid transparent; font-weight: 650; }
+.btn-chip { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .18); flex: none; }
+.btn-logo { width: 1.15rem; height: 1.15rem; display: block; }
+.btn-colab { background: linear-gradient(120deg, #FFC933, #F9AB00); color: #2a1700;
+             box-shadow: 0 6px 18px -8px rgba(232, 113, 10, .7); }
+.btn-download { background: linear-gradient(120deg, #16a34a, #15803d); color: #fff;
+                box-shadow: 0 6px 18px -8px rgba(21, 128, 61, .7); }
+.btn-github { background: linear-gradient(120deg, #3b434c, #24292f); color: #fff;
+              box-shadow: 0 6px 18px -8px rgba(36, 41, 47, .7); }
+.hero-links .btn:hover { border-color: transparent; filter: brightness(1.06); }
+:root[data-theme="dark"] .btn-github { border-color: rgba(255, 255, 255, .22); }
+:root[data-theme="dark"] .btn-colab { color: #2a1700; }
+.hero-links .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

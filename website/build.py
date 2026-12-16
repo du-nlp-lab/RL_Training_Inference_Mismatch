@@ -375,11 +375,23 @@ class Page:
         return block
 
     # figures ─────────────────────────────
-    def figure(self, img, soup: BeautifulSoup) -> None:
+    def figure(self, img, soup: BeautifulSoup, hero: bool = False) -> None:
         """Turn a markdown image that points at an equation figure into a numbered, captioned figure: live math
-        (website/eqfig.py) when the figure source converts, else the picture."""
+        (website/eqfig.py) when the figure source converts, else the picture. In the hero block at the top the same
+        figure is shown again with no number and no caption, so the numbering of the text is unchanged."""
         stem = Path(img.get("src", "").removeprefix("attachment:")).stem
         svg = FIG_DIR / "svg" / f"{stem}.svg"
+        if hero:
+            alt = self.math.tex_of(img.get("alt", ""))
+            live = self.live_figure(stem) if self.math.server_side else None
+            inner = live if live is not None else (f'<img src="assets/figures/{stem}.svg" alt="{html.escape(alt)}" '
+                                                   f'decoding="async">')
+            fig = BeautifulSoup(f'<figure class="eq-figure{" eq-live" if live is not None else ""}" id="hero-{stem}" '
+                                f'aria-label="{html.escape(alt)}">{inner}</figure>', "html.parser").figure
+            img.replace_with(fig)
+            hoist_out_of_paragraph(fig, soup)
+            self.used_figures.add(stem)
+            return
         self.n_figures += 1
         self.used_figures.add(stem)
         alt = self.math.tex_of(img.get("alt", ""))
@@ -498,7 +510,8 @@ def figures_replace_equations(soup: BeautifulSoup, page: "Page") -> None:
             cur.insert_after(NavigableString(after))
         for fig in figs:
             hoist_out_of_paragraph(fig, soup)
-    for n, fig in enumerate(soup.find_all("figure", class_="eq-figure"), 1):   # keep numbers in page order
+    numbered = [f for f in soup.find_all("figure", class_="eq-figure") if not f.get("id", "").startswith("hero-")]
+    for n, fig in enumerate(numbered, 1):                                      # keep numbers in page order
         num = fig.find("span", class_="fig-num")
         if num is not None:
             num.string = f"Figure {n}."
@@ -629,9 +642,15 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         tags = set(cell.get("metadata", {}).get("tags", []))
         if "remove-cell" in tags:
             continue
-        if cell["cell_type"] == "markdown":
+        if cell["cell_type"] == "markdown" and "hero" in tags:
+            # the hero block: the opening paragraph and the key picture, before the outline. Its equation figures are
+            # drawn in step 3, unnumbered.
+            body = page.markdown(text_of(cell["source"]), None, f"cell {i}")
+            chunks.append(f'<section class="hero-intro cell md-cell">{body}</section>')
+        elif cell["cell_type"] == "markdown":
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
-            chunks.append(f'<div class="cell md-cell">{body}</div>')
+            extra = " no-outline" if "no-outline" in tags else ""     # e.g. Acknowledgements: on the page, not in the contents
+            chunks.append(f'<div class="cell md-cell{extra}">{body}</div>')
         elif cell["cell_type"] == "code":
             chunks.append(page.code_cell(cell, i))
     soup = BeautifulSoup("".join(chunks), "html.parser")
@@ -659,8 +678,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
     for img in soup.find_all("img"):
         src = img.get("src", "")
         stem = Path(src.removeprefix("attachment:")).stem
+        hero = img.find_parent("section", class_="hero-intro") is not None
         if re.match(r"(attachment:|(\./)?figures/(png|svg)/)", src) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
-            page.figure(img, soup)
+            page.figure(img, soup, hero=hero)
         elif src.startswith("figures/"):
             page.problems.append(f"missing figure: {src} (no figures/svg/{stem}.svg)")
         elif src and not re.match(r"(https?:|data:|assets/)", src):
@@ -718,8 +738,31 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         anchor = soup.new_tag("a", href=f"#{h['id']}", attrs={"class": "anchor", "aria-hidden": "true", "tabindex": "-1"})
         anchor.string = "#"
         h.append(anchor)
-        if level in cfg["page"]["toc_levels"]:
+        if level in cfg["page"]["toc_levels"] and h.find_parent(class_="no-outline") is None:
             toc.append({"level": level, "id": h["id"], "html": label})
+    for a in soup.find_all("a", id=True):    # the notebook's anchor above a heading (for Jupyter): the heading has it
+        h = a.find_next(["h1", "h2", "h3", "h4"])
+        if not a.get("href") and not a.get_text(strip=True) and h is not None and h.get("id") == a["id"]:
+            p = a.parent
+            a.decompose()
+            if p is not None and p.name == "p" and not p.get_text(strip=True) and not p.find(True):
+                p.decompose()                      # markdown wrapped the anchor line in a paragraph of its own
+    from bs4 import Comment
+    for c in soup.find_all(string=lambda s: isinstance(s, Comment) and s.strip() in ("outline:start", "outline:end")):
+        if c.strip() == "outline:start":       # the linked outline (scripts/make_outline.py): a card on the page
+            ul = c.find_next_sibling("ul")
+            if ul is not None:
+                ul["class"] = ul.get("class", []) + ["outline"]
+                nav = soup.new_tag("nav", attrs={"class": "outline-card", "aria-label": "Outline"})
+                ul.wrap(nav)
+                heading = nav.find_previous_sibling(True)          # the "**Outline**" line goes inside the card
+                if heading is not None and heading.name == "p" and heading.get_text(strip=True) == "Outline":
+                    heading.extract()
+                    heading.attrs = {"class": "outline-title"}
+                    if heading.strong is not None:
+                        heading.strong.unwrap()
+                    nav.insert(0, heading)
+        c.extract()
     wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS
     for a in soup.find_all("a", href=True):

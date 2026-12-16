@@ -1,7 +1,7 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
 % the loss; the two terms and the switch c are marked so they can be highlighted
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\;\;\;\tikzmarknode{t1}{\operatorname{sg}({\color{defn}w_t})\,\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\,\tikzmarknode{t2}{\sum_{v}\operatorname{sg}\big(\pS(v)\,w(v)\big)\log\pL(v)}\;\;\;\Big)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\;\;\;\tikzmarknode{t1}{\operatorname{sg}({\color{defn}w_t})\,\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\,\tikzmarknode{t2}{\sum_{v}\pS(v)\,\operatorname{sg}\big(w(v)\big)\log\pL(v)}\;\;\;\Big)$};
 % soft highlight boxes behind the two terms
 \fill[signal, fill opacity=.09, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
 \draw[signal, line width=.9pt, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
@@ -17,7 +17,7 @@
 \multicolumn{4}{@{}l}{\color{defn}\textbf{the weight $w_t$} \;(one choice per method)}\\[2pt]
 \textbf{REINFORCE} & $1$ & \textbf{IS} & $r_t$\\
 \textbf{TIS} & $\min(r_t,\,C)$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
-\textbf{CISPO} & $\min(r_t,\,1{+}\epsilon_{\text{high}})$ & & \\
+\textbf{CISPO} & $\min(\rho_t,\,1{+}\epsilon_{\text{high}})$ & & \\
 \end{tabular}};
 \draw[link] (box.south -| t1.north) -- ($(t1.north)+(0,7pt)$);
 % the switch c

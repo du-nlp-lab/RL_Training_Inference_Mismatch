@@ -7,7 +7,7 @@
       <table class="eq-weights">
         <tr data-method="reinforce"><th>REINFORCE</th><td>{{ m("1") }}</td><th>IS</th><td>{{ m("r_t") }}</td></tr>
         <tr data-method="tis"><th>TIS</th><td>{{ m("\\min(r_t,\\,C)") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
-        <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(r_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th></th><td></td></tr>
+        <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(\\rho_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th></th><td></td></tr>
       </table>
     </div>
     <div class="eq-def eq-tag" data-eq-target="t2" data-eq-color="bad"><strong>centering term</strong>, switched on by {{ m("c") }}</div>
