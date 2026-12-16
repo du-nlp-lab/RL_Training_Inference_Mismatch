@@ -720,6 +720,20 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         h.append(anchor)
         if level in cfg["page"]["toc_levels"]:
             toc.append({"level": level, "id": h["id"], "html": label})
+    for a in soup.find_all("a", id=True):    # the notebook's anchor above a heading (for Jupyter): the heading has it
+        h = a.find_next(["h1", "h2", "h3", "h4"])
+        if not a.get("href") and not a.get_text(strip=True) and h is not None and h.get("id") == a["id"]:
+            p = a.parent
+            a.decompose()
+            if p is not None and p.name == "p" and not p.get_text(strip=True) and not p.find(True):
+                p.decompose()                      # markdown wrapped the anchor line in a paragraph of its own
+    from bs4 import Comment
+    for c in soup.find_all(string=lambda s: isinstance(s, Comment) and s.strip() in ("outline:start", "outline:end")):
+        if c.strip() == "outline:start":       # the linked outline (scripts/make_outline.py): a card on the page
+            ul = c.find_next_sibling("ul")
+            if ul is not None:
+                ul["class"] = ul.get("class", []) + ["outline"]
+        c.extract()
     wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS
     for a in soup.find_all("a", href=True):
