@@ -44,7 +44,7 @@
   **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
   **CISPO** (paper notation, as in the GRPO figure). The weight is clipped and treated as a constant, but every token
-  keeps its log-prob gradient, unlike PPO's clip. This tutorial uses only the upper cap, $\min(r, 1.2)$.
+  keeps its log-prob gradient, unlike PPO's clip. The paper's $r$ is this tutorial's $\rho = p/p_{\text{old}}$. The code passes the sampler's $\log q$ as $\log p_{\text{old}}$, so here $\rho = r = p/q$, and only the upper cap $\min(\rho, 1.2)$ is used.
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
 14_sc_definition: >-

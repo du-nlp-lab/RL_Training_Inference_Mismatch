@@ -84,3 +84,10 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
     assert "stop-gradient" in after and "switch" in after and "How the notebook is organized" in after
     assert soup.select_one("figure#fig-18_one_family .fig-num").get_text(strip=True) == "Figure 23."
+
+
+def test_one_family_cispo_weight_uses_rho_in_both_copies(site):
+    soup, _ = site
+    for fid in ("hero-18_one_family", "fig-18_one_family"):
+        tex = " ".join(a.get_text() for a in soup.find(id=fid).find_all("annotation"))
+        assert r"\min(\rho_t" in tex and r"\min(r_t,\,1{+}" not in tex, fid

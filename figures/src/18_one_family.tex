@@ -17,7 +17,7 @@
 \multicolumn{4}{@{}l}{\color{defn}\textbf{the weight $w_t$} \;(one choice per method)}\\[2pt]
 \textbf{REINFORCE} & $1$ & \textbf{IS} & $r_t$\\
 \textbf{TIS} & $\min(r_t,\,C)$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
-\textbf{CISPO} & $\min(r_t,\,1{+}\epsilon_{\text{high}})$ & & \\
+\textbf{CISPO} & $\min(\rho_t,\,1{+}\epsilon_{\text{high}})$ & & \\
 \end{tabular}};
 \draw[link] (box.south -| t1.north) -- ($(t1.north)+(0,7pt)$);
 % the switch c
