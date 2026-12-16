@@ -1,0 +1,19 @@
+"""The hero's notebook button opens the notebook on GitHub (professor's feedback, 2026-12-16)."""
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+URL = "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"
+
+
+def test_notebook_button_opens_github(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / "website"))
+    import build
+    cfg = build.load_config()
+    cfg["output_dir"] = str(tmp_path / "site")
+    out, _ = build.build(cfg, quiet=True)
+    soup = BeautifulSoup((out / "index.html").read_text(encoding="utf-8"), "html.parser")
+    btn = next(a for a in soup.select(".hero-links a") if "notebook" in a.get_text().lower())
+    assert btn["href"] == URL and not btn.has_attr("download")

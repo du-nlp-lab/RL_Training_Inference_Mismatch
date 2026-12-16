@@ -18,6 +18,7 @@ links:                                        # header/hero buttons; links still
   github: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch"
   colab: "https://colab.research.google.com/github/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"
   notebook_download: true                     # offer the .ipynb (with embedded figures) for download
+  notebook_url: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"   # the button opens it on GitHub (its own download button is there)
 
 page:
   toc_levels: [1, 2]          # heading levels in the side table of contents (1 = parts, 2 = sections)

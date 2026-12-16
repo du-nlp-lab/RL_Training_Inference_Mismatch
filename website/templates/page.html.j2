@@ -89,7 +89,7 @@
         <p class="byline">{% if authors %}{{ authors | join(', ') }} · {% endif %}{% if cfg.date %}{{ cfg.date }} · {% endif %}<span class="reading-time">Reading time: {{ reading_minutes }} mins</span></p>
         <div class="hero-links">
           {% if links.colab %}<a class="btn primary" href="{{ links.colab }}">Open in Colab</a>{% endif %}
-          {% if links.notebook_download %}<a class="btn{{ '' if links.colab else ' primary' }}" href="{{ notebook_name }}" download>Download the notebook</a>{% endif %}
+          {% if links.notebook_url %}<a class="btn{{ '' if links.colab else ' primary' }}" href="{{ links.notebook_url }}">Download the notebook</a>{% elif links.notebook_download %}<a class="btn{{ '' if links.colab else ' primary' }}" href="{{ notebook_name }}" download>Download the notebook</a>{% endif %}
           {% if links.github %}<a class="btn" href="{{ links.github }}">GitHub repository</a>{% endif %}
         </div>
       </header>
