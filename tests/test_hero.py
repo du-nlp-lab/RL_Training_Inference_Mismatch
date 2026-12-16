@@ -61,6 +61,13 @@ def test_opening_paragraph_is_said_once():
     assert md.count("RL for language models repeats one loop") == 1 and "TL;DR" not in md
 
 
+def test_intro_has_a_plain_run_line_and_no_audience_note():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    intro = text(nb["cells"][2])
+    assert "Who this is for" not in intro and "Run it yourself" not in intro
+    assert intro.startswith("To run it, open the notebook in Colab or Jupyter")
+
+
 def test_blog_hero_is_unnumbered():
     import make_blog_notebook
     nb = make_blog_notebook.blog(json.loads(NB_PATH.read_text(encoding="utf-8")))
