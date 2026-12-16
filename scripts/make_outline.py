@@ -8,6 +8,8 @@ For every Part (#) and section (##) heading, except the title:
   * the same anchor above each numbered sub-section (### 5.2 …), so the text can link to it;
   * cross-references in the text ("Section 5", "Section 0.4", "Part II", "Appendix A") become links to them.
 
+A cell tagged `no-outline` (the Acknowledgements) gets no anchor and no entry.
+
 Run it after adding, removing or renaming a Part or a section. It is idempotent, and tests/test_outline.py fails
 when the committed notebook is out of date.
 
@@ -48,8 +50,8 @@ def apply(nb: dict) -> dict:
     used: set[str] = set()
     entries, title_seen = [], False
     for cell in nb["cells"]:
-        if cell["cell_type"] != "markdown":
-            continue
+        if cell["cell_type"] != "markdown" or "no-outline" in cell.get("metadata", {}).get("tags", []):
+            continue                                   # a cell tagged no-outline (Acknowledgements) is left out
         s = text(cell)
 
         def anchor(m: re.Match) -> str:

@@ -9,7 +9,7 @@
   <meta property="og:description" content="{{ cfg.description | default('') | trim }}">
   <meta property="og:type" content="article">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2a4a'/%3E%3Cpath d='M4 24.5C9 24.5 10 12 14 12S19 24.5 24 24.5' fill='%23f59e0b' fill-opacity='.3' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M8 24.5C13 24.5 13.8 7.5 17.8 7.5S22.6 24.5 28 24.5' fill='%2360a5fa' fill-opacity='.3' stroke='%2360a5fa' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='q' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fbbf24'/%3E%3Cstop offset='1' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2.5 26C8 26 9 12.5 13.5 12.5S19 26 24.5 26' fill='url%28%23q%29' fill-opacity='.55' stroke='url%28%23q%29' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M7.5 26C13 26 13.5 5.5 18 5.5S23.5 26 29.5 26' fill='url%28%23p%29' fill-opacity='.5' stroke='url%28%23p%29' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <script>
     /* restore the reader's theme and code preference before the first paint (no flash, no layout shift) */
     (function () {
@@ -38,10 +38,13 @@
     <a class="brand" href="#top" aria-label="{{ title }}: back to the top">
       <!-- logo: two next-token distributions that should be the same but are not. Orange = the sampler's q, blue = the trainer's p -->
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" class="logo-bg"/>
-        <path class="logo-q" d="M4 24.5C9 24.5 10 12 14 12S19 24.5 24 24.5"/>
-        <path class="logo-p" d="M8 24.5C13 24.5 13.8 7.5 17.8 7.5S22.6 24.5 28 24.5"/>
-        <path class="logo-base" d="M4 24.5H28"/>
+        <defs>
+          <linearGradient id="logo-gq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+          <linearGradient id="logo-gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+        </defs>
+        <path class="logo-q" d="M2.5 26C8 26 9 12.5 13.5 12.5S19 26 24.5 26"/>
+        <path class="logo-p" d="M7.5 26C13 26 13.5 5.5 18 5.5S23.5 26 29.5 26"/>
+        <path class="logo-base" d="M2.5 26H29.5"/>
       </svg>
       <span class="brand-text">{{ brand_html | safe }}</span>
       <span class="brand-short" aria-hidden="true"><span class="w-sampler">Sampler</span> ≠ <span class="w-learner">Trainer</span></span>
@@ -88,9 +91,9 @@
         {% if subtitle %}<p class="subtitle">{{ subtitle }}</p>{% endif %}
         <p class="byline">{% if authors %}{{ authors | join(', ') }} · {% endif %}{% if cfg.date %}{{ cfg.date }} · {% endif %}<span class="reading-time">Reading time: {{ reading_minutes }} mins</span></p>
         <div class="hero-links">
-          {% if links.colab %}<a class="btn primary" href="{{ links.colab }}">Open in Colab</a>{% endif %}
-          {% if links.notebook_url %}<a class="btn{{ '' if links.colab else ' primary' }}" href="{{ links.notebook_url }}">Download the notebook</a>{% elif links.notebook_download %}<a class="btn{{ '' if links.colab else ' primary' }}" href="{{ notebook_name }}" download>Download the notebook</a>{% endif %}
-          {% if links.github %}<a class="btn" href="{{ links.github }}">GitHub repository</a>{% endif %}
+          {% if links.colab %}<a class="btn btn-colab" href="{{ links.colab }}"><span class="btn-chip"><svg class="btn-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 8.8A4.5 4.5 0 1 0 10.2 15.2" fill="none" stroke="#F9AB00" stroke-width="3" stroke-linecap="round"/><path d="M13.8 15.2A4.5 4.5 0 1 0 13.8 8.8" fill="none" stroke="#E8710A" stroke-width="3" stroke-linecap="round"/></svg></span>Open in Colab</a>{% endif %}
+          {% if links.notebook_url %}<a class="btn btn-download" href="{{ links.notebook_url }}"><span class="btn-chip"><svg class="btn-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.5m0 0-4.2-4.2M12 14l4.2-4.2M4.5 16.5v3h15v-3" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Download the notebook</a>{% elif links.notebook_download %}<a class="btn btn-download" href="{{ notebook_name }}" download><span class="btn-chip"><svg class="btn-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.5m0 0-4.2-4.2M12 14l4.2-4.2M4.5 16.5v3h15v-3" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Download the notebook</a>{% endif %}
+          {% if links.github %}<a class="btn btn-github" href="{{ links.github }}"><span class="btn-chip"><svg class="btn-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#24292f" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>GitHub repository</a>{% endif %}
         </div>
       </header>
 

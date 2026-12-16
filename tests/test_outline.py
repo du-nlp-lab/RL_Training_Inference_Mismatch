@@ -90,3 +90,13 @@ def test_section_references_in_the_text_are_links(site):
     assert a["href"] == "#sec-5-what-the-mismatch-does-to-reinforce-ppo-simplified-and"
     a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 5.2")
     assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("5.2 What the failure looks like")
+
+
+def test_acknowledgements_is_on_the_page_but_not_in_the_outline_or_sidebar(site):
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    cell = next(c for c in nb["cells"] if "## Acknowledgements" in text(c))
+    assert "no-outline" in cell["metadata"].get("tags", [])
+    h = next(h for h in site.select(".notebook h2") if h.get_text(" ", strip=True).startswith("Acknowledgements"))
+    assert h.get("id")
+    assert h["id"] not in outline_links(nb)
+    assert not site.select(f"nav.toc a[href='#{h['id']}']")

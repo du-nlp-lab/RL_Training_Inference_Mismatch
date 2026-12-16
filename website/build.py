@@ -649,7 +649,8 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
             chunks.append(f'<section class="hero-intro cell md-cell">{body}</section>')
         elif cell["cell_type"] == "markdown":
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
-            chunks.append(f'<div class="cell md-cell">{body}</div>')
+            extra = " no-outline" if "no-outline" in tags else ""     # e.g. Acknowledgements: on the page, not in the contents
+            chunks.append(f'<div class="cell md-cell{extra}">{body}</div>')
         elif cell["cell_type"] == "code":
             chunks.append(page.code_cell(cell, i))
     soup = BeautifulSoup("".join(chunks), "html.parser")
@@ -737,7 +738,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         anchor = soup.new_tag("a", href=f"#{h['id']}", attrs={"class": "anchor", "aria-hidden": "true", "tabindex": "-1"})
         anchor.string = "#"
         h.append(anchor)
-        if level in cfg["page"]["toc_levels"]:
+        if level in cfg["page"]["toc_levels"] and h.find_parent(class_="no-outline") is None:
             toc.append({"level": level, "id": h["id"], "html": label})
     for a in soup.find_all("a", id=True):    # the notebook's anchor above a heading (for Jupyter): the heading has it
         h = a.find_next(["h1", "h2", "h3", "h4"])
