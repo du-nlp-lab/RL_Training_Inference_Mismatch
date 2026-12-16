@@ -752,6 +752,15 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
             ul = c.find_next_sibling("ul")
             if ul is not None:
                 ul["class"] = ul.get("class", []) + ["outline"]
+                nav = soup.new_tag("nav", attrs={"class": "outline-card", "aria-label": "Outline"})
+                ul.wrap(nav)
+                heading = nav.find_previous_sibling(True)          # the "**Outline**" line goes inside the card
+                if heading is not None and heading.name == "p" and heading.get_text(strip=True) == "Outline":
+                    heading.extract()
+                    heading.attrs = {"class": "outline-title"}
+                    if heading.strong is not None:
+                        heading.strong.unwrap()
+                    nav.insert(0, heading)
         c.extract()
     wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS

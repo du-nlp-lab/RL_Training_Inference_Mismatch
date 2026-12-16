@@ -177,6 +177,12 @@
         avail = box.parentNode.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
           - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
       }
+      var def = box.classList.contains("eq-def-math") ? box.closest(".eq-def") : null;
+      if (def && def.parentNode) {   // a definition box is as wide as its content: fit it to the row it sits in, not to itself
+        var ds = root.getComputedStyle(def), row = root.getComputedStyle(def.parentNode);
+        avail = def.parentNode.clientWidth - parseFloat(row.paddingLeft) - parseFloat(row.paddingRight)
+          - parseFloat(ds.paddingLeft) - parseFloat(ds.paddingRight) - parseFloat(ds.borderLeftWidth) - parseFloat(ds.borderRightWidth);
+      }
       if (col) {                 // side by side: the figure's room, less the card's sides and the rule, shared out
         var stage = box.parentNode.parentNode, ss = root.getComputedStyle(stage), rule = root.getComputedStyle(stage, "::after");
         var n = stage.querySelectorAll(".eq-col").length;

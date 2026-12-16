@@ -4,7 +4,9 @@
 For every Part (#) and section (##) heading, except the title:
   * an anchor line `<a id="ID" name="ID"></a>` right above the heading, so `#ID` links work in Jupyter;
     ID is the id the website gives that heading (same rule as website/build.py), so the same link works there;
-  * one entry in the outline: a nested list of links between `<!-- outline:start -->` and `<!-- outline:end -->`.
+  * one entry in the outline: a nested list of links between `<!-- outline:start -->` and `<!-- outline:end -->`;
+  * the same anchor above each numbered sub-section (### 5.2 …), so the text can link to it;
+  * cross-references in the text ("Section 5", "Section 0.4", "Part II", "Appendix A") become links to them.
 
 Run it after adding, removing or renaming a Part or a section. It is idempotent, and tests/test_outline.py fails
 when the committed notebook is out of date.
@@ -25,7 +27,8 @@ import build  # noqa: E402
 
 NB = ROOT / "training_inference_mismatch.ipynb"
 START, END = "<!-- outline:start -->", "<!-- outline:end -->"
-HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}) +(.+)$", re.M)
+HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}|###(?= +\d+\.\d+ )) +(.+)$", re.M)
+REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)?)|Part (0|IV|III|II|I)|Appendix ([A-C]))\b(?![^\[]*\]\(#)")
 text = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
 
 
@@ -56,6 +59,9 @@ def apply(nb: dict) -> dict:
                 title_seen = True
                 return f"{hashes} {md}"
             label = heading_text(md)
+            if hashes == "###":         # a numbered sub-section: the website prefixes its section's number
+                hid = build.unique("sec-" + label.split(".")[0] + "-" + build.slugify(label), used)
+                return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
             hid = site_id(label, used)
             entries.append((len(hashes), label, hid))
             return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
@@ -63,6 +69,31 @@ def apply(nb: dict) -> dict:
         new = HEADING.sub(anchor, s)
         if new != s:
             cell["source"] = new.splitlines(keepends=True)
+
+    # cross-references in the text: "Section 5" -> the section numbered 5, "Part II" -> Part II, "Appendix A" -> A
+    targets = {}
+    for cell in nb["cells"]:
+        for hid, hashes, md in re.findall(r'<a id="([\w-]+)" name="[\w-]+"></a>\n(#+) +(.+)', text(cell)):
+            label = heading_text(md)
+            m = re.match(r"(Part (?:0|IV|III|II|I)|Appendix|\d+(?:\.\d+)?|[A-C])\b", label)
+            if m:
+                key = m.group(1)
+                key = f"Section {key}" if key[0].isdigit() else f"Appendix {key}" if len(key) == 1 else key
+                targets.setdefault(key, hid)
+
+    def link(m: re.Match) -> str:
+        hid = targets.get(m.group(1))
+        if hid is None:
+            raise SystemExit(f"{m.group(1)!r} is referred to in the text, but no heading has that number")
+        return f"[{m.group(1)}](#{hid})"
+
+    for cell in nb["cells"]:
+        if cell["cell_type"] != "markdown" or START in text(cell):
+            continue
+        lines = text(cell).split("\n")
+        new = [ln if ln.lstrip().startswith(("#", "<a id=")) else REF.sub(link, ln) for ln in lines]
+        if new != lines:
+            cell["source"] = "\n".join(new).splitlines(keepends=True)
 
     lines = []
     for level, label, hid in entries:

@@ -972,9 +972,13 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
   figure, pre, table { break-inside: avoid; }
 }
 
-/* 2026-12 prof feedback: the linked outline at the top (scripts/make_outline.py) */
-.notebook ul.outline { list-style: none; margin: .6rem 0 1.6rem; padding: 1rem 1.25rem; border: 1px solid var(--border);
-  border-radius: var(--radius); background: var(--surface); columns: 2 18rem; column-gap: 2.5rem; font-size: .875rem; line-height: 1.45; }
+/* 2026-12 prof feedback: the linked outline at the top (scripts/make_outline.py). Only top and bottom margins are set,
+   so the card keeps the text column's left/right margins (centred with the text and the figures). */
+.notebook nav.outline-card { margin-top: .6rem; margin-bottom: 1.6rem; padding: 1rem 1.25rem; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface); box-sizing: border-box; }
+.notebook nav.outline-card .outline-title { margin: 0 0 .7rem; font-family: var(--font-ui); font-weight: 700;
+  color: var(--heading); }
+.notebook ul.outline { list-style: none; margin: 0; padding: 0; columns: 2 18rem; column-gap: 2.5rem; font-size: .875rem; line-height: 1.45; }
 .notebook ul.outline > li { break-inside: avoid; margin: 0 0 .7rem; padding: 0; }
 .notebook ul.outline > li > strong > a { color: var(--heading); font-weight: 650; }
 .notebook ul.outline ul { list-style: none; margin: .25rem 0 0; padding: 0 0 0 .8rem; border-left: 1px solid var(--border); }
@@ -984,4 +988,4 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 
 /* 2026-12 prof feedback: the opening paragraph with Figure 8 again (unnumbered), read as part of the introduction */
 .notebook section.hero-intro > p:first-child { margin-top: 0; }
-.notebook section.hero-intro figure.eq-figure { margin: 1.2rem 0 1.6rem; }
+.notebook section.hero-intro figure.eq-figure { margin-top: 1.2rem; margin-bottom: 1.6rem; }

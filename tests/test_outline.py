@@ -61,3 +61,32 @@ def test_make_outline_is_idempotent():
     once = make_outline.apply(json.loads(json.dumps(nb)))
     assert make_outline.apply(json.loads(json.dumps(once))) == once
     assert once == nb, "the committed notebook is out of date: run python scripts/make_outline.py"
+
+
+def test_outline_title_is_inside_the_card(site):
+    soup = site[0] if isinstance(site, tuple) else site
+    card = soup.select_one("nav.outline-card")
+    assert card is not None and card.select_one(".outline-title").get_text(strip=True) == "Outline"
+    assert card.select_one("ul.outline") is not None
+    assert not [p for p in soup.select(".notebook p:not(.outline-title)") if p.get_text(strip=True) == "Outline"]   # no loose title left
+
+
+REF = re.compile(r"\b(?:Section \d+(?:\.\d+)?|Part (?:0|IV|III|II|I)|Appendix [A-C])\b")
+
+
+def test_section_references_in_the_text_are_links(site):
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    bare = []
+    for i, c in enumerate(nb["cells"]):
+        if c["cell_type"] != "markdown" or "<!-- outline:start -->" in text(c):
+            continue
+        for line in text(c).splitlines():
+            if line.lstrip().startswith("#"):
+                continue                                         # headings name themselves
+            linked = re.sub(r"\[[^\]]*\]\(#[\w-]+\)", "", line)  # drop the links, then look for what is left
+            bare += [(i, m.group(0)) for m in REF.finditer(linked)]
+    assert not bare, bare
+    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 5")
+    assert a["href"] == "#sec-5-what-the-mismatch-does-to-reinforce-ppo-simplified-and"
+    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 5.2")
+    assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("5.2 What the failure looks like")
