@@ -105,3 +105,11 @@ def test_summary_table_links_every_method_to_its_section(site):
         assert tr.find("a", href=lambda h: h and h.startswith("#sec-")), tr.get_text(" ", strip=True)[:40]
     intro = sec.find_next("p").get_text(" ", strip=True)
     assert intro.startswith("Every method in this notebook")
+
+
+def test_summary_defines_w_r_and_rho_right_above_the_table():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    s = next(text(c) for c in nb["cells"] if "## 11. All methods side by side" in text(c))
+    head = s[:s.index("| Method |")]
+    assert r"\operatorname{sg}(w_t)\,\log p(y_t)" in head                 # w_t: the weight in the shared loss
+    assert r"r_t = \frac{p(y_t)}{q(y_t)}" in head and r"\rho_t = \frac{p(y_t)}{p_{\text{old}}(y_t)}" in head
