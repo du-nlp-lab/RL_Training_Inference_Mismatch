@@ -819,7 +819,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-js .eq-live .eq-main, .eq-js .eq-live .eq-def-math { overflow-x: hidden; }
 /* a scrollbar only when fit-to-width says the equation is wider than it can shrink (equations.js adds .eq-scrolls) */
 .eq-js .eq-live .eq-main.eq-scrolls, .eq-js .eq-live .eq-def-math.eq-scrolls { overflow-x: auto; }
-.eq-live .eq-def-math .katex-display { margin: 0; }
+.eq-live .eq-def-math .katex-display { margin: 0; overflow: visible; }   /* KaTeX's own box can be 1-2px wider than its ink: never a scrollbar of its own (the box around it scrolls if it must) */
 .eq-live .eq-def-maths { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem 2rem; }   /* pieces of a definition: a row, wrapping on phones */
 .eq-live .eq-def-maths > .eq-def-math { min-width: 0; max-width: 100%; }
 .eq-live .eq-def-math .katex { font-size: calc(min(1.08em, 1.3em * var(--eq-main-scale, 1)) * var(--eq-scale)); }   /* never larger than the main equation */
