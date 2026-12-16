@@ -39,7 +39,7 @@
   **The IS gradient.** The same gradient written as an average over the sampler's tokens, each reweighted by
   its importance ratio $r = p/q$.
 10b_is_loss: >-
-  **Importance-sampling loss.** $r_t = p(y_t)/q(y_t)$ is used as a constant weight (stop-gradient).
+  **Importance-sampling loss.** $r_t = p(y_t)/q(y_t)$ is used as a constant weight: $\operatorname{sg}$ is the stop-gradient.
 11_tis_loss: >-
   **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
