@@ -375,11 +375,23 @@ class Page:
         return block
 
     # figures ─────────────────────────────
-    def figure(self, img, soup: BeautifulSoup) -> None:
+    def figure(self, img, soup: BeautifulSoup, hero: bool = False) -> None:
         """Turn a markdown image that points at an equation figure into a numbered, captioned figure: live math
-        (website/eqfig.py) when the figure source converts, else the picture."""
+        (website/eqfig.py) when the figure source converts, else the picture. In the hero block at the top the same
+        figure is shown again with no number and no caption, so the numbering of the text is unchanged."""
         stem = Path(img.get("src", "").removeprefix("attachment:")).stem
         svg = FIG_DIR / "svg" / f"{stem}.svg"
+        if hero:
+            alt = self.math.tex_of(img.get("alt", ""))
+            live = self.live_figure(stem) if self.math.server_side else None
+            inner = live if live is not None else (f'<img src="assets/figures/{stem}.svg" alt="{html.escape(alt)}" '
+                                                   f'decoding="async">')
+            fig = BeautifulSoup(f'<figure class="eq-figure{" eq-live" if live is not None else ""}" id="hero-{stem}" '
+                                f'aria-label="{html.escape(alt)}">{inner}</figure>', "html.parser").figure
+            img.replace_with(fig)
+            hoist_out_of_paragraph(fig, soup)
+            self.used_figures.add(stem)
+            return
         self.n_figures += 1
         self.used_figures.add(stem)
         alt = self.math.tex_of(img.get("alt", ""))
@@ -498,7 +510,8 @@ def figures_replace_equations(soup: BeautifulSoup, page: "Page") -> None:
             cur.insert_after(NavigableString(after))
         for fig in figs:
             hoist_out_of_paragraph(fig, soup)
-    for n, fig in enumerate(soup.find_all("figure", class_="eq-figure"), 1):   # keep numbers in page order
+    numbered = [f for f in soup.find_all("figure", class_="eq-figure") if not f.get("id", "").startswith("hero-")]
+    for n, fig in enumerate(numbered, 1):                                      # keep numbers in page order
         num = fig.find("span", class_="fig-num")
         if num is not None:
             num.string = f"Figure {n}."
@@ -629,7 +642,12 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         tags = set(cell.get("metadata", {}).get("tags", []))
         if "remove-cell" in tags:
             continue
-        if cell["cell_type"] == "markdown":
+        if cell["cell_type"] == "markdown" and "hero" in tags:
+            # the hero block: the opening paragraph and the key picture, before the outline. Its equation figures are
+            # drawn in step 3, unnumbered.
+            body = page.markdown(text_of(cell["source"]), None, f"cell {i}")
+            chunks.append(f'<section class="hero-intro cell md-cell">{body}</section>')
+        elif cell["cell_type"] == "markdown":
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
             chunks.append(f'<div class="cell md-cell">{body}</div>')
         elif cell["cell_type"] == "code":
@@ -659,8 +677,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
     for img in soup.find_all("img"):
         src = img.get("src", "")
         stem = Path(src.removeprefix("attachment:")).stem
+        hero = img.find_parent("section", class_="hero-intro") is not None
         if re.match(r"(attachment:|(\./)?figures/(png|svg)/)", src) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
-            page.figure(img, soup)
+            page.figure(img, soup, hero=hero)
         elif src.startswith("figures/"):
             page.problems.append(f"missing figure: {src} (no figures/svg/{stem}.svg)")
         elif src and not re.match(r"(https?:|data:|assets/)", src):
