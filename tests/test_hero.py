@@ -51,7 +51,7 @@ def test_site_hero_has_opening_and_live_fig8(site):
 def test_figure_numbers_unchanged(site):
     soup, _ = site
     nums = [int(re.search(r"Figure (\d+)", f.get_text()).group(1)) for f in soup.select("figure.eq-figure .fig-num")]
-    assert nums == list(range(1, 24))
+    assert nums == list(range(1, 23))
     assert "Figure 8." in soup.select_one("figure#fig-04a_rl_system .fig-num").get_text()
 
 
@@ -73,7 +73,7 @@ def test_blog_hero_is_unnumbered():
     nb = make_blog_notebook.blog(json.loads(NB_PATH.read_text(encoding="utf-8")))
     assert "Figure" not in re.sub(r'alt="[^"]*"', "", text(hero_cell(nb)))
     md = "\n".join(text(c) for c in nb["cells"] if c["cell_type"] == "markdown")
-    assert [int(n) for n in re.findall(r"\*\*Figure (\d+)\.", md)] == list(range(1, 24))
+    assert [int(n) for n in re.findall(r"\*\*Figure (\d+)\.", md)] == list(range(1, 23))
 
 
 def test_intro_shows_the_one_family_figure_with_its_explanation(site):
@@ -83,11 +83,25 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     assert fig is not None and fig.select_one(".fig-num") is None
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
     assert "stop-gradient" in after and "switch" in after and "How the notebook is organized" in after
-    assert soup.select_one("figure#fig-18_one_family .fig-num").get_text(strip=True) == "Figure 23."
+    assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the table only (user's call)
 
 
 def test_one_family_cispo_weight_uses_rho_in_both_copies(site):
     soup, _ = site
-    for fid in ("hero-18_one_family", "fig-18_one_family"):
+    for fid in ("hero-18_one_family",):
         tex = " ".join(a.get_text() for a in soup.find(id=fid).find_all("annotation"))
         assert r"\min(\rho_t" in tex and r"\min(r_t,\,1{+}" not in tex, fid
+
+
+def test_summary_table_links_every_method_to_its_section(site):
+    soup, _ = site
+    sec = soup.find(id="sec-11-all-methods-side-by-side")
+    table = sec.find_next("table")
+    head = [th.get_text(" ", strip=True) for th in table.select("thead th")]
+    assert head[0] == "Method" and head[1].startswith("Weight") and head[2].startswith("Centering"), head
+    rows = table.select("tbody tr")
+    assert len(rows) == 8
+    for tr in rows:
+        assert tr.find("a", href=lambda h: h and h.startswith("#sec-")), tr.get_text(" ", strip=True)[:40]
+    intro = sec.find_next("p").get_text(" ", strip=True)
+    assert intro.startswith("Every method in this notebook")

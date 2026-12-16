@@ -989,3 +989,6 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 /* 2026-12 prof feedback: the opening paragraph with Figure 8 again (unnumbered), read as part of the introduction */
 .notebook section.hero-intro > p:first-child { margin-top: 0; }
 .notebook section.hero-intro figure.eq-figure { margin-top: 1.2rem; margin-bottom: 1.6rem; }
+
+/* tables: a formula or a "Section N" link never breaks across lines (the table scrolls sideways on phones instead) */
+.notebook td .katex, .notebook td a[href^="#sec-"] { white-space: nowrap; }
