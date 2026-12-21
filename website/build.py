@@ -255,7 +255,7 @@ class Page:
             raw = base64.b64decode(text_of(data[mime]))
             fname = f"att-{hashlib.sha1(raw).hexdigest()[:10]}{Path(name).suffix or '.png'}"
             (self.out / "assets" / "outputs" / fname).write_bytes(raw)
-            return f'src="assets/outputs/{fname}"'
+            return f'src="assets/outputs/{fname}" data-attachment="{html.escape(name)}"'
         return re.sub(r'src="attachment:([^"]+)"', repl, out)
 
     # code ─────────────────────────────
@@ -637,6 +637,14 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
     page = Page(cfg=cfg, out=tmp)
 
     # 1) cells → html (math as placeholders)
+    # the plot of the code cell tagged hero-chart: the intro shows its PNG as an attachment; the site draws it live
+    hero_chart = None
+    for cell in nb["cells"]:
+        if cell["cell_type"] == "code" and "hero-chart" in cell.get("metadata", {}).get("tags", []):
+            for o in cell.get("outputs", []):
+                data = o.get("data", {})
+                if "image/png" in data and CHART_MIME in data:
+                    hero_chart = (base64.b64decode(text_of(data["image/png"])), data[CHART_MIME])
     chunks = []
     for i, cell in enumerate(nb["cells"]):
         tags = set(cell.get("metadata", {}).get("tags", []))
@@ -645,7 +653,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         if cell["cell_type"] == "markdown" and "hero" in tags:
             # the hero block: the opening paragraph and the key picture, before the outline. Its equation figures are
             # drawn in step 3, unnumbered.
-            body = page.markdown(text_of(cell["source"]), None, f"cell {i}")
+            body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
             chunks.append(f'<section class="hero-intro cell md-cell">{body}</section>')
         elif cell["cell_type"] == "markdown":
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
@@ -681,6 +689,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         hero = img.find_parent("section", class_="hero-intro") is not None
         if re.match(r"(attachment:|(\./)?figures/(png|svg)/)", src) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
             page.figure(img, soup, hero=hero)
+        elif hero and img.get("data-attachment") and hero_chart is not None and Path(img["data-attachment"]).stem == "impact_gap":
+            chart = BeautifulSoup(page.chart_tag(*hero_chart, img.get("alt", "")), "html.parser")
+            (img.parent if img.parent.name == "p" and len(img.parent.contents) == 1 else img).replace_with(chart)
         elif src.startswith("figures/"):
             page.problems.append(f"missing figure: {src} (no figures/svg/{stem}.svg)")
         elif src and not re.match(r"(https?:|data:|assets/)", src):
