@@ -112,8 +112,8 @@ def test_summary_defines_w_above_and_r_rho_inside_the_table():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     s = next(text(c) for c in nb["cells"] if "## 11. All methods side by side" in text(c))
     head = s[:s.index("| Method |")]
-    assert r"\operatorname{sg}(\kappa_t)\,\log p(y_t)" in head             # kappa_t: the correction factor in the shared loss
+    assert r"\operatorname{sg}(\kappa_t)\,\log \pi_{\text{trainer}}(y_t)" in head             # kappa_t: the correction factor in the shared loss
     assert "r_t =" not in head and r"\rho_t =" not in head                 # r and rho are defined in the table rows
     rows = {ln.split("|")[1].strip(): ln for ln in s.splitlines() if ln.startswith("| ")}
-    assert r"\rho_t = \dfrac{p(y_t)}{p_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
-    assert r"r_t = \dfrac{p(y_t)}{q(y_t)}" in rows["IS"]
+    assert r"\rho_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
+    assert r"r_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{sampler}}(y_t)}" in rows["IS"]

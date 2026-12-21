@@ -1,21 +1,21 @@
 {#- Website layout of figures/src/04a_rl_system.tex (a diagram, no equation): the same text as the TikZ nodes.
     The two flows are animated in CSS (site.css, .rl-flow); they stop under prefers-reduced-motion. -#}
-<div class="rl-system" role="img" aria-label="The sampler writes answers and sends them with log q to the trainer; the trainer sends new weights back after every update.">
+<div class="rl-system" role="img" aria-label="The sampler writes answers and sends them with their log-probabilities to the trainer; the trainer sends new weights back after every update.">
   <div class="rl-engine rl-sampler">
     <div class="rl-name">SAMPLER</div>
     <div class="rl-tech">vLLM / SGLang</div>
     <div class="rl-role">fast inference: writes the answers</div>
-    <div class="rl-probs">its probabilities: {{ m("\\pS = {\\color{sampler}q}") }}</div>
+    <div class="rl-probs">its probabilities: {{ m("\\pS") }}</div>
   </div>
   <div class="rl-link">
-    <div class="rl-flow rl-fwd"><span class="rl-flow-label">answers + {{ m("\\log q") }}</span><span class="rl-track" aria-hidden="true"><i></i><i></i><i></i></span></div>
-    <div class="rl-mismatch">same weights,<br>but {{ m("q \\neq p") }}</div>
+    <div class="rl-flow rl-fwd"><span class="rl-flow-label">answers + {{ m("\\log \\pS") }}</span><span class="rl-track" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="rl-mismatch">same weights,<br>but {{ m("\\pS \\neq \\pL") }}</div>
   </div>
   <div class="rl-engine rl-trainer">
     <div class="rl-name">TRAINER</div>
     <div class="rl-tech">FSDP / Megatron</div>
     <div class="rl-role">computes the gradients</div>
-    <div class="rl-probs">its probabilities: {{ m("\\pL = {\\color{learner}p}") }}</div>
+    <div class="rl-probs">its probabilities: {{ m("\\pL") }}</div>
   </div>
   <div class="rl-flow rl-back"><span class="rl-loop" aria-hidden="true"></span><span class="rl-track" aria-hidden="true"><i></i><i></i></span><span class="rl-flow-label">new weights after every update</span></div>
 </div>

@@ -107,7 +107,7 @@ HEADS = ["On-Policy (Trainer = Sampler)", "Real RL Systems"]
 
 def test_side_by_side_columns_from_the_source():
     # 06 and 07 are drawn side by side in the notebook too: a row of \colhead headings over a row of equations
-    for stem, labels in (("06_sampling_source", ("tokens from the learner", "tokens from the sampler")),
+    for stem, labels in (("06_sampling_source", ("tokens from the trainer", "tokens from the sampler")),
                          ("07_score_mean", ("cancels", "lean toward the sampler"))):
         cols = eqfig.columns(eqfig.marked_main((SRC / f"{stem}.tex").read_text(encoding="utf-8")))
         assert [h for h, _ in cols] == HEADS, stem

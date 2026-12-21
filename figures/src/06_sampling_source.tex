@@ -2,7 +2,7 @@
 \begin{tikzpicture}[remember picture]
 \node[inner sep=0] (eq) {$\displaystyle \begin{array}{c@{\hspace{36pt}}|@{\hspace{36pt}}c}
 \colhead{On-Policy (Trainer = Sampler)} & \colhead{Real RL Systems}\\[18pt]
-\ub{learner}{\mathbb{E}_{y\sim\pL}}{tokens from the learner}\Big[A\,\nabla\log\pL(y)\Big] &
+\ub{learner}{\mathbb{E}_{y\sim\pL}}{tokens from the trainer}\Big[A\,\nabla\log\pL(y)\Big] &
 \ub{sampler}{\mathbb{E}_{y\sim\pS}}{tokens from the sampler}\Big[A\,\nabla\log\pL(y)\Big]
 \end{array}$};
 

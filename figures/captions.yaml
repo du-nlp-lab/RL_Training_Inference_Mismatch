@@ -8,25 +8,25 @@
 00b_exact_gradient: >-
   **The exact gradient.** Correct, but it needs every possible answer, so it can't be computed.
 00c_log_derivative_trick: >-
-  **The log-derivative trick.** Rewriting $\nabla p$ as $p\,\nabla\log p$ turns the impossible sum into an average
+  **The log-derivative trick.** Rewriting $\nabla \pi_{\text{trainer}}$ as $\pi_{\text{trainer}}\,\nabla\log \pi_{\text{trainer}}$ turns the impossible sum into an average
   over answers the model writes itself, which rollouts can estimate.
 01_reinforce_gradient: >-
   **REINFORCE gradient.** On-policy: the answers come from the model we are training.
 02_reinforce_loss: >-
   **REINFORCE loss.** Its gradient is the update above, averaged over the $M$ written tokens.
 03_ppo_simplified_loss: >-
-  **PPO-Simplified.** $\rho_t$ compares the learner with the policy at the start of the batch; the clip stops the
+  **PPO-Simplified.** $\rho_t$ compares the trainer with the policy at the start of the batch; the clip stops the
   update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$.
 04_grpo_objective: >-
   **GRPO objective** (paper notation: prompt $x$, $G$ answers $o_1,\dots,o_G$ per prompt, $o_{i,t}$ = token $t$ of
   answer $i$, $R_i$ = its reward). The new idea is the group-relative advantage $\hat A_{i,t}$, so no critic is
   needed. $\beta$ weights a KL penalty to a frozen reference model; this tutorial uses $\beta = 0$.
 04a_rl_system: >-
-  **Two programs, one model.** The sampler writes the answers and records $\log q$; the trainer recomputes $p$ for
+  **Two programs, one model.** The sampler writes the answers and records $\log \pi_{\text{sampler}}$; the trainer recomputes $\pi_{\text{trainer}}$ for
   the same tokens and updates the weights, which are then sent back to the sampler.
 05_softmax_score: >-
   **The score of a softmax.** $z$ are the logits, $e_y$ is the one-hot vector of token $y$, and
-  $\pi_{\text{learner}}$ is the whole probability vector.
+  $\pi_{\text{trainer}}$ is the whole probability vector.
 06_sampling_source: >-
   **Where the tokens come from.** The same formula; only the distribution the tokens are drawn from changes.
 07_score_mean: >-
@@ -34,23 +34,23 @@
 08_signal_drift: >-
   **Signal + drift.** $\bar A$ is the average advantage. Only the second term depends on the mismatch.
 09_is_identity: >-
-  **The importance-sampling identity.** Reweighting the sampler's samples recovers the learner's average.
+  **The importance-sampling identity.** Reweighting the sampler's samples recovers the trainer's average.
 10a_is_gradient: >-
   **The IS gradient.** The same gradient written as an average over the sampler's tokens, each reweighted by
-  its importance ratio $r = p/q$.
+  its importance ratio $r = \pi_{\text{trainer}}/\pi_{\text{sampler}}$.
 10b_is_loss: >-
-  **Importance-sampling loss.** $r_t = p(y_t)/q(y_t)$ is used as a constant weight: $\operatorname{sg}$ is the stop-gradient.
+  **Importance-sampling loss.** $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$ is used as a constant weight: $\operatorname{sg}$ is the stop-gradient.
 11_tis_loss: >-
   **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
   **CISPO** (paper notation, as in the GRPO figure). The weight is clipped and treated as a constant, but every token
-  keeps its log-prob gradient, unlike PPO's clip. The paper's $r$ is this tutorial's $\rho = p/p_{\text{old}}$. The code passes the sampler's $\log q$ as $\log p_{\text{old}}$, so here $\rho = r = p/q$, and only the upper cap $\min(\rho, 1.2)$ is used.
+  keeps its log-prob gradient, unlike PPO's clip. The paper's $r$ is this tutorial's $\rho = \pi_{\text{trainer}}/\pi_{\text{old}}$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho = r = \pi_{\text{trainer}}/\pi_{\text{sampler}}$, and only the upper cap $\min(\rho, 1.2)$ is used.
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
 14_sc_definition: >-
   **Score centering: the definition.** Subtract the sampler-average score $\bar s$ from the written token's score.
 15_sc_logit_values: >-
-  **Score centering in logit space.** The centered score is $e_y - q$: centered on the sampler.
+  **Score centering in logit space.** The centered score is $e_y - \pi_{\text{sampler}}$: centered on the sampler.
 16_sc_loss: >-
   **Score centering: the loss.** The first term's gradient is the score $s_{y_t}$ and the second term's is the
   average score $\bar s$, so the total gradient is the centered score $s_{y_t} - \bar s$.

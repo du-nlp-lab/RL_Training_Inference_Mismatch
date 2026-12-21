@@ -9,11 +9,11 @@
 # A figure not listed here stays where it is in the notebook.
 
 - figures: [00a_expected_reward]
-  equation: 'J = \mathbb E_{y\sim p}[R(y)] = \sum_{\text{all answers'
+  equation: 'J = \mathbb E_{y\sim \pi_{\text{trainer}}}[R(y)] = \sum_{\text{all answers'
 - figures: [00b_exact_gradient]
-  equation: '\nabla J = \sum_{y} R(y)\,\nabla p(y)'
+  equation: '\nabla J = \sum_{y} R(y)\,\nabla \pi_{\text{trainer}}(y)'
 - figures: [00c_log_derivative_trick]
-  equation: '\nabla J = \sum_y p(y)\,R(y)\,\nabla \log p(y)'
+  equation: '\nabla J = \sum_y \pi_{\text{trainer}}(y)\,R(y)\,\nabla \log \pi_{\text{trainer}}(y)'
 - figures: [02_reinforce_loss]
   equation: '\mathcal L_{\text{REINFORCE}} = -\frac{1}{M}'
 - figures: [03_ppo_simplified_loss]
@@ -21,9 +21,9 @@
 - figures: [04_grpo_objective]
   equation: 'A_i = \frac{R_i - \operatorname{mean}'
 - figures: [07_score_mean]
-  equation: '\mathbb E_{y\sim p}[e_y - p] = p - p = 0'
+  equation: '\mathbb E_{y\sim \pi_{\text{trainer}}}[e_y - \pi_{\text{trainer}}] = \pi_{\text{trainer}} - \pi_{\text{trainer}} = 0'
 - figures: [08_signal_drift]
-  equation: '\underbrace{\mathbb E_q\big[(A - \bar A)'
+  equation: '\underbrace{\mathbb E_{\pi_{\text{sampler}}}\big[(A - \bar A)'
 - figures: [10a_is_gradient, 10b_is_loss]
   equation: '\mathcal L_{\text{IS}} = -\frac1M'
 - figures: [11_tis_loss]

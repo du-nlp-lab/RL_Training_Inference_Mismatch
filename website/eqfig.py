@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 COLOR_NAMES = ("learner", "sampler", "old", "defn", "bad", "score", "signal", "tip", "black")
 KATEX_COLORS = {c: f"var(--eq-{c})" for c in COLOR_NAMES} | {"black": "var(--eq-ink)"}
 MACROS = {
-    r"\pL": r"{\color{learner}\pi_{\text{learner}}}",
+    r"\pL": r"{\color{learner}\pi_{\text{trainer}}}",
     r"\pS": r"{\color{sampler}\pi_{\text{sampler}}}",
     r"\pO": r"{\color{old}\pi_{\text{old}}}",
     r"\colhead": r"\text{#1}",          # a side-by-side case's heading (figures/preamble.tex)
