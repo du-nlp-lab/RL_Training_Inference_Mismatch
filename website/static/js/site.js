@@ -72,11 +72,13 @@
     return null;
   }
   var active = null;
+  var jumpTarget = null;                  // the section a clicked link points to, until the jump settles
   function updateSpy() {
     var y = window.innerHeight * 0.35, current = null;
     for (var i = 0; i < targets.length; i++) {
       if (targets[i].getBoundingClientRect().top - y <= 0) current = targets[i]; else break;
     }
+    if (jumpTarget) current = jumpTarget;
     var id = current ? current.id : null;
     if (id === active) return;
     active = id;
@@ -170,6 +172,51 @@
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* ── in-page links: charts drawn during a smooth scroll change the page height, so the jump
+     can stop short of its target. When scrolling settles, line the target up again; until then
+     the sidebar shows the clicked section. ── */
+  var settleTimer = null, settleTries = 0, settleChecks = 0, settleEl = null;
+  function wanted(el) {                   // where the target should sit: below the top bar
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return Math.max(pad, margin);
+  }
+  function settle(delay) {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () {
+      if (!settleEl) return;
+      var off = settleEl.getBoundingClientRect().top - wanted(settleEl);
+      var maxY = document.documentElement.scrollHeight - window.innerHeight;
+      var room = off > 0 ? maxY - window.scrollY : window.scrollY;
+      if (Math.abs(off) > 4 && room > 4 && settleTries < 10) {
+        settleTries++;
+        settleChecks = 0;
+        window.scrollTo({ top: window.scrollY + off, behavior: "instant" });
+        settle();
+        return;
+      }
+      // content above can still change size without a scroll event: look again a few times
+      if (settleChecks < 3) { settleChecks++; settle(400); return; }
+      settleEl = null; jumpTarget = null; updateSpy();
+    }, delay || 200);
+  }
+  window.addEventListener("scroll", function () { if (settleEl) settle(); }, { passive: true });
+  ["wheel", "touchstart", "keydown"].forEach(function (ev) {   // the reader takes over: stop lining up
+    window.addEventListener(ev, function () {
+      if (settleEl) { clearTimeout(settleTimer); settleEl = null; jumpTarget = null; updateSpy(); }
+    }, { passive: true });
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var el = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+    if (!el) return;
+    settleEl = el; settleTries = 0; settleChecks = 0;
+    jumpTarget = targets.indexOf(el) >= 0 ? el : null;
+    updateSpy();
+    settle();
+  });
   window.addEventListener("resize", onScroll);
   onScroll();
   if (toTop) toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); });
