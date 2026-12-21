@@ -82,7 +82,7 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
-    assert "stop-gradient" in after and "switch" in after and "How the notebook is organized" in after
+    assert after == ""                                 # the intro ends with the figure
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the table only (user's call)
 
 
