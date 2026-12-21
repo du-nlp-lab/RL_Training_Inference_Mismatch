@@ -74,7 +74,7 @@ def test_every_figure_renders_without_katex_errors(page):
 def test_handmade_figures_render(page):
     fam = render(page, "18_one_family").find("figure")
     assert fam.select_one('[data-eq-mark="t1"]') and fam.select_one('[data-eq-mark="c"]')
-    assert "the weight" in fam.get_text() and "the switch" in fam.get_text()
+    assert "the correction factor" in fam.get_text() and "the switch" in fam.get_text()
     rl = render(page, "04a_rl_system").find("figure")
     assert rl.select_one(".rl-system") is not None
     assert "SAMPLER" in rl.get_text() and "new weights after every update" in rl.get_text()

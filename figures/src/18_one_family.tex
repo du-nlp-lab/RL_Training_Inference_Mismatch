@@ -10,14 +10,13 @@
 % labels of the two terms
 \node[signal, below=12pt of t1.south, align=center] {\normalsize \textbf{push} on the written token};
 \node[bad, above=12pt of t2.north, align=center] {\normalsize \textbf{centering term}, switched on by $c$};
-% the weight: one choice per method
+% the correction factor: one choice per method
 \node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, above=44pt of t1.north, anchor=south] (box) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
-\multicolumn{4}{@{}l}{\color{defn}\textbf{the weight $w_t$} \;(one choice per method)}\\[2pt]
-\textbf{REINFORCE} & $1$ & \textbf{IS} & $r_t$\\
-\textbf{TIS} & $\min(r_t,\,C)$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
-\textbf{CISPO} & $\min(\rho_t,\,1{+}\epsilon_{\text{high}})$ & & \\
+\multicolumn{4}{@{}l}{\color{defn}\textbf{the correction factor $w_t$} \;(one choice per method)}\\[2pt]
+\textbf{IS} & $r_t$ & \textbf{TIS} & $\min(r_t,\,C)$\\
+\textbf{CISPO} & $\min(\rho_t,\,1{+}\epsilon_{\text{high}})$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
 \end{tabular}};
 \draw[link] (box.south -| t1.north) -- ($(t1.north)+(0,7pt)$);
 % the switch c
@@ -25,7 +24,7 @@
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{}}
 \multicolumn{2}{@{}l}{\color{bad}\textbf{the switch $c$}}\\[2pt]
-$c = 0$: & REINFORCE, IS, TIS, CISPO, IcePop\\
+$c = 0$: & IS, TIS, CISPO, IcePop\\
 $c = 1$: & score centering ($w = 1$) \;and\; SC + TIS ($w = \min(r, C)$)\\
 \end{tabular}};
 \draw[link, draw=bad] (cbox.north -| c) -- ($(c.south)+(0,-7pt)$);

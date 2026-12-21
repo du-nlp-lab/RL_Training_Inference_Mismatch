@@ -81,6 +81,7 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     hero = soup.select_one("section.hero-intro")
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
+    assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
     assert after == ""                                 # the intro ends with the figure
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the table only (user's call)

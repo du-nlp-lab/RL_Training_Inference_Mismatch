@@ -57,7 +57,7 @@
 17_sc_tis_loss: >-
   **SC + TIS.** The TIS weight is applied to the written token and inside the centering term.
 18_one_family: >-
-  **One family.** Every method in this tutorial is a choice of weight $w$ and of $c \in \{0, 1\}$.
+  **One family.** Every method in this tutorial is a choice of correction factor $w$ and of $c \in \{0, 1\}$.
 19_token_vs_sequence: >-
   **Token vs sequence.** The ratio of a whole answer, seen from position $t$. Token-level IS keeps only the middle
   factor $r_t$; the prefix and the continuation stay uncorrected.
