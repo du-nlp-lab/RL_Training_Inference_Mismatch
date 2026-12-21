@@ -40,6 +40,19 @@
     return "M " + r(x1) + " " + r(y1) + " C " + r(x1) + " " + r(y1 + dy) + " " + r(x2) + " " + r(y2 - dy) + " " + r(x2) + " " + r(y2);
   }
 
+  // Left edges for a row of boxes, each centred on its term (centers, in reading order), kept inside [0, room] and at
+  // least `gap` apart; null when they do not fit in one row. All in the stage's coordinates.
+  function alignRow(widths, centers, room, gap) {
+    var total = widths.reduce(function (a, w) { return a + w; }, 0) + gap * (widths.length - 1);
+    if (total > room) return null;
+    var left = [], i;
+    for (i = 0; i < widths.length; i++)
+      left[i] = Math.max(centers[i] - widths[i] / 2, i ? left[i - 1] + widths[i - 1] + gap : 0);
+    for (i = widths.length - 1; i >= 0; i--)
+      left[i] = Math.min(left[i], (i < widths.length - 1 ? left[i + 1] - gap : room) - widths[i]);
+    return left;
+  }
+
   // Which row of the "switch c" table lists a method (figure "one family"): -1 if none.
   function switchRowFor(method, rows) {
     for (var i = 0; i < rows.length; i++) {
@@ -52,7 +65,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { fitScale: fitScale, labelPad: labelPad, settleMs: settleMs, contentWidth: contentWidth, connectorPath: connectorPath, switchRowFor: switchRowFor };
+    module.exports = { fitScale: fitScale, labelPad: labelPad, settleMs: settleMs, contentWidth: contentWidth, connectorPath: connectorPath, switchRowFor: switchRowFor, alignRow: alignRow };
     return;
   }
 
@@ -119,6 +132,23 @@
     });
   };
 
+  // "one family": each box sits over (or under) the term it explains, so its connector runs straight
+  Figure.prototype.alignBoxes = function () {
+    var self = this, stage = this.stage;
+    if (!stage || !stage.classList.contains("eq-family")) return;
+    this.defs.forEach(function (d) { d.style.left = ""; });
+    if (root.innerWidth < 640) return;                     // phones: the boxes stack and the lines are hidden
+    Array.prototype.forEach.call(stage.querySelectorAll(".eq-defs"), function (row) {
+      var boxes = self.defs.filter(function (d) { return d.parentNode === row; });
+      var marks = boxes.map(function (d) { return self.mark(d.getAttribute("data-eq-target")); });
+      if (!boxes.length || marks.some(function (m) { return !m; })) return;
+      var rects = boxes.map(function (d) { return rectIn(d, stage); }), pad = 12;
+      var left = alignRow(rects.map(function (r) { return r.w; }),
+        marks.map(function (m) { var r = rectIn(m, stage); return r.x + r.w / 2 - pad; }), stage.clientWidth - 2 * pad, 20);
+      if (left) boxes.forEach(function (d, i) { d.style.left = Math.round(left[i] + pad - rects[i].x) + "px"; });
+    });
+  };
+
   Figure.prototype.drawConnectors = function () {
     if (!this.defs.length || !this.stage) return;
     if (!this.svg) {
@@ -141,6 +171,12 @@
       }
       var side = d.parentNode.classList.contains("above") ? "above" : "below";
       var from = rectIn(d, stage), to = rectIn(target, stage);
+      if (stage.classList.contains("eq-family")) {            // leave the box right above / below the term
+        var x = Math.min(Math.max(to.x + to.w / 2, from.x + 14), from.x + from.w - 14);
+        from = { x: x, y: from.y, w: 0, h: from.h };
+        var tall = d.getAttribute("data-eq-target") === "t2" ? 10 : 2;          // stop at the frame, not at the letters
+        to = { x: to.x, y: to.y - tall, w: to.w, h: to.h + 2 * tall };
+      }
       path.setAttribute("d", connectorPath(from, { x: to.x, y: to.y - 2, w: to.w, h: to.h + 4 }, side));
       if (path.getTotalLength) path.style.setProperty("--len", Math.ceil(path.getTotalLength()));
     });
@@ -261,7 +297,7 @@
     this.wireFamily();
   };
 
-  // "one family": hovering a method in the weight table lights its weight, w_t, and its row of the switch c
+  // "one family": hovering a method in the table lights its correction factor and its row of the switch c
   Figure.prototype.wireFamily = function () {
     var fig = this.fig, weights = fig.querySelector(".eq-weights"), sw = fig.querySelector(".eq-switch");
     if (!weights || !sw) return;
@@ -296,7 +332,7 @@
       return F;
     });
     if (!figs.length) return;
-    var layout = function (F) { F.fit(); F.drawConnectors(); };
+    var layout = function (F) { F.fit(); F.alignBoxes(); F.drawConnectors(); };
     var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
     fontsReady.then(function () { figs.forEach(layout); });
     if ("ResizeObserver" in root) {

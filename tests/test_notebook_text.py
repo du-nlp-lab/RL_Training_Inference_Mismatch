@@ -23,8 +23,8 @@ def test_no_sg_on_the_sampler_probability():
 
 
 def test_sc_tis_keeps_sg_on_the_weight_only():
-    for f in ("17_sc_tis_loss", "18_one_family"):
-        assert r"\pS(v)\,\operatorname{sg}" in (SRC / f"{f}.tex").read_text(encoding="utf-8"), f
+    assert r"\pS(v)\,\operatorname{sg}" in (SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8")
+    assert "operatorname{sg}" not in (SRC / "18_one_family.tex").read_text(encoding="utf-8")   # the map shows no sg (user's call)
     sc_tis = next(s for s in CELLS if r"\mathcal L_{\text{SC+TIS}}" in s)
     assert r"q_t(v)\,\operatorname{sg}" in sc_tis and r"\operatorname{sg}\big(w_t(y_t)\big)" in sc_tis
 

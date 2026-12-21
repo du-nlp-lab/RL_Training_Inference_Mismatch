@@ -884,6 +884,18 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-family .eq-def.eq-tag { align-self: center; font: .84rem/1.35 var(--font-text); color: var(--c); border-style: solid; border-width: 0 0 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--c) 6%, transparent); }
 .eq-family .eq-def.eq-tag strong { color: inherit; }
 .eq-family .eq-defs { align-items: flex-start; }
+.eq-family .eq-def { position: relative; }           /* equations.js moves each box over the term it explains */
+.eq-family .eq-defs.above .eq-def.eq-tag { align-self: flex-end; }
+.eq-family .eq-defs.below .eq-def.eq-tag { align-self: flex-start; }
+/* the three terms are always framed, each in its box's colour. The frame is drawn behind the term, so the equation's
+   spacing does not change; the centering term's reaches up to the top of its tall bracket */
+.eq-family .eq-main [data-eq-mark="w"], .eq-family .eq-main [data-eq-mark="t1"], .eq-family .eq-main [data-eq-mark="t2"] { display: inline-block; position: relative; isolation: isolate; }
+.eq-family .eq-main [data-eq-mark="w"] { --c: var(--eq-defn); } .eq-family .eq-main [data-eq-mark="t1"] { --c: var(--eq-signal); } .eq-family .eq-main [data-eq-mark="t2"] { --c: var(--eq-bad); --up: -.5em; --down: -.1em; }
+.eq-family .eq-main [data-eq-mark="w"]::before, .eq-family .eq-main [data-eq-mark="t1"]::before, .eq-family .eq-main [data-eq-mark="t2"]::before {
+  content: ""; position: absolute; z-index: -1; inset: var(--up, -.12em) -.2em var(--down, -.12em); border-radius: 6px; transition: background-color .2s ease;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 9%, transparent); }
+.eq-family .eq-main [data-eq-mark].is-on { background: none; box-shadow: none; }
+.eq-family .eq-main [data-eq-mark].is-on::before { background: color-mix(in srgb, var(--c) 20%, transparent); }
 
 /* the RL system diagram (sampler ⇄ trainer) */
 .rl-system { display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: auto auto; align-items: center; gap: .9rem 0; font-family: var(--font-text); }

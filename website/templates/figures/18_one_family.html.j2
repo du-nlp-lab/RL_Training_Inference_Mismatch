@@ -2,8 +2,8 @@
     the boxes and labels below are the same text as the TikZ nodes there. m(tex) renders math with the figure macros. -#}
 <div class="eq-stage eq-family">
   <div class="eq-defs above">
-    <div class="eq-def eq-table" data-eq-target="t1" data-eq-color="defn">
-      <div class="eq-def-title"><strong>the correction factor {{ m("w_t") }}</strong> (one choice per method)</div>
+    <div class="eq-def eq-table" data-eq-target="w" data-eq-color="defn">
+      <div class="eq-def-title"><strong>the correction factor {{ m("\\beta_t^{\\text{corr}}") }}</strong> (one choice per method)</div>
       <table class="eq-weights">
         <tr data-method="is"><th>IS</th><td>{{ m("r_t") }}</td><th>TIS</th><td>{{ m("\\min(r_t,\\,C)") }}</td></tr>
         <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(\\rho_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
@@ -18,7 +18,7 @@
       <div class="eq-def-title"><strong>the switch {{ m("c") }}</strong></div>
       <table class="eq-switch">
         <tr><th>{{ m("c = 0") }}:</th><td>IS, TIS, CISPO, IcePop</td></tr>
-        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("w = 1") }}) and SC + TIS ({{ m("w = \\min(r, C)") }})</td></tr>
+        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("\\beta^{\\text{corr}} = 1") }}) and SC + TIS ({{ m("\\beta^{\\text{corr}} = \\min(r, C)") }})</td></tr>
       </table>
     </div>
   </div>

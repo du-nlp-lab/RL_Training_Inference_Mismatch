@@ -1,32 +1,36 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-% the loss; the two terms and the switch c are marked so they can be highlighted
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\;\;\;\tikzmarknode{t1}{\operatorname{sg}({\color{defn}w_t})\,\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\,\tikzmarknode{t2}{\sum_{v}\pS(v)\,\operatorname{sg}\big(w(v)\big)\log\pL(v)}\;\;\;\Big)$};
-% soft highlight boxes behind the two terms
-\fill[signal, fill opacity=.09, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
-\draw[signal, line width=.9pt, rounded corners=5pt] ($(t1.south west)+(-5pt,-7pt)$) rectangle ($(t1.north east)+(5pt,7pt)$);
-\fill[bad, fill opacity=.07, rounded corners=5pt] ($(c.west |- t2.south)+(-5pt,-7pt)$) rectangle ($(t2.north east)+(5pt,7pt)$);
-\draw[bad, line width=.9pt, rounded corners=5pt] ($(c.west |- t2.south)+(-5pt,-7pt)$) rectangle ($(t2.north east)+(5pt,7pt)$);
-% labels of the two terms
-\node[signal, below=12pt of t1.south, align=center] {\normalsize \textbf{push} on the written token};
-\node[bad, above=12pt of t2.north, align=center] {\normalsize \textbf{centering term}, switched on by $c$};
-% the correction factor: one choice per method
-\node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, above=44pt of t1.north, anchor=south] (box) {\normalsize
+% the loss: the correction factor (w), the push (t1), the switch (c) and the whole centering term (t2) are marked
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\beta_t^{\text{corr}}}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\beta^{\text{corr}}(v)}\;\log\pL(v)\bigg]}\;\;\Bigg)$};
+% soft highlight boxes behind the three terms
+\fill[defn, fill opacity=.10, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
+\draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
+\fill[signal, fill opacity=.09, rounded corners=4pt] ($(t1.south west)+(-4pt,-5pt)$) rectangle ($(t1.north east)+(4pt,5pt)$);
+\draw[signal, line width=.9pt, rounded corners=4pt] ($(t1.south west)+(-4pt,-5pt)$) rectangle ($(t1.north east)+(4pt,5pt)$);
+\fill[bad, fill opacity=.07, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
+\draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
+% labels of the push and of the centering term, each centred on its box
+\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(0,-14pt)$) {\normalsize \textbf{push} on the written token};
+\draw[link, draw=signal] (push.north) -- ($(t1.south)+(0,-6pt)$);
+\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$};
+\draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
+% the correction factor: one choice per method, centred on its symbol
+\node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
-\multicolumn{4}{@{}l}{\color{defn}\textbf{the correction factor $w_t$} \;(one choice per method)}\\[2pt]
+\multicolumn{4}{@{}l}{\color{defn}\textbf{the correction factor $\beta_t^{\text{corr}}$} \;(one choice per method)}\\[2pt]
 \textbf{IS} & $r_t$ & \textbf{TIS} & $\min(r_t,\,C)$\\
 \textbf{CISPO} & $\min(\rho_t,\,1{+}\epsilon_{\text{high}})$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
 \end{tabular}};
-\draw[link] (box.south -| t1.north) -- ($(t1.north)+(0,7pt)$);
+\draw[link] (box.south) -- ($(w.north)+(0,6pt)$);
 % the switch c
-\node[defbox, solid, draw=bad, rounded corners=6pt, fill=bad!4, below=44pt of t2.south, anchor=north] (cbox) {\normalsize
+\node[defbox, solid, draw=bad, rounded corners=6pt, fill=bad!4, anchor=north west] (cbox) at ($(c.south |- t2.south)+(-18pt,-44pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{}}
 \multicolumn{2}{@{}l}{\color{bad}\textbf{the switch $c$}}\\[2pt]
 $c = 0$: & IS, TIS, CISPO, IcePop\\
-$c = 1$: & score centering ($w = 1$) \;and\; SC + TIS ($w = \min(r, C)$)\\
+$c = 1$: & score centering ($\beta^{\text{corr}} = 1$) \;and\; SC + TIS ($\beta^{\text{corr}} = \min(r, C)$)\\
 \end{tabular}};
-\draw[link, draw=bad] (cbox.north -| c) -- ($(c.south)+(0,-7pt)$);
+\draw[link, draw=bad] (cbox.north -| c) -- ($(c.south)+(0,-4pt)$);
 \end{tikzpicture}
 \end{document}

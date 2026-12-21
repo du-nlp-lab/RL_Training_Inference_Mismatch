@@ -3,7 +3,7 @@
 "use strict";
 const assert = require("assert");
 const path = require("path");
-const { fitScale, connectorPath, switchRowFor, labelPad, settleMs, contentWidth } = require(path.join(__dirname, "..", "website", "static", "js", "equations.js"));
+const { fitScale, connectorPath, switchRowFor, alignRow, labelPad, settleMs, contentWidth } = require(path.join(__dirname, "..", "website", "static", "js", "equations.js"));
 
 const tests = {
   "contentWidth: the room inside a box is its width less its side padding"() {
@@ -56,6 +56,16 @@ const tests = {
   "connectorPath: a vertical-ish cubic"() {
     const d = connectorPath({ x: 0, y: 0, w: 100, h: 50 }, { x: 0, y: 100, w: 100, h: 20 }, "above");
     assert.ok(/ C /.test(d));
+  },
+  "alignRow: centred on the terms when there is room"() {
+    assert.deepStrictEqual(alignRow([100, 100], [100, 400], 600, 20), [50, 350]);
+  },
+  "alignRow: boxes never overlap or leave the figure"() {
+    assert.deepStrictEqual(alignRow([200, 300], [200, 300], 600, 20), [80, 300]);
+    assert.deepStrictEqual(alignRow([200, 100], [50, 590], 600, 20), [0, 500]);
+  },
+  "alignRow: null when one row is too narrow"() {
+    assert.strictEqual(alignRow([300, 300], [100, 400], 600, 20), null);
   },
   "switchRowFor: which c-row lists a method"() {
     const rows = ["REINFORCE, IS, TIS, CISPO, IcePop", "score centering (w = 1) and SC + TIS (w = min(r, C))"];
