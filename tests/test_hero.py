@@ -83,7 +83,8 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     assert fig is not None and fig.select_one(".fig-num") is None
     assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
-    assert after == ""                                 # the intro ends with the figure
+    assert after.startswith("The second term is the centering term")      # then one paragraph: what v ranges over
+    assert "tokens whose log-probabilities the sampler returns" in after and "whole vocabulary" in after
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the table only (user's call)
 
 

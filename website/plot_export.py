@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import math
+import re
 
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
@@ -41,9 +42,27 @@ def _color(c) -> tuple[str, float]:
     return to_hex(rgba[:3]), round(rgba[3], 4)
 
 
+_TEX = {r"\pi": "π", r"\rho": "ρ", r"\neq": "≠", r"\ne": "≠", r"\sim": "~", r"\|": "‖", r"\,": "\u2009", r"\;": " "}
+
+
+def _math(m: str) -> str:
+    """The small part of matplotlib math the notebook uses, as Plotly HTML: \\pi_{\\mathrm{trainer}} -> π<sub>trainer</sub>."""
+    m = re.sub(r"\\(?:mathrm|rm|text)\s*\{([^{}]*)\}", r"\1", m)
+    for tex, ch in sorted(_TEX.items(), key=lambda kv: -len(kv[0])):
+        m = m.replace(tex, ch)
+    m = re.sub(r"_\{([^{}]*)\}", r"<sub>\1</sub>", m)
+    m = re.sub(r"_(\w)", r"<sub>\1</sub>", m)
+    return m.replace("{", "").replace("}", "").strip()
+
+
+def math_html(s: str) -> str:
+    """Text with $...$ math (matplotlib mathtext) -> the same text with that math written as Plotly HTML."""
+    return re.sub(r"\$([^$]+)\$", lambda g: _math(g[1]), s) if isinstance(s, str) and "$" in s else s
+
+
 def _label(artist_label) -> str | None:
     s = artist_label if isinstance(artist_label, str) else None
-    return None if not s or s.startswith("_") else s
+    return None if not s or s.startswith("_") else math_html(s)
 
 
 def _ticks(axis) -> list | None:
@@ -57,14 +76,14 @@ def _ticks(axis) -> list | None:
         return None
     if not any(str(lab).strip() for lab in labels):
         return None
-    return [[_num(pos), str(lab)] for pos, lab in zip(axis.get_majorticklocs(), labels)]
+    return [[_num(pos), math_html(str(lab))] for pos, lab in zip(axis.get_majorticklocs(), labels)]
 
 
 def _axes_spec(ax) -> dict:
     pos = ax.get_position()
     xa, ya = ax.get_xaxis_transform(), ax.get_yaxis_transform()
-    spec = {"domain": _nums([pos.x0, pos.x1, pos.y0, pos.y1]), "title": ax.get_title(), "xlabel": ax.get_xlabel(),
-            "ylabel": ax.get_ylabel(), "xlim": _nums(ax.get_xlim()), "ylim": _nums(ax.get_ylim()),
+    spec = {"domain": _nums([pos.x0, pos.x1, pos.y0, pos.y1]), "title": math_html(ax.get_title()),
+            "xlabel": math_html(ax.get_xlabel()), "ylabel": math_html(ax.get_ylabel()), "xlim": _nums(ax.get_xlim()), "ylim": _nums(ax.get_ylim()),
             "xscale": ax.get_xscale(), "yscale": ax.get_yscale(), "xticks": _ticks(ax.xaxis),
             "yticks": _ticks(ax.yaxis), "legend": ax.get_legend() is not None,
             "lines": [], "fills": [], "bars": [], "spans": [], "texts": []}
@@ -132,7 +151,7 @@ def _axes_spec(ax) -> dict:
         if ref is None or not t.get_text().strip():
             continue
         x, y = t.get_position()
-        spec["texts"].append({"x": _num(x), "y": _num(y), "ref": ref, "text": t.get_text(),
+        spec["texts"].append({"x": _num(x), "y": _num(y), "ref": ref, "text": math_html(t.get_text()),
                               "color": _color(t.get_color())[0], "size": round(t.get_fontsize(), 2),
                               "ha": t.get_ha(), "va": t.get_va(), "rotation": _num(t.get_rotation()),
                               "bold": t.get_fontweight() in ("bold", 700, "heavy")})
