@@ -5,7 +5,7 @@
 \node[defbox, draw=score, below=16pt of eq.south -| s, xshift=-60pt] (b1) {$\displaystyle s_v = \nabla_\theta \log\pL(v)$};
 \node[score, below=2pt of b1] {\normalsize score of token $v$};
 \draw[link, draw=score] (b1.north -| s) -- (s.south);
-\node[defbox, draw=bad, below=16pt of eq.south -| sbar, xshift=110pt] (b2) {$\displaystyle \bar s = \mathbb{E}_{v\sim\pS}\big[s_v\big] = \sum_{v}\pS(v)\,s_v$};
+\node[defbox, draw=bad, below=16pt of eq.south -| sbar, xshift=110pt] (b2) {$\displaystyle \bar s = \mathbb{E}_{v\sim\pS}\big[s_v\big] = \sum_{v\in\mathcal{H}}\pS(v)\,s_v$};
 \node[bad, below=2pt of b2] {\normalsize average score under the sampler};
 \draw[link, draw=bad] (b2.north -| sbar) -- (sbar.south);
 \end{tikzpicture}

@@ -2,7 +2,7 @@
 \begin{tikzpicture}[remember picture]
 \node[inner sep=0] (eq) {$\displaystyle \begin{aligned}
 {\color{score}s_y} &= e_y - \pL\\[6pt]
-{\color{bad}\bar s} &= \sum_{v}\pS(v)\,\big(e_v - \pL\big) = \pS - \pL\\[6pt]
+{\color{bad}\bar s} &= \sum_{v\in\mathcal{H}}\pS(v)\,\big(e_v - \pL\big) = \pS - \pL\\[6pt]
 {\color{signal}\tilde s_y} &= {\color{score}s_y} - {\color{bad}\bar s} = \ub{signal}{e_y - \pS}{centered on the sampler}
 \end{aligned}$};
 
