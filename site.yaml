@@ -6,7 +6,7 @@
 # subtitle: "Training–inference mismatch in LLM reinforcement learning: from REINFORCE to Score Centering"
 
 authors: ["Your Name"]            # shown under the title (a placeholder name is hidden until you replace it)
-date: "November 2026"
+date: "December 2026"
 description: >-
   An annotated, runnable walkthrough of training–inference mismatch in RL for language models:
   REINFORCE, PPO, GRPO, importance sampling, TIS, CISPO, IcePop and score centering, with code and experiments.
