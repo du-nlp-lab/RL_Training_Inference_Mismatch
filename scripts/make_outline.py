@@ -30,7 +30,7 @@ import build  # noqa: E402
 NB = ROOT / "training_inference_mismatch.ipynb"
 START, END = "<!-- outline:start -->", "<!-- outline:end -->"
 HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}|###(?= +\d+\.\d+ )) +(.+)$", re.M)
-REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)?)|Part (0|IV|III|II|I)|Appendix ([A-C]))\b(?![^\[]*\]\(#)")
+REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)?)|Part (0|IV|III|II|I)|Appendix ([A-D]))\b(?![^\[]*\]\(#)")
 text = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
 
 
@@ -77,7 +77,7 @@ def apply(nb: dict) -> dict:
     for cell in nb["cells"]:
         for hid, hashes, md in re.findall(r'<a id="([\w-]+)" name="[\w-]+"></a>\n(#+) +(.+)', text(cell)):
             label = heading_text(md)
-            m = re.match(r"(Part (?:0|IV|III|II|I)|Appendix|\d+(?:\.\d+)?|[A-C])\b", label)
+            m = re.match(r"(Part (?:0|IV|III|II|I)|Appendix|\d+(?:\.\d+)?|[A-D])\b", label)
             if m:
                 key = m.group(1)
                 key = f"Section {key}" if key[0].isdigit() else f"Appendix {key}" if len(key) == 1 else key

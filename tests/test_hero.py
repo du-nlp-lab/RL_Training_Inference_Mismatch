@@ -51,7 +51,7 @@ def test_site_hero_has_opening_and_live_fig8(site):
 def test_figure_numbers_unchanged(site):
     soup, _ = site
     nums = [int(re.search(r"Figure (\d+)", f.get_text()).group(1)) for f in soup.select("figure.eq-figure .fig-num")]
-    assert nums == list(range(1, 23))
+    assert nums == list(range(1, 24))
     assert "Figure 8." in soup.select_one("figure#fig-04a_rl_system .fig-num").get_text()
 
 
@@ -73,7 +73,7 @@ def test_blog_hero_is_unnumbered():
     nb = make_blog_notebook.blog(json.loads(NB_PATH.read_text(encoding="utf-8")))
     assert "Figure" not in re.sub(r'alt="[^"]*"', "", text(hero_cell(nb)))
     md = "\n".join(text(c) for c in nb["cells"] if c["cell_type"] == "markdown")
-    assert [int(n) for n in re.findall(r"\*\*Figure (\d+)\.", md)] == list(range(1, 23))
+    assert [int(n) for n in re.findall(r"\*\*Figure (\d+)\.", md)] == list(range(1, 24))
 
 
 def test_intro_shows_the_one_family_figure_with_its_explanation(site):

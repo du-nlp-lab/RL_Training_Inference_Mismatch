@@ -38,3 +38,5 @@
   equation: '\mathcal L_{\text{SC}} = '
 - figures: [17_sc_tis_loss]
   equation: '\mathcal L_{\text{SC+TIS}}'
+- figures: [19_token_vs_sequence]
+  equation: '\underbrace{\prod_{k<t} r_k}_{\text{prefix}}'

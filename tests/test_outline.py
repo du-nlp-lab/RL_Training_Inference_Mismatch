@@ -71,7 +71,7 @@ def test_outline_title_is_inside_the_card(site):
     assert not [p for p in soup.select(".notebook p:not(.outline-title)") if p.get_text(strip=True) == "Outline"]   # no loose title left
 
 
-REF = re.compile(r"\b(?:Section \d+(?:\.\d+)?|Part (?:0|IV|III|II|I)|Appendix [A-C])\b")
+REF = re.compile(r"\b(?:Section \d+(?:\.\d+)?|Part (?:0|IV|III|II|I)|Appendix [A-D])\b")
 
 
 def test_section_references_in_the_text_are_links(site):
