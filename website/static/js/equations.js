@@ -41,15 +41,16 @@
   }
 
   // Left edges for a row of boxes, each centred on its term (centers, in reading order), kept inside [0, room] and at
-  // least `gap` apart; null when they do not fit in one row. All in the stage's coordinates.
-  function alignRow(widths, centers, room, gap) {
+  // least `gap` apart; a box pushed right past its term (less `inset`) moves the one before it left; null when they do not fit in one row. All in the stage's coordinates.
+  function alignRow(widths, centers, room, gap, inset) {
     var total = widths.reduce(function (a, w) { return a + w; }, 0) + gap * (widths.length - 1);
     if (total > room) return null;
     var left = [], i;
+    var totalFrom = function (k) { return widths.slice(k).reduce(function (a, w) { return a + w; }, 0) + gap * (widths.length - 1 - k); };
     for (i = 0; i < widths.length; i++)
       left[i] = Math.max(centers[i] - widths[i] / 2, i ? left[i - 1] + widths[i - 1] + gap : 0);
     for (i = widths.length - 1; i >= 0; i--)
-      left[i] = Math.min(left[i], (i < widths.length - 1 ? left[i + 1] - gap : room) - widths[i]);
+      left[i] = Math.min(left[i], i && inset != null ? Math.max(centers[i] - inset, total - totalFrom(i)) : left[i], (i < widths.length - 1 ? left[i + 1] - gap : room) - widths[i]);
     return left;
   }
 
@@ -144,7 +145,7 @@
       if (!boxes.length || marks.some(function (m) { return !m; })) return;
       var rects = boxes.map(function (d) { return rectIn(d, stage); }), pad = 12;
       var left = alignRow(rects.map(function (r) { return r.w; }),
-        marks.map(function (m) { var r = rectIn(m, stage); return r.x + r.w / 2 - pad; }), stage.clientWidth - 2 * pad, 20);
+        marks.map(function (m) { var r = rectIn(m, stage); return r.x + r.w / 2 - pad; }), stage.clientWidth - 2 * pad, 20, 24);
       if (left) boxes.forEach(function (d, i) { d.style.left = Math.round(left[i] + pad - rects[i].x) + "px"; });
     });
   };

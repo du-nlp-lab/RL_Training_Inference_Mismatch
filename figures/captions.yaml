@@ -55,9 +55,9 @@
   **Score centering: the loss.** The first term's gradient is the score $s_{y_t}$ and the second term's is the
   average score $\bar s$, so the total gradient is the centered score $s_{y_t} - \bar s$.
 17_sc_tis_loss: >-
-  **SC + TIS.** The TIS weight is applied to the written token and inside the centering term.
+  **SC + TIS.** The TIS correction factor is used twice: as $\kappa_t$ on the written token and as $\kappa_v$ inside the centering term.
 18_one_family: >-
-  **One family.** Every method in this tutorial is a choice of correction factor $\beta^{\text{corr}}$ and of $c \in \{0, 1\}$.
+  **One family.** Every method in this tutorial is a choice of correction factor $\kappa$ and of $c \in \{0, 1\}$.
 19_token_vs_sequence: >-
   **Token vs sequence.** The ratio of a whole answer, seen from position $t$. Token-level IS keeps only the middle
   factor $r_t$; the prefix and the continuation stay uncorrected.

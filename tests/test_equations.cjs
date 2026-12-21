@@ -64,6 +64,10 @@ const tests = {
     assert.deepStrictEqual(alignRow([200, 300], [200, 300], 600, 20), [80, 300]);
     assert.deepStrictEqual(alignRow([200, 100], [50, 590], 600, 20), [0, 500]);
   },
+  "alignRow: a box stays under its term by moving the one before it"() {
+    assert.deepStrictEqual(alignRow([200, 300], [200, 300], 600, 20, 24), [56, 276]);
+    assert.deepStrictEqual(alignRow([200, 300], [100, 150], 600, 20, 24), [0, 220]);     // no room on the left: as near as it can
+  },
   "alignRow: null when one row is too narrow"() {
     assert.strictEqual(alignRow([300, 300], [100, 400], 600, 20), null);
   },
