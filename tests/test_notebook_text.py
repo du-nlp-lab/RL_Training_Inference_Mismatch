@@ -57,3 +57,54 @@ def test_score_centering_names_the_token_y_t():
         assert not bare.search(m.group(0)), m.group(0)
     for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss"):
         assert not bare.search((SRC / f"{f}.tex").read_text(encoding="utf-8").split("(eq)", 1)[1]), f
+
+
+# ── notebook-wide notation rules (notes/2026-12-21-consistency-and-sc-design.md) ──
+MD = [text(c) for c in NB["cells"] if c["cell_type"] == "markdown"]
+FIG_TEXT = ([p.read_text(encoding="utf-8") for p in sorted(SRC.glob("*.tex"))]
+            + [(ROOT / "figures" / "captions.yaml").read_text(encoding="utf-8")]
+            + [p.read_text(encoding="utf-8") for p in sorted((ROOT / "website" / "templates" / "figures").glob("*.j2"))])
+LABELS = [m.group(0) for c in NB["cells"] if c["cell_type"] == "code"
+          for m in re.finditer(r'r"[^"\n]*\$[^"\n]*"', text(c))]          # matplotlib math labels
+MATH = re.compile(r"\$\$?[^$]+\$\$?")
+BARE_RATIO = re.compile(r"(?<![\\a-zA-Z_{.])r(?![_a-zA-Z(.])|\\rho(?![_a-zA-Z(])")   # not the r of w.r.t.
+
+
+def test_no_written():
+    """The word "written" is not used anywhere a reader sees (user's call): the token at position t is y_t."""
+    for s in MD + FIG_TEXT:
+        assert not re.search(r"\bwritten\b", s), re.search(r".{0,60}\bwritten\b.{0,40}", s).group(0)
+
+
+def test_ratios_carry_their_token():
+    """Per-token ratios are r_t and rho_t, never a bare r or rho; Appendix B's sequence ratio is rho(y)."""
+    for s in MD + FIG_TEXT + LABELS:
+        for m in MATH.finditer(s):
+            assert not BARE_RATIO.search(m.group(0)), m.group(0)[:120]
+
+
+def test_harsher_sampler_is_appendix_c_with_every_method():
+    heads = [(i, l) for i, c in enumerate(NB["cells"]) if c["cell_type"] == "markdown"
+             for l in text(c).splitlines() if re.match(r"#{1,2} ", l)]
+    names = [l for _, l in heads]
+    appendix = [l for l in names if re.match(r"## [A-Z]\. ", l)]
+    assert [l[3] for l in appendix] == list("ABCDE"), appendix
+    assert appendix[2] == "## C. A harsher sampler"
+    assert appendix[3] == "## D. Using the methods in verl"
+    assert appendix[4] == "## E. Glossary"
+    part_iv = next(i for i, l in heads if l.startswith("# Part IV"))
+    harsh = [i for i, c in enumerate(NB["cells"]) if "massive=200" in text(c) and c["cell_type"] == "code"]
+    assert harsh and all(i > part_iv for i in harsh)
+    runs = "".join(text(NB["cells"][i]) for i in harsh)
+    assert '{name} · harsh sampler' in runs
+    for name in ["REINFORCE", "IS", "TIS", "CISPO", "IcePop", "Score Centering", "SC + TIS"]:
+        assert f'("{name}", ' in runs, name
+    every = "\n".join(text(c) for c in NB["cells"])
+    for gone in ["#d-glossary", "#c-using-the-methods-in-verl", "#impact-on-a-harsher-sampler"]:
+        assert gone not in every, gone
+
+
+def test_appendix_b_runs_print_nothing():
+    cell = next(c for c in NB["cells"] if c["cell_type"] == "code" and "B_METHODS = [" in text(c))
+    assert not [l for l in text(cell).splitlines() if l.startswith("print_monitor(")] and "show=False" in text(cell)
+    assert not [o for o in cell.get("outputs", []) if o.get("name") == "stdout"]

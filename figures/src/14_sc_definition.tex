@@ -2,10 +2,10 @@
 \begin{tikzpicture}[remember picture]
 \node[inner sep=0] (eq) {$\displaystyle \tilde s_{y_t} \;=\; \tikzmarknode{s}{s_{y_t}} \;-\; \tikzmarknode{sbar}{\bar s}
 \qquad\Longrightarrow\qquad \ubc{signal}{\mathbb{E}_{y_t\sim\pS}\big[\tilde s_{y_t}\big] \;=\; \bar s - \bar s \;=\; 0}{no drift}$};
-\node[defbox, draw=score, below=16pt of eq.south -| s, xshift=-60pt] (b1) {$\displaystyle s_v = \nabla_\theta \log\pL(y_v)$};
-\node[score, below=2pt of b1] {\normalsize score of token $y_v$};
+\node[defbox, draw=score, below=16pt of eq.south -| s, xshift=-60pt] (b1) {$\displaystyle s_{y_t} = \nabla_\theta \log\pL(y_t)$};
+\node[score, below=2pt of b1] {\normalsize score of the token $y_t$};
 \draw[link, draw=score] (b1.north -| s) -- (s.south);
-\node[defbox, draw=bad, below=16pt of eq.south -| sbar, xshift=110pt] (b2) {$\displaystyle \bar s = \mathbb{E}_{y_v\sim\pS}\big[s_v\big] = \sum_{y_v\in\mathcal{H}}\pS(y_v)\,s_v$};
+\node[defbox, draw=bad, below=16pt of eq.south -| sbar, xshift=110pt] (b2) {$\displaystyle \bar s = \sum_{y_v\in\mathcal{H}}\pS(y_v)\,\nabla_\theta \log\pL(y_v)$};
 \node[bad, below=2pt of b2] {\normalsize average score under the sampler};
 \draw[link, draw=bad] (b2.north -| sbar) -- (sbar.south);
 \end{tikzpicture}

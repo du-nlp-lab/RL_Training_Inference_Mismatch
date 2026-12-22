@@ -1,10 +1,10 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \begin{aligned}
-{\color{score}s_{y_t}} &= e_{y_t} - \pL\\[6pt]
-{\color{bad}\bar s} &= \sum_{y_v\in\mathcal{H}}\pS(y_v)\,\big(e_v - \pL\big) = \pS - \pL\\[6pt]
-{\color{signal}\tilde s_{y_t}} &= {\color{score}s_{y_t}} - {\color{bad}\bar s} = \ub{signal}{e_{y_t} - \pS}{centered on the sampler}
-\end{aligned}$};
+\node[inner sep=0] (eq) {$\displaystyle \begin{array}{lcl}
+{\color{score}s_{y_t}} & = & e_{y_t} - \pL\\[10pt]
+{\color{bad}\bar s} & = & \displaystyle\sum_{y_v\in\mathcal{H}}\pS(y_v)\,\big(e_{y_v} - \pL\big) = \pS - \pL\\[16pt]
+{\color{signal}\tilde s_{y_t}} & = & {\color{score}s_{y_t}} - {\color{bad}\bar s} = \ub{signal}{e_{y_t} - \pS}{centered on the sampler}
+\end{array}$};
 
 \end{tikzpicture}
 \end{document}

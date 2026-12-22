@@ -81,7 +81,7 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
     assert "the token's log-probability" in fig.get_text() and "written" not in fig.get_text()
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
-    assert after.startswith("Each written token's REINFORCE term")        # then one paragraph: what each method sets
+    assert after.startswith("Each token's REINFORCE term")        # then one paragraph: what each method sets
     for name in ("Importance Sampling (IS)", "Truncated IS (TIS)", "CISPO", "IcePop", "Score Centering (SC)", "SC + TIS"):
         assert name in after, name
     assert "unbiased per token" in after
@@ -97,7 +97,7 @@ def test_one_family_cispo_weight_uses_rho_in_both_copies(site):
 
 def test_summary_table_links_every_method_to_its_section(site):
     soup, _ = site
-    sec = soup.find(id="sec-11-all-methods-side-by-side")
+    sec = soup.find(id="part-iv-summary")
     table = sec.find_next("table")
     head = [th.get_text(" ", strip=True) for th in table.select("thead th")]
     assert head[0] == "Method" and head[1].startswith("Correction factor") and head[2].startswith("Centering"), head
@@ -111,10 +111,16 @@ def test_summary_table_links_every_method_to_its_section(site):
 
 def test_summary_defines_w_above_and_r_rho_inside_the_table():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
-    s = next(text(c) for c in nb["cells"] if "## 11. All methods side by side" in text(c))
+    s = next(text(c) for c in nb["cells"] if "Every method in this notebook" in text(c) and "| Method |" in text(c))
     head = s[:s.index("| Method |")]
     assert r"\operatorname{sg}(\kappa_t)\,\log \pi_{\text{trainer}}(y_t)" in head             # kappa_t: the correction factor in the shared loss
     assert "r_t =" not in head and r"\rho_t =" not in head                 # r and rho are defined in the table rows
     rows = {ln.split("|")[1].strip(): ln for ln in s.splitlines() if ln.startswith("| ")}
     assert r"\rho_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
     assert r"r_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{sampler}}(y_t)}" in rows["IS"]
+
+
+def test_summary_has_no_numbered_section():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    every = "\n".join(text(c) for c in nb["cells"])
+    assert "## 11." not in every and "sec-11-" not in every and "Section 11" not in every

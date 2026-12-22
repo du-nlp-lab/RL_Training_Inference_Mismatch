@@ -13,7 +13,7 @@
 01_reinforce_gradient: >-
   **REINFORCE gradient.** On-policy: the answers come from the model we are training.
 02_reinforce_loss: >-
-  **REINFORCE loss.** Its gradient is the update above, averaged over the $M$ written tokens.
+  **REINFORCE loss.** Its gradient is the update above, averaged over the $M$ sampled tokens.
 03_ppo_simplified_loss: >-
   **PPO-Simplified.** $\rho_t$ compares the trainer with the policy at the start of the batch; the clip stops the
   update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$.
@@ -36,15 +36,15 @@
 09_is_identity: >-
   **The importance-sampling identity.** Reweighting the sampler's samples recovers the trainer's average.
 10a_is_gradient: >-
-  **The IS gradient.** The same gradient written as an average over the sampler's tokens, each reweighted by
-  its importance ratio $r = \pi_{\text{trainer}}/\pi_{\text{sampler}}$.
+  **The IS gradient.** The same gradient, expressed as an average over the sampler's tokens, each reweighted by
+  its importance ratio $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$.
 10b_is_loss: >-
   **Importance-sampling loss.** $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$ is used as a constant weight: $\operatorname{sg}$ is the stop-gradient.
 11_tis_loss: >-
   **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
   **CISPO** (paper notation, as in the GRPO figure). The weight is clipped and treated as a constant, but every token
-  keeps its log-prob gradient, unlike PPO's clip. The paper's $r$ is this tutorial's $\rho = \pi_{\text{trainer}}/\pi_{\text{old}}$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho = r = \pi_{\text{trainer}}/\pi_{\text{sampler}}$, and only the upper cap $\min(\rho, 1.2)$ is used.
+  keeps its log-prob gradient, unlike PPO's clip. The paper's $r_t$ is this tutorial's $\rho_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{old}}(y_t)$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho_t = r_t$, and only the upper cap $\min(\rho_t, 1.2)$ is used.
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
 14_sc_definition: >-
