@@ -40,3 +40,5 @@
   equation: '\mathcal L_{\text{SC+TIS}} = -\frac1M'
 - figures: [19_token_vs_sequence]
   equation: '\underbrace{\prod_{k<t} r_k}_{\text{prefix}}'
+- figures: [18_one_family]
+  equation: '\mathcal L = -\frac1M\sum_t A_t\Big(\operatorname{sg}(\kappa_t)'

@@ -388,6 +388,7 @@
   function heightFor(box, spec, meta, layout) {
     var w = box.clientWidth || 720, s = spec.size || [8, 4];
     if (meta && meta.stacked && layout && layout.height) return layout.height;   // set by toPlotly in pixels
+    if (box.closest && box.closest(".hero-intro")) return w < 560 ? 390 : 290;   // the intro chart supports the text: keep it low
     if (w < 560) return Math.round(Math.max(330, w * 0.8) + 120);
     var h = w * (s[1] / s[0]) + 70;
     return Math.round(Math.max(300, Math.min(h, 560)));

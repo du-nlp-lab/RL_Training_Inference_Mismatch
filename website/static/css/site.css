@@ -152,10 +152,10 @@ img { max-width: 100%; height: auto; }
 }
 .content { min-width: 0; padding: 0 2.5rem 4rem; }
 /* every block of the page lives in the same column, so all left and right edges line up */
-/* the column sits close to the sidebar: at most 3rem of extra space on its left, the rest goes to the right */
+/* the column is centred in the space to the right of the sidebar */
 .notebook > .cell > *, .hero, .page-footer {
   max-width: var(--measure); margin-right: auto;
-  margin-left: clamp(0px, (100% - var(--measure)) / 2, 3rem);
+  margin-left: max(0px, (100% - var(--measure)) / 2);
 }
 
 /* ───────────── sidebar ───────────── */
@@ -1008,8 +1008,9 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .notebook section.hero-intro > blockquote:first-child strong:first-child {
   display: block; margin-bottom: .35rem; font: 600 .78rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
 }
-.notebook section.hero-intro figure.output-chart { margin-top: 1.2rem; margin-bottom: .4rem; padding-inline: 0; }   /* as wide as the text column, like the other intro figures */
-.notebook section.hero-intro figure.output-chart + p { margin-top: 0; text-align: center; font-size: .9rem; color: var(--muted); }
+.notebook section.hero-intro figure.output-chart { margin-top: 1.2rem; margin-bottom: .4rem; padding-inline: 0; }
+.notebook section.hero-intro .output-chart .chart-box { min-height: 0; }   /* as wide as the text column, like the other intro figures */
+.notebook section.hero-intro figure + p { margin-top: 0; text-align: center; font-size: .9rem; color: var(--muted); }
 @media (max-width: 640px) { .notebook section.hero-intro > blockquote:first-child { padding: .85rem; } }
 
 /* tables: a formula or a "Section N" link stays on one line (on phones the earlier rule for .katex-html still lets long formulas wrap) */
@@ -1030,3 +1031,16 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 :root[data-theme="dark"] .btn-github { border-color: rgba(255, 255, 255, .22); }
 :root[data-theme="dark"] .btn-colab { color: #2a1700; }
 .hero-links .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* the outline reads as a section of its own: a large title, larger entries, an accent edge and a light tint */
+.notebook nav.outline-card { margin-top: 2.6rem; margin-bottom: 2.6rem; padding: 1.6rem 1.75rem 1.2rem; border-top: 3px solid var(--accent); background: var(--surface-2); }
+.notebook nav.outline-card .outline-title { margin-bottom: 1.1rem; font: 700 1.65rem/1.2 var(--font-text); letter-spacing: -.02em; color: var(--heading); }
+.notebook ul.outline { font-size: 1rem; line-height: 1.5; }
+.notebook ul.outline > li { margin-bottom: 1.1rem; }
+.notebook ul.outline > li > strong > a { font-size: 1.1rem; font-weight: 700; }
+.notebook ul.outline ul { margin-top: .4rem; border-left-width: 2px; }
+.notebook ul.outline ul li { margin: .25rem 0; }
+@media (max-width: 640px) { .notebook nav.outline-card { padding: 1.2rem 1rem .8rem; } .notebook nav.outline-card .outline-title { font-size: 1.4rem; } }
+
+/* Figure C is as wide as the text column, like Figures A and B */
+.notebook #hero-20_two_ideas .eq-stage { width: 100%; box-sizing: border-box; }
