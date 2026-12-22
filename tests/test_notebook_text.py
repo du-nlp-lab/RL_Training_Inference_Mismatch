@@ -153,7 +153,7 @@ def test_ppo_caption_describes_a_one_sided_clip():
 
 def test_y_is_an_answer_until_section_5_then_one_token():
     sec5 = next(s for s in CELLS if 'id="sec-5-what-the-mismatch' in s)
-    assert "From here on, $y$ is one token" in sec5
+    assert "In this section, $y$ is one token" in sec5
     assert r"a\sim" not in (SRC / "09_is_identity.tex").read_text(encoding="utf-8")
     glossary = next(s for s in CELLS if "## E. Glossary" in s)
     assert r"| score | $\nabla\log \pi_{\text{trainer}}(y_t)$" in glossary

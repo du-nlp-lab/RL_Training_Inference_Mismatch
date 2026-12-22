@@ -8,18 +8,18 @@ from REINFORCE to score centering.
 [**Open in Colab**](https://colab.research.google.com/github/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb)
 
 In RL for language models, a fast inference engine (the *sampler*, e.g. vLLM) generates the rollouts and a
-separate training engine (the *learner*, e.g. FSDP) computes the gradients. The two assign slightly different
+separate training engine (the *trainer*, e.g. FSDP) computes the gradients. The two assign slightly different
 probabilities to the same tokens. On a small task that runs on a laptop CPU, this tutorial shows why that breaks
 policy gradients and how importance sampling, TIS, CISPO, IcePop and score centering fix it.
 
 ## What's inside
 
 - **Part 0: Setup.** Mini-Countdown task, verifier, a tiny policy model with an INT8 sampler, the training loop.
-- **Part I: Policy gradients.** REINFORCE, PPO (critic-free), GRPO.
+- **Part I: Policy gradients.** REINFORCE, PPO-Simplified (no critic), GRPO.
 - **Part II: The mismatch.** Where it comes from and what it does to each algorithm.
-- **Part III: The fixes.** IS, TIS, CISPO, IcePop, score function centering.
+- **Part III: The fixes.** IS, TIS, CISPO, IcePop, score centering (SC), SC + TIS.
 - **Part IV: Summary.** All methods side by side.
-- **Appendix.** Stale sampler weights, using the methods in verl, glossary.
+- **Appendix.** Stale sampler weights, token-level vs sequence-level correction, a harsher sampler, using the methods in verl, glossary.
 
 ## Running it
 
