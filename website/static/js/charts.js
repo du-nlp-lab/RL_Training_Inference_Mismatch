@@ -90,7 +90,7 @@
     return ends.map(function (e) {
       return { _end: true, text: '<span style="color:' + e.t.line.color + '">\u2501</span> ' + e.t.name,
                x: e.x, y: e.y, xref: e.t.xaxis, yref: e.t.yaxis, xanchor: "left", yanchor: "middle", xshift: 6,
-               showarrow: false, align: "left", font: { size: 11.5, color: textColor || "#334155" } };
+               showarrow: false, align: "left", font: { size: 13, color: textColor || "#334155" } };
     });
   }
 
@@ -133,11 +133,11 @@
     function nx(v) { return x1 > x0 ? (v - x0) / (x1 - x0) : v; }
     function ny(v) { return y1 > y0 ? (v - y0) / (y1 - y0) : v; }
     var layout = {
-      font: { family: FONT, size: 12, color: th.text },
+      font: { family: FONT, size: 13.5, color: th.text },
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      margin: { l: 64, r: 18, t: 34, b: 52 },
-      hoverlabel: { bgcolor: th.hoverbg, bordercolor: th.hoverborder, font: { family: FONT, size: 12, color: th.text } },
-      legend: { orientation: "h", x: 0, xanchor: "left", y: -0.2, yanchor: "top", font: { size: 11.5 },
+      margin: { l: 68, r: 18, t: 42, b: 58 },
+      hoverlabel: { bgcolor: th.hoverbg, bordercolor: th.hoverborder, font: { family: FONT, size: 13.5, color: th.text } },
+      legend: { orientation: "h", x: 0, xanchor: "left", y: -0.2, yanchor: "top", font: { size: narrow ? 12.5 : 13.5 },
                 bgcolor: "rgba(0,0,0,0)", itemclick: "toggle", itemdoubleclick: "toggleothers" },
       hovermode: "closest", dragmode: false, bargap: 0.25,
       modebar: { bgcolor: "rgba(0,0,0,0)", color: th.muted, activecolor: th.text, orientation: "v" },
@@ -147,15 +147,15 @@
       var xr = axisRef("x", k), yr = axisRef("y", k);
       var gap = ax.length > 1 ? 0.035 : 0;
       var xa = { domain: [Math.max(0, nx(a.domain[0]) + gap), Math.min(1, nx(a.domain[1]) - gap)], anchor: yr,
-                 title: { text: a.xlabel || "", font: { size: 12, color: th.muted }, standoff: 8 },
+                 title: { text: a.xlabel || "", font: { size: narrow ? 13 : 14.5, color: th.muted }, standoff: 8 },
                  type: a.xscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false, showgrid: true,
                  linecolor: th.axis, showline: true, ticks: "outside", tickcolor: th.axis, ticklen: 4, automargin: true,
-                 tickfont: { size: 11, color: th.muted } };
+                 tickfont: { size: narrow ? 11.5 : 13, color: th.muted } };
       var ya = { domain: [ny(a.domain[2]), ny(a.domain[3])], anchor: xr,
-                 title: { text: a.ylabel || "", font: { size: 12, color: th.muted }, standoff: 8 },
+                 title: { text: a.ylabel || "", font: { size: narrow ? 13 : 14.5, color: th.muted }, standoff: 8 },
                  type: a.yscale === "log" ? "log" : "linear", gridcolor: th.grid, zeroline: false, showgrid: true,
                  linecolor: th.axis, showline: false, ticks: "", ticklen: 0, automargin: true,
-                 tickfont: { size: 11, color: th.muted } };
+                 tickfont: { size: narrow ? 11.5 : 13, color: th.muted } };
       function range(lim, scale) {
         if (!lim || lim[0] == null || lim[1] == null) return undefined;
         return scale === "log" ? [Math.log10(lim[0]), Math.log10(lim[1])] : [lim[0], lim[1]];
@@ -174,16 +174,16 @@
       layout[axisName("yaxis", k)] = ya;
       if (a.title) {
         // about 100 bold characters fit across the whole chart (about 40 on a phone): wrap to the subplot's share
-        var lines = wrap(a.title, Math.max(18, Math.floor((xa.domain[1] - xa.domain[0]) * (narrow ? 40 : 100))));
+        var lines = wrap(a.title, Math.max(18, Math.floor((xa.domain[1] - xa.domain[0]) * (narrow ? 36 : 84))));
         if (narrow && ax.length === 1) {        // phones: centred on the whole chart (long category names push the plot right)
           lines = wrap(a.title, 28);
           titleLines = Math.max(titleLines, lines.length);
           layout.title = { text: "<b>" + lines.join("<br>") + "</b>", xref: "container", x: 0.5, xanchor: "center",
-                           yref: "container", y: 1, yanchor: "top", pad: { t: 10 }, font: { size: 13.5, color: th.text } };
+                           yref: "container", y: 1, yanchor: "top", pad: { t: 10 }, font: { size: narrow ? 14.5 : 17, color: th.text } };
         } else {
           titleLines = Math.max(titleLines, lines.length);
           annotations.push({ text: "<b>" + lines.join("<br>") + "</b>", xref: "paper", yref: "paper", x: (xa.domain[0] + xa.domain[1]) / 2,
-                             y: ya.domain[1], xanchor: "center", yanchor: "bottom", yshift: 8, showarrow: false, font: { size: 13.5, color: th.text } });
+                             y: ya.domain[1], xanchor: "center", yanchor: "bottom", yshift: 8, showarrow: false, font: { size: narrow ? 14.5 : 17, color: th.text } });
         }
       }
       function legendFor(label) {
@@ -297,7 +297,7 @@
         var est = Math.max(300, Math.min(720 * s0[1] / s0[0] + 70, 560)) - 90;
         endLabels(mine, ya.range, est, th.text).forEach(function (e) { annotations.push(e); });
         var longest = Math.max.apply(null, mine.map(function (t) { return t.name.length; }));
-        layout.margin.r = Math.max(layout.margin.r, Math.round(24 + longest * 6.6));
+        layout.margin.r = Math.max(layout.margin.r, Math.round(24 + longest * 7.8));
         var others = data.filter(function (t) { return t.showlegend && mine.indexOf(t) === -1; });
         if (!others.length) { mine.forEach(function (t) { t.showlegend = false; }); showLegend = false; }
       }
@@ -311,8 +311,8 @@
     layout.showlegend = showLegend;
     layout.shapes = shapes;
     layout.annotations = annotations;
-    if (!showLegend) layout.margin.b = 48;
-    if (titleLines > 1) layout.margin.t += 18 * (titleLines - 1);
+    if (!showLegend) layout.margin.b = 56;
+    if (titleLines > 1) layout.margin.t += 22 * (titleLines - 1);
     if (stacked || replay) layout.meta = {};
     if (stacked) layout.meta.stacked = ax.length;
     if (replay) layout.meta.replay = true;
@@ -388,7 +388,7 @@
   function heightFor(box, spec, meta, layout) {
     var w = box.clientWidth || 720, s = spec.size || [8, 4];
     if (meta && meta.stacked && layout && layout.height) return layout.height;   // set by toPlotly in pixels
-    if (box.closest && box.closest(".hero-intro")) return w < 560 ? 390 : 290;   // the intro chart supports the text: keep it low
+    if (box.closest && box.closest(".hero-intro")) return w < 560 ? 400 : 320;   // the intro chart supports the text: keep it low
     if (w < 560) return Math.round(Math.max(330, w * 0.8) + 120);
     var h = w * (s[1] / s[0]) + 70;
     return Math.round(Math.max(300, Math.min(h, 560)));
