@@ -75,7 +75,7 @@ def test_handmade_figures_render(page):
     fam = render(page, "18_one_family").find("figure")
     assert all(fam.select_one(f'[data-eq-mark="{k}"]') for k in ("w", "t1", "c", "t2"))
     assert [d["data-eq-target"] for d in fam.select(".eq-def")] == ["w", "t2", "t1", "c"]
-    assert "the correction factor" in fam.get_text() and "the switch" in fam.get_text()
+    assert "the adjusted ratio" in fam.get_text() and "the switch" in fam.get_text()
     rl = render(page, "04a_rl_system").find("figure")
     assert rl.select_one(".rl-system") is not None
     assert "SAMPLER" in rl.get_text() and "new weights after every update" in rl.get_text()

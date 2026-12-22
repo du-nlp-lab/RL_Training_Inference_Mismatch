@@ -48,6 +48,8 @@ _TEX = {r"\pi": "π", r"\rho": "ρ", r"\neq": "≠", r"\ne": "≠", r"\sim": "~"
 def _math(m: str) -> str:
     """The small part of matplotlib math the notebook uses, as Plotly HTML: \\pi_{\\mathrm{trainer}} -> π<sub>trainer</sub>."""
     m = re.sub(r"\\(?:mathrm|rm|text)\s*\{([^{}]*)\}", r"\1", m)
+    m = re.sub(r"\\tilde\s*(?:\{(\w)\}|(\w))", lambda g: (g[1] or g[2]) + "\u0303", m)     # \tilde{r} -> r with a combining tilde
+    m = re.sub(r"\\(log|min|max)\s*", r"\1 ", m)
     for tex, ch in sorted(_TEX.items(), key=lambda kv: -len(kv[0])):
         m = m.replace(tex, ch)
     m = re.sub(r"_\{([^{}]*)\}", r"<sub>\1</sub>", m)

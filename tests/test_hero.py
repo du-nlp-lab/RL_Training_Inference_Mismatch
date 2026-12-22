@@ -78,7 +78,7 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     hero = soup.select_one("section.hero-intro")
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
-    assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
+    assert "adjusted ratio" in fig.get_text() and "REINFORCE" not in fig.get_text()
     assert "the token's log-probability" in fig.get_text() and "written" not in fig.get_text()
     caps = [f.find_next_sibling().get_text() for f in hero.find_all("figure")]
     assert [c[:9] for c in caps] == ["Figure A.", "Figure B.", "Figure C."]
@@ -103,7 +103,7 @@ def test_summary_table_links_every_method_to_its_section(site):
     sec = soup.find(id="part-iv-summary")
     table = next(t for t in sec.find_all_next("table") if t.find_parent("figure") is None)
     head = [th.get_text(" ", strip=True) for th in table.select("thead th")]
-    assert head[0] == "Method" and head[1].startswith("Correction factor") and head[2].startswith("Centering"), head
+    assert head[0] == "Method" and head[1].startswith("Adjusted ratio") and head[2].startswith("Centering"), head
     rows = table.select("tbody tr")
     assert len(rows) == 8
     for tr in rows:
@@ -116,7 +116,7 @@ def test_summary_defines_w_above_and_r_rho_inside_the_table():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     s = next(text(c) for c in nb["cells"] if "Every method in this notebook" in text(c) and "| Method |" in text(c))
     head = s[:s.index("| Method |")]
-    assert r"\operatorname{sg}(\kappa_t)\,\log \pi_{\text{trainer}}(y_t)" in head             # kappa_t: the correction factor in the shared loss
+    assert r"\operatorname{sg}(\tilde r_t)\,\log \pi_{\text{trainer}}(y_t)" in head             # the adjusted ratio in the shared loss
     assert "r_t =" not in head and r"\rho_t =" not in head                 # r and rho are defined in the table rows
     rows = {ln.split("|")[1].strip(): ln for ln in s.splitlines() if ln.startswith("| ")}
     assert r"\rho_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{old}}(y_t)}" in rows["PPO-Simplified"]

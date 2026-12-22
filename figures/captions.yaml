@@ -34,19 +34,19 @@
 08_signal_drift: >-
   **Signal + drift.** $\bar A$ is the average advantage. Only the second term depends on the mismatch.
 09_is_identity: >-
-  **The importance-sampling identity.** Reweighting the sampler's samples recovers the trainer's average.
+  **The importance-sampling identity.** Multiplying the sampler's samples by the ratio recovers the trainer's average.
 10a_is_gradient: >-
-  **The IS gradient.** The same gradient, expressed as an average over the sampler's tokens, each reweighted by
+  **The IS gradient.** The same gradient, expressed as an average over the sampler's tokens, each multiplied by
   its importance ratio $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$.
 10b_is_loss: >-
-  **Importance-sampling loss.** $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$ is used as a constant weight: $\operatorname{sg}$ is the stop-gradient.
+  **Importance-sampling loss.** $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$ is used as a constant factor: $\operatorname{sg}$ is the stop-gradient.
 11_tis_loss: >-
-  **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
+  **Truncated IS.** The IS loss with the ratio capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
-  **CISPO** (the paper's objective, with its ratio renamed $\rho_{i,t}$ as in the GRPO figure). The weight is clipped and treated as a constant, but every token
+  **CISPO** (the paper's objective, with its ratio renamed $\rho_{i,t}$ as in the GRPO figure). The ratio is clipped and treated as a constant, but every token
   keeps its log-prob gradient, unlike PPO's clip. $\rho_{i,t}$ is this tutorial's $\rho_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{old}}(y_t)$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho_t = r_t$, and only the upper cap $\min(\rho_t, 1.2)$ is used.
 13_icepop_loss: >-
-  **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
+  **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ are multiplied by 0.
 14_sc_definition: >-
   **Score centering: the definition.** Subtract the sampler-average score $\bar s$ from the score of the token $y_t$.
 15_sc_logit_values: >-
@@ -55,9 +55,9 @@
   **Score centering: the loss.** The first term's gradient is the score $s_{y_t}$ and the second term's is the
   average score $\bar s$, so the total gradient is the centered score $s_{y_t} - \bar s$.
 17_sc_tis_loss: >-
-  **SC + TIS.** The TIS correction factor is used twice: as $\kappa_t$ on the token $y_t$ and as $\kappa_v$ inside the centering term.
+  **SC + TIS.** The capped ratio is used twice: as $\tilde r_t$ on the token $y_t$ and as $\tilde r_v$ inside the centering term.
 18_one_family: >-
-  **One family.** Every method in this tutorial is a choice of correction factor $\kappa_t$ (a constant: no gradient flows through it) and of $c \in \{0, 1\}$.
+  **One family.** Every method in this tutorial is a choice of adjusted ratio $\tilde r_t$ (a constant: no gradient flows through it) and of $c \in \{0, 1\}$.
 19_token_vs_sequence: >-
   **Token vs sequence.** The ratio of a whole answer, seen from position $t$. Token-level IS keeps only the middle
   factor $r_t$; the prefix and the continuation stay uncorrected.

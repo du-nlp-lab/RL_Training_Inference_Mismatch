@@ -123,11 +123,11 @@ def test_math_labels_become_plotly_html():
     ax.bar([0, 1], [0.3, 0.7], label=r"$\pi_{\mathrm{trainer}}$")
     ax.set_xticks([0, 1]); ax.set_xticklabels(["a", r"PPO-Simplified on $\pi_{\mathrm{sampler}}$"])
     ax.set(title=r"Toy: $\pi_{\mathrm{trainer}}$ vs $\pi_{\mathrm{sampler}}$",
-           xlabel=r"ratio $\rho = \pi_{\mathrm{trainer}}/\pi_{\mathrm{old}}$", ylabel="weight w")
+           xlabel=r"ratio $\rho = \pi_{\mathrm{trainer}}/\pi_{\mathrm{old}}$", ylabel=r"adjusted ratio $\tilde{r}_t$, $\log \pi$")
     ax.text(0, 0.5, r"$\pi_{\mathrm{sampler}} \neq \pi_{\mathrm{trainer}}$")
     a = plot_export.figure_spec(fig)["axes"][0]
     assert a["title"] == "Toy: π<sub>trainer</sub> vs π<sub>sampler</sub>"
-    assert a["xlabel"] == "ratio ρ = π<sub>trainer</sub>/π<sub>old</sub>" and a["ylabel"] == "weight w"
+    assert a["xlabel"] == "ratio ρ = π<sub>trainer</sub>/π<sub>old</sub>" and a["ylabel"] == "adjusted ratio r\u0303<sub>t</sub>, log π"
     assert a["bars"][0]["label"] == "π<sub>trainer</sub>"
     assert a["xticks"][1][1] == "PPO-Simplified on π<sub>sampler</sub>"
     assert a["texts"][0]["text"] == "π<sub>sampler</sub> ≠ π<sub>trainer</sub>"

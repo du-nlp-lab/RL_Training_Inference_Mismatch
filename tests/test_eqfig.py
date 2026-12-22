@@ -64,7 +64,7 @@ def test_defbox_with_labels():
     assert [(d.target, d.side, d.color) for d in fig.defs] == [("s", "below", "score"), ("sbar", "below", "bad")]
     assert [d.label for d in fig.defs] == ["score of the token $y_t$", "average score under the sampler"]
     fig = eqfig.convert((SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8"))
-    assert fig.defs[0].label == "TIS correction factor" and fig.defs[0].target == "w"
+    assert fig.defs[0].label == "capped ratio of the candidate $v$" and fig.defs[0].target == "w"
 
 
 def test_all_sources_convert_except_handmade():

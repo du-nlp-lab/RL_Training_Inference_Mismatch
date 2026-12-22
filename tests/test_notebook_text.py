@@ -24,21 +24,20 @@ def test_no_sg_on_the_sampler_probability():
 
 def test_sc_tis_keeps_sg_on_the_weight_only():
     f17 = (SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8")
-    assert r"\sum_{y_v\in\mathcal{H}}\operatorname{sg}(" in f17 and r"\,\pS(y_v)\,\log\pL(y_v)" in f17   # kappa_v first
+    assert r"\sum_{v\in\mathcal{H}}\operatorname{sg}(" in f17 and r"\,\pS(v)\,\log\pL(v)" in f17   # the adjusted ratio first
     assert "operatorname{sg}" not in (SRC / "18_one_family.tex").read_text(encoding="utf-8")   # the map shows no sg (user's call)
     sc_tis = next(s for s in CELLS if r"\mathcal L_{\text{SC+TIS}}" in s)
-    assert r"\sum_{y_v\in\mathcal H} \operatorname{sg}(\kappa_v)\,\pi_{\text{sampler}}(y_v)" in sc_tis and r"\operatorname{sg}(\kappa_t)" in sc_tis
+    assert r"\sum_{v\in\mathcal H} \operatorname{sg}(\tilde r_v)\,\pi_{\text{sampler}}(v)" in sc_tis and r"\operatorname{sg}(\tilde r_t)" in sc_tis
 
 
-def test_centering_sums_run_over_y_v():
-    """The centering term sums over tokens y_v in H (like y_t), never over a bare v."""
-    import re
-    bare = re.compile(r"\\sum_\{v\\in|\(v\)|(?<!y_)v\\sim")
-    for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss", "18_one_family"):
-        assert not bare.search((SRC / f"{f}.tex").read_text(encoding="utf-8")), f
-    for s in CELLS:
-        if r"\mathcal L_{\text{SC" in s or "centering term" in s:
-            assert not bare.search(s), s[:80]
+def test_candidates_are_v_and_the_old_symbols_are_gone():
+    """y_t is the sampled token, v any candidate at the same position (y_v looked like another position of the answer);
+    the factor on a push is the adjusted ratio, never kappa or a "weight w" (that word is for the network)."""
+    for where, s in EVERYWHERE:
+        for gone in ("y_v", r"\kappa", "correction factor", "weight w", "$w = "):
+            assert gone not in s, (where, gone)
+    fig = (SRC / "18_one_family.tex").read_text(encoding="utf-8")
+    assert r"y\sim\pS" in fig and r"\sum_{t=1}^{T}" in fig and r"\tilde r_v" in fig      # a whole rollout, then its tokens
 
 
 def test_sg_defined_where_it_is_first_used():
@@ -134,7 +133,7 @@ def test_tokens_are_sampled_or_generated_never_written():
 
 
 BARE_SYMBOL = re.compile(r"w = (r|ρ|rho)\b(?!<sub>|_)|\br = \d|-> r\b|importance ratio \$r\$|weight, \$\\kappa\$|factor \$\\kappa\$"
-                         r"|\br = p/q|r_\{i,t\}|weight r\b|ratio r\b(?! *=|<sub>|_)|ratio ρ\b(?!<sub>|_)|ratios r = |w\(r\)")
+                         r"|\br = p/q|r_\{i,t\}|weight r\b|ratio r\b(?! *=|<sub>|_|\u0303)|ratio ρ\b(?!<sub>|_)|ratios r = |w\(r\)")
 
 
 def test_ratio_symbols_carry_their_token_everywhere():
@@ -199,7 +198,7 @@ def test_appendix_b_says_where_its_numbers_come_from():
 
 
 def test_the_top_set_of_tokens_is_top_n_never_top_k():
-    """kappa and k look alike, so the sampler's top tokens are the top-n (verl's key topk_log_probs keeps its name;
+    """The sampler's top tokens are the top-n (verl's key topk_log_probs keeps its name;
     "top-k sampling", a named sampling method, is not this set)."""
     pat = re.compile(r"top-\$k\$(?! sampling)|\\text\{top-\}k|top-\{\{ m\(\"k\"\) \}\}|top-k(?! sampling)(?!_)|top k\b|\$k\$ (most likely |tokens)|\$k\$ = 32|\$k = 32")
     bad = [(w, m.group(0)) for w, s in EVERYWHERE if not w.startswith("output") for m in pat.finditer(s)]

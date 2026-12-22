@@ -1,6 +1,6 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\,\ob{signal}{\Big(\ub{score}{\log\pL(y_t)}{its gradient is $s_{y_t}$}\;-\;\ubc{bad}{\sum_{y_v\in\mathcal{H}}\pS(y_v)\,\log\pL(y_v)}{its gradient is $\bar s$}\Big)}{its gradient is $\tilde s_{y_t} = s_{y_t} - \bar s$}$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\,\ob{signal}{\Big(\ub{score}{\log\pL(y_t)}{its gradient is $s_{y_t}$}\;-\;\ubc{bad}{\sum_{v\in\mathcal{H}}\pS(v)\,\log\pL(v)}{its gradient is $\bar s$}\Big)}{its gradient is $\tilde s_{y_t} = s_{y_t} - \bar s$}$};
 
 \end{tikzpicture}
 \end{document}

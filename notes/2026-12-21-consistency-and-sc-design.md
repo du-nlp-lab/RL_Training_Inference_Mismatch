@@ -6,6 +6,10 @@ Fixes so far were local. This change sets notebook-wide rules, applies them ever
 with tests, so the author does not have to point at each place. It also makes Section 10 easier to follow and
 moves the harsher-sampler study to the appendix with every method compared.
 
+**Superseded on 2026-12-22 (rules 3 and 4):** candidates are $v$, not $y_v$ ($y_v$ looked like another position of the
+answer); $\kappa$ is now the adjusted ratio $\tilde r_t$, $\tilde r_v$, and "weight" is kept for the network's weights
+(the code still names the variable `weight`). Figure C samples a rollout $y$ and sums over its $T$ tokens.
+
 ## Rules (whole notebook: text, figures, captions, plot labels, code comments that print)
 1. No "written". "the written token" -> "the token $y_t$"; the verb becomes "sampled" / "generated".
 2. Per-token ratios always carry their token: $r_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t)$ and

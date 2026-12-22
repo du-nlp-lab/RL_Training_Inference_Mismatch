@@ -1,7 +1,7 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-% the loss: the correction factor (w), the push (t1), the switch (c) and the whole centering term (t2) are marked
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y_t\sim\pS}\Bigg[A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\kappa_t}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{y_v\in\mathcal{H}}{\color{defn}\kappa_v}\;\pS(y_v)\;\log\pL(y_v)\bigg]}\;\;\Bigg)\Bigg]$};
+% the loss: the adjusted ratio (w), the push (t1), the switch (c) and the whole centering term (t2) are marked
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\tilde r_t}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\tilde r_v}\;\log\pL(v)\bigg]}\;\;\Bigg)\Bigg]$};
 % soft highlight boxes behind the three terms
 \fill[defn, fill opacity=.10, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
 \draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
@@ -10,15 +10,16 @@
 \fill[bad, fill opacity=.07, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 \draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 % labels of the push and of the centering term, each centred on its box
-\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(-16pt,-14pt)$) {\normalsize \textbf{the token's log-probability}\\ \normalsize raised if $A_t > 0$, lowered if $A_t < 0$};
+\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(-16pt,-14pt)$) {\normalsize \textbf{the token's log-probability}};
 \draw[link, draw=signal] (t1.south |- push.north) -- ($(t1.south)+(0,-6pt)$);
-\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize $y_v \in \mathcal{H}$: the top-$n$ tokens of the sampler};
+\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize average over all candidate tokens $v$ at position $t$\\ \normalsize ($\tilde r_v = 1$ for SC)};
 \draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
-% the correction factor: one choice per method, centred on its symbol
+% the adjusted ratio: one choice per method, centred on its symbol
 \node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
-\multicolumn{4}{@{}l}{\color{defn}\textbf{the correction factor $\kappa_t$} \;(one choice per method)}\\[2pt]
+\multicolumn{4}{@{}l}{\color{defn}\textbf{the adjusted ratio $\tilde r_t$} \;(one choice per method)}\\
+\multicolumn{4}{@{}l}{from the ratio $r_t = \pL(y_t)/\pS(y_t)$}\\[2pt]
 \textbf{IS} & $r_t$ & \textbf{TIS} & $\min(r_t,\,C)$\\
 \textbf{CISPO} & $\min(r_t,\,1{+}\epsilon_{\text{high}})$ & \textbf{IcePop} & $r_t\,\mathbf{1}[\alpha\le r_t\le\beta]$\\
 \end{tabular}};

@@ -298,7 +298,7 @@
     this.wireFamily();
   };
 
-  // "one family": hovering a method in the table lights its correction factor and its row of the switch c
+  // "one family": hovering a method in the table lights its adjusted ratio and its row of the switch c
   Figure.prototype.wireFamily = function () {
     var fig = this.fig, weights = fig.querySelector(".eq-weights"), sw = fig.querySelector(".eq-switch");
     if (!weights || !sw) return;
