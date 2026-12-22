@@ -22,9 +22,9 @@ from dataclasses import dataclass, field
 COLOR_NAMES = ("learner", "sampler", "old", "defn", "bad", "score", "signal", "tip", "black")
 KATEX_COLORS = {c: f"var(--eq-{c})" for c in COLOR_NAMES} | {"black": "var(--eq-ink)"}
 MACROS = {
-    r"\pL": r"{\color{learner}\pi_{\text{trainer}}}",
-    r"\pS": r"{\color{sampler}\pi_{\text{sampler}}}",
-    r"\pO": r"{\color{old}\pi_{\text{old}}}",
+    r"\pL": r"{\boldsymbol{\pi}_{\color{learner}\text{trainer}}}",      # pi bold black, the subscript coloured
+    r"\pS": r"{\boldsymbol{\pi}_{\color{sampler}\text{sampler}}}",
+    r"\pO": r"{\boldsymbol{\pi}_{\text{old}}}",                          # pi_old: no colour
     r"\colhead": r"\text{#1}",          # a side-by-side case's heading (figures/preamble.tex)
 }
 BRACES = {"ub": ("under", False), "ob": ("over", False), "ubc": ("under", True), "obc": ("over", True)}

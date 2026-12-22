@@ -195,3 +195,12 @@ def test_notation_table_defines_c_the_scores_and_r_v():
 def test_appendix_b_says_where_its_numbers_come_from():
     i = next(i for i, s in enumerate(CELLS) if "**INT8: a tie.**" in s)
     assert "show=True" in CELLS[i] and "print_monitor" in CELLS[i]
+
+
+
+def test_the_top_set_of_tokens_is_top_n_never_top_k():
+    """kappa and k look alike, so the sampler's top tokens are the top-n (verl's key topk_log_probs keeps its name;
+    "top-k sampling", a named sampling method, is not this set)."""
+    pat = re.compile(r"top-\$k\$(?! sampling)|\\text\{top-\}k|top-\{\{ m\(\"k\"\) \}\}|top-k(?! sampling)(?!_)|top k\b|\$k\$ (most likely |tokens)|\$k\$ = 32|\$k = 32")
+    bad = [(w, m.group(0)) for w, s in EVERYWHERE if not w.startswith("output") for m in pat.finditer(s)]
+    assert not bad, bad[:8]

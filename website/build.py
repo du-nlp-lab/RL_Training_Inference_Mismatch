@@ -189,8 +189,8 @@ class MathRenderer:
             return []
         if not self.server_side:
             return [html.escape(("\\[" + t + "\\]") if d else ("\\(" + t + "\\)")) for t, d, _ in self.items]
-        payload = json.dumps([{"tex": t, "display": d, "trust": tr, "macros": eqfig.MACROS if tr else {}}
-                              for t, d, tr in self.items])
+        payload = json.dumps([{"tex": t if tr else color_policies(t), "display": d, "trust": tr,
+                               "macros": eqfig.MACROS if tr else {}} for t, d, tr in self.items])
         env = dict(os.environ, KATEX_JS=str(KATEX_JS))
         r = subprocess.run(["node", str(WEB / "katex_render.cjs")], input=payload, text=True, encoding="utf-8",
                            capture_output=True, env=env)
@@ -200,12 +200,23 @@ class MathRenderer:
         for (tex, _, _), res in zip(self.items, results):
             if res["error"]:
                 self.errors.append(f"{res['error']}  in  {tex[:80]}")
-        return [eqfig.css_colors(res["html"]) if tr else res["html"] for (_, _, tr), res in zip(self.items, results)]
+        return [eqfig.css_colors(res["html"]) for res in results]
 
     def substitute(self, s: str) -> str:
         if self._rendered is None:
             self._rendered = self.render_all()
         return PLACEHOLDER.sub(lambda m: self._rendered[int(m.group(1))], s)
+
+
+POLICY = re.compile(r"\\pi_\{(\\(?:text|mathrm)\{(trainer|sampler|old)\})\}")
+POLICY_COLOR = {"trainer": "\\color{learner}", "sampler": "\\color{sampler}", "old": ""}
+
+
+def color_policies(tex: str) -> str:
+    """Notebook math, as in the figures (eqfig.MACROS): pi is bold and black; the subscript trainer is blue and
+    sampler orange (old stays black). The colour is a name; eqfig.css_colors points it at the theme's CSS
+    variable, so dark mode has its own shade."""
+    return POLICY.sub(lambda m: "\\boldsymbol{\\pi}_{%s%s}" % (POLICY_COLOR[m.group(2)], m.group(1)), tex)
 
 
 # ───────────────────────────── page ─────────────────────────────

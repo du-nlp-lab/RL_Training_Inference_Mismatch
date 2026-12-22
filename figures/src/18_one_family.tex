@@ -12,7 +12,7 @@
 % labels of the push and of the centering term, each centred on its box
 \node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(-16pt,-14pt)$) {\normalsize \textbf{the token's log-probability}\\ \normalsize raised if $A_t > 0$, lowered if $A_t < 0$};
 \draw[link, draw=signal] (t1.south |- push.north) -- ($(t1.south)+(0,-6pt)$);
-\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize $y_v \in \mathcal{H}$: the top-$k$ tokens of the sampler};
+\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize $y_v \in \mathcal{H}$: the top-$n$ tokens of the sampler};
 \draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
 % the correction factor: one choice per method, centred on its symbol
 \node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize

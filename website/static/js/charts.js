@@ -74,9 +74,14 @@
     var ends = [];
     traces.forEach(function (t) {
       if (t._role !== "line" || !t.name) return;
-      for (var i = t.x.length - 1; i >= 0; i--) {
-        if (t.x[i] != null && t.y[i] != null) { ends.push({ t: t, x: t.x[i], y: t.y[i] }); break; }
-      }
+      // the label sits at the level the line ends at: the mean of its last 3% of points (one point for a short
+      // curve), so a noisy line is not labelled at its last spike
+      var last = [];
+      for (var i = 0; i < t.x.length; i++) if (t.x[i] != null && t.y[i] != null) last.push(i);
+      if (!last.length) return;
+      var k = Math.max(1, Math.round(last.length * 0.03)), tail = last.slice(-k), sum = 0;
+      tail.forEach(function (j) { sum += t.y[j]; });
+      ends.push({ t: t, x: t.x[last[last.length - 1]], y: sum / tail.length });
     });
     ends.sort(function (a, b) { return a.y - b.y; });
     for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < gap) ends[i].y = ends[i - 1].y + gap;
@@ -87,6 +92,23 @@
                x: e.x, y: e.y, xref: e.t.xaxis, yref: e.t.yaxis, xanchor: "left", yanchor: "middle", xshift: 6,
                showarrow: false, align: "left", font: { size: 11.5, color: textColor || "#334155" } };
     });
+  }
+
+  // π in chart text is bold, as in the equations; the subscripts trainer and sampler wear their colours
+  // (--eq-learner, --eq-sampler in site.css, light | dark): Plotly draws SVG text, so the values are written here
+  var POLICY_INK = { trainer: ["#1f5faa", "#82b4ff"], sampler: ["#b45309", "#ffab66"] };
+  function colorPolicies(o, dark) {
+    if (typeof o === "string") {
+      return o.replace(/π<sub>(trainer|sampler|old)<\/sub>/g, function (m, who) {   // π bold, the subscript coloured
+        return who === "old" ? "<b>π</b><sub>old</sub>"
+          : '<b>π</b><sub><span style="color:' + POLICY_INK[who][dark ? 1 : 0] + '">' + who + "</span></sub>";
+      });
+    }
+    if (Array.isArray(o)) return o.map(function (v) { return colorPolicies(v, dark); });
+    if (o && typeof o === "object") {
+      Object.keys(o).forEach(function (k) { o[k] = colorPolicies(o[k], dark); });
+    }
+    return o;
   }
 
   function toPlotly(spec, opts) {
@@ -299,7 +321,7 @@
       layout.margin.b = showLegend ? 132 : 56; layout.margin.l = 52; layout.margin.r = 8;
     }
     if (stacked) layout.height = stackPx + layout.margin.t + layout.margin.b;
-    return { data: data, layout: layout };
+    return colorPolicies({ data: data, layout: layout }, isDark);
   }
 
   /* Draw-in animation, as data. startState: what is drawn first (each line's first 2 points, bars at 0, bands

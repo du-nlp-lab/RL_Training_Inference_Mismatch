@@ -134,3 +134,24 @@ def test_figure_tables_are_not_wrapped_as_page_tables():
     build.wrap_tables(soup)
     assert soup.find(id="a").parent.get("class") == ["table-wrap"]
     assert soup.find(id="b").parent.name == "figure"
+
+
+@needs_node
+def test_notebook_math_bold_pi_and_coloured_subscripts(page):
+    html = page.math.substitute(page.math.placeholder(
+        r"\pi_{\text{trainer}}(y_t)/\pi_{\text{sampler}}(y_t),\ \pi_{\text{old}}", False))
+    assert "color:var(--eq-learner)" in html and "color:var(--eq-sampler)" in html
+    assert "color:var(--eq-old)" not in html and "boldsymbol" in html     # pi_old: no colour
+    assert not page.math.errors
+
+
+def test_policy_style_is_one_rule_for_text_and_figures():
+    assert build.color_policies(r"\frac{\pi_{\text{trainer}}(y_t)}{\pi_{\mathrm{sampler}}(y_t)}\pi_{\text{old}}") == \
+        r"\frac{\boldsymbol{\pi}_{\color{learner}\text{trainer}}(y_t)}{\boldsymbol{\pi}_{\color{sampler}\mathrm{sampler}}(y_t)}\boldsymbol{\pi}_{\text{old}}"
+    assert eqfig.MACROS[r"\pL"] == r"{\boldsymbol{\pi}_{\color{learner}\text{trainer}}}"
+    assert eqfig.MACROS[r"\pS"] == r"{\boldsymbol{\pi}_{\color{sampler}\text{sampler}}}"
+    assert eqfig.MACROS[r"\pO"] == r"{\boldsymbol{\pi}_{\text{old}}}"
+    pre = (Path(__file__).resolve().parents[1] / "figures" / "preamble.tex").read_text(encoding="utf-8")
+    for name, body in (("pL", r"\boldsymbol{\pi}_{\color{learner}\text{trainer}}"), ("pS", r"\boldsymbol{\pi}_{\color{sampler}\text{sampler}}"),
+                       ("pO", r"\boldsymbol{\pi}_{\text{old}}")):
+        assert r"\newcommand{\%s}{{%s}}" % (name, body) in pre, name

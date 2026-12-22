@@ -229,6 +229,23 @@ const tests = {
     assert.ok(bar.marker.cornerradius >= 2);
     assert.strictEqual(bar.marker.color[0], "rgba(236,70,71,1)");
   },
+  "endLabels: a noisy line is labelled at the level it ends at, not at its last spike"() {
+    const n = 600, y = Array.from({ length: n }, (_, i) => (i >= n - 30 ? (i === n - 1 ? 0.9 : 0.4) : 0.2));
+    const traces = [{ _role: "line", name: "noisy", x: y.map((_, i) => i), y, line: { color: "#f00" }, xaxis: "x", yaxis: "y" },
+                    { _role: "line", name: "flat", x: [0, n - 1], y: [0, 0], line: { color: "#00f" }, xaxis: "x", yaxis: "y" }];
+    const noisy = endLabels(traces, [0, 1], 400).find((a) => a.text.includes("noisy"));
+    assert.ok(Math.abs(noisy.y - 0.4) < 0.05, `label at ${noisy.y}, the line ends around 0.4`);
+  },
+  "chart text: π is bold, only the trainer and sampler subscripts are coloured"() {
+    const spec = { size: [8, 4], axes: [axes({ xlabel: "ratio π<sub>trainer</sub>/π<sub>sampler</sub> and π<sub>old</sub>",
+                                               lines: [line({ label: "IS", y: [0, 0.2] })] })] };
+    const light = toPlotly(spec, { dark: false }).layout.xaxis.title.text;
+    assert.ok(light.includes('<b>π</b><sub><span style="color:#1f5faa">trainer</span></sub>'), light);
+    assert.ok(light.includes('<b>π</b><sub><span style="color:#b45309">sampler</span></sub>'), light);
+    assert.ok(light.includes("<b>π</b><sub>old</sub>"), light);
+    const dark = toPlotly(spec, { dark: true }).layout.xaxis.title.text;
+    assert.ok(dark.includes('<b>π</b><sub><span style="color:#82b4ff">trainer</span></sub>'), dark);
+  },
 };
 
 let failed = 0;
