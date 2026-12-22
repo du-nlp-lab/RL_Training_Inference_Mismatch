@@ -46,3 +46,14 @@ def test_sg_defined_where_it_is_first_used():
     notation = next(i for i, s in md if "Notation" in s)
     first = next(s for i, s in md if i > notation and r"\operatorname{sg}" in s)
     assert "stop-gradient" in first.lower()
+
+
+def test_score_centering_names_the_token_y_t():
+    """Section 10 and its figures write the token at position t as y_t, never a bare y (user's call)."""
+    import re
+    bare = re.compile(r"(?<![\\a-zA-Z])y(?![_a-zA-Z])")
+    sec = next(s for s in CELLS if 'id="sec-10-score-function-centering"' in s)
+    for m in re.finditer(r"\$\$?[^$]+\$\$?", sec):
+        assert not bare.search(m.group(0)), m.group(0)
+    for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss"):
+        assert not bare.search((SRC / f"{f}.tex").read_text(encoding="utf-8").split("(eq)", 1)[1]), f
