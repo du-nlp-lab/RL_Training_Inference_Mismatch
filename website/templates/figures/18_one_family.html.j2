@@ -6,7 +6,7 @@
       <div class="eq-def-title"><strong>the correction factor {{ m("\\kappa_t") }}</strong> (one choice per method)</div>
       <table class="eq-weights">
         <tr data-method="is"><th>IS</th><td>{{ m("r_t") }}</td><th>TIS</th><td>{{ m("\\min(r_t,\\,C)") }}</td></tr>
-        <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(\\rho_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
+        <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(r_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
       </table>
     </div>
     <div class="eq-def eq-tag" data-eq-target="t2" data-eq-color="bad"><strong>centering term</strong>, switched on by {{ m("c") }}<br>{{ m("y_v \\in \\mathcal{H}") }}: the top-{{ m("n") }} tokens of the sampler</div>
@@ -18,7 +18,7 @@
       <div class="eq-def-title"><strong>the switch {{ m("c") }}</strong></div>
       <table class="eq-switch">
         <tr><th>{{ m("c = 0") }}:</th><td>IS, TIS, CISPO, IcePop</td></tr>
-        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("\\kappa_t = 1") }}) and SC + TIS ({{ m("\\kappa_t = \\min(r_t, C)") }})</td></tr>
+        <tr><th>{{ m("c = 1") }}:</th><td>SC, SC + TIS</td></tr>
       </table>
     </div>
   </div>

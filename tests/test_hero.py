@@ -66,11 +66,11 @@ def test_opening_paragraph_is_said_once():
     assert md.count("RL for language models repeats one loop") == 1 and md.count("TL;DR") == 1
 
 
-def test_intro_has_a_plain_run_line_and_no_audience_note():
+def test_run_line_sits_in_the_setup_section_not_in_the_introduction():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
-    intro = text(nb["cells"][2])
-    assert "Who this is for" not in intro and "Run it yourself" not in intro
-    assert intro.startswith("To run it, open the notebook in Colab or Jupyter")
+    assert "Run all" not in text(hero_cell(nb))
+    setup = next(text(c) for c in nb["cells"] if "## 0.1 Setup" in text(c))
+    assert "open the notebook in Colab or Jupyter" in setup
 
 
 def test_intro_shows_the_one_family_figure_with_its_explanation(site):
@@ -91,11 +91,11 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the equation and the table
 
 
-def test_one_family_cispo_weight_uses_rho_in_both_copies(site):
+def test_one_family_cispo_weight_uses_r_in_the_introduction(site):
     soup, _ = site
     for fid in ("hero-18_one_family",):
         tex = " ".join(a.get_text() for a in soup.find(id=fid).find_all("annotation"))
-        assert r"\min(\rho_t" in tex and r"\min(r_t,\,1{+}" not in tex, fid
+        assert r"\min(r_t,\,1{+}" in tex and r"\rho" not in tex, fid      # rho_t = r_t here; Section 8 introduces rho
 
 
 def test_summary_table_links_every_method_to_its_section(site):

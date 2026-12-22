@@ -186,7 +186,7 @@ def test_section_10_is_called_score_centering():
 
 
 def test_notation_table_defines_c_the_scores_and_r_v():
-    rows = [l for l in CELLS[3].splitlines() if l.startswith("| $")]
+    rows = [l for l in CELLS[2].splitlines() if l.startswith("| $")]
     joined = "\n".join(rows)
     for sym in (r"$c$", r"$s_{y_t}$", r"$\bar s$", r"$r_v$"):
         assert sym in joined, sym
