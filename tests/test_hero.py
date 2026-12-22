@@ -85,8 +85,11 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     heads = [h.get_text(" ", strip=True).split(":")[0] for h in hero.find_all("h3")]
     assert [h.split()[-1] for h in heads] == ["setup", "problem", "fixes"]          # three separate blocks
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
-    for name in ("Importance Sampling (IS)", "Truncated IS (TIS)", "CISPO", "IcePop", "Score Centering (SC)", "SC + TIS"):
+    for name in ("Importance Sampling (IS", "Truncated IS (TIS", "CISPO", "IcePop", "Score Centering (SC", "SC + TIS"):
         assert name in after, name
+    refs = next(text(c) for c in json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"] if "## References" in text(c))
+    cited = {a["href"] for ul in fig.find_next_siblings("ul") for a in ul.select('a[href^="http"]')}
+    assert len(cited) == 4 and all(u in refs for u in cited)            # each method links its source, listed in the References
     assert "unbiased per token" in after
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the equation and the table
 
