@@ -10,8 +10,8 @@
 \fill[bad, fill opacity=.07, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 \draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 % labels of the push and of the centering term, each centred on its box
-\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(0,-14pt)$) {\normalsize \textbf{push} on the written token};
-\draw[link, draw=signal] (push.north) -- ($(t1.south)+(0,-6pt)$);
+\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(-16pt,-14pt)$) {\normalsize \textbf{the written token's log-probability}\\ \normalsize raised if $A_t > 0$, lowered if $A_t < 0$};
+\draw[link, draw=signal] (t1.south |- push.north) -- ($(t1.south)+(0,-6pt)$);
 \node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize $v \in \mathcal{H}$: the top-$k$ tokens of the sampler};
 \draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
 % the correction factor: one choice per method, centred on its symbol
@@ -29,7 +29,7 @@
 \begin{tabular}{@{}l@{\quad}l@{}}
 \multicolumn{2}{@{}l}{\color{bad}\textbf{the switch $c$}}\\[2pt]
 $c = 0$: & IS, TIS, CISPO, IcePop\\
-$c = 1$: & score centering ($\kappa = 1$) \;and\; SC + TIS ($\kappa = \min(r, C)$)\\
+$c = 1$: & score centering ($\kappa_t = 1$) \;and\; SC + TIS ($\kappa_t = \min(r_t, C)$)\\
 \end{tabular}};
 \draw[link, draw=bad] (cbox.north -| c) -- ($(c.south)+(0,-4pt)$);
 \end{tikzpicture}

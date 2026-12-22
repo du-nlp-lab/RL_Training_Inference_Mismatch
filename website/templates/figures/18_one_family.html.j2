@@ -13,12 +13,12 @@
   </div>
   <div class="eq-main">{{ eq }}</div>
   <div class="eq-defs below">
-    <div class="eq-def eq-tag" data-eq-target="t1" data-eq-color="signal"><strong>push</strong> on the written token</div>
+    <div class="eq-def eq-tag" data-eq-target="t1" data-eq-color="signal"><strong>the written token's log-probability</strong><br>raised if {{ m("A_t > 0") }}, lowered if {{ m("A_t < 0") }}</div>
     <div class="eq-def eq-table" data-eq-target="c" data-eq-color="bad">
       <div class="eq-def-title"><strong>the switch {{ m("c") }}</strong></div>
       <table class="eq-switch">
         <tr><th>{{ m("c = 0") }}:</th><td>IS, TIS, CISPO, IcePop</td></tr>
-        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("\\kappa = 1") }}) and SC + TIS ({{ m("\\kappa = \\min(r, C)") }})</td></tr>
+        <tr><th>{{ m("c = 1") }}:</th><td>score centering ({{ m("\\kappa_t = 1") }}) and SC + TIS ({{ m("\\kappa_t = \\min(r_t, C)") }})</td></tr>
       </table>
     </div>
   </div>

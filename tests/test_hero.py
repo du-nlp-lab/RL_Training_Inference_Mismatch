@@ -1,5 +1,5 @@
-"""The hero block at the top: the opening paragraph (the problem and what the notebook covers), Fig 8 again
-(unnumbered), no chart and no "TL;DR" label (user's calls)."""
+"""The hero block at the top: a TL;DR box, then the story (the problem, its impact in a live chart of the gap
+during GRPO training, the fixes as one loss), with Fig 8 and the one-family figure again, unnumbered (user's calls)."""
 import json
 import re
 import sys
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "website"))
 sys.path.insert(0, str(ROOT / "scripts"))
 NB_PATH = ROOT / "training_inference_mismatch.ipynb"
-OPENING = "So the model learns from answers it did not quite write: training quietly becomes *off-policy*"
+OPENING = "so training quietly becomes *off-policy*"
 text = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
 
 
@@ -40,10 +40,15 @@ def test_hero_cell_comes_right_after_the_title():
 def test_site_hero_has_opening_and_live_fig8(site):
     soup, page = site
     hero = soup.select_one("section.hero-intro")
-    assert hero is not None and "off-policy" in hero.get_text() and "TL;DR" not in soup.get_text()
+    assert hero is not None and "off-policy" in hero.get_text()
+    tldr = hero.find("blockquote")
+    assert tldr is not None and tldr.get_text().strip().startswith("TL;DR") and "one loss" not in tldr.get_text()
     fig = hero.select_one("figure#hero-04a_rl_system")
     assert fig is not None and "eq-live" in fig["class"] and fig.select_one(".fig-num") is None
-    assert hero.select_one(".output-chart, .output-image") is None          # no chart in the hero (user's call)
+    chart = hero.select_one("figure.output-chart")                          # the live chart of the gap (user's call)
+    assert chart is not None and chart.select_one("script.chart-spec") is not None
+    spec = chart.select_one("script.chart-spec").string
+    assert "GRPO with no mismatch" in spec and "GRPO with the mismatch" in spec and "REINFORCE" not in spec
     first_h1 = soup.select_one(".notebook h1")
     assert hero.sourceline < first_h1.sourceline if hero.sourceline and first_h1.sourceline else True
 
@@ -58,7 +63,7 @@ def test_figure_numbers_unchanged(site):
 def test_opening_paragraph_is_said_once():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     md = "\n".join(text(c) for c in nb["cells"] if c["cell_type"] == "markdown")
-    assert md.count("RL for language models repeats one loop") == 1 and "TL;DR" not in md
+    assert md.count("RL for language models repeats one loop") == 1 and md.count("TL;DR") == 1
 
 
 def test_intro_has_a_plain_run_line_and_no_audience_note():
@@ -82,9 +87,12 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
     assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
+    assert "the written token's log-probability" in fig.get_text()
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
-    assert after.startswith("The second term is the centering term")      # then one paragraph: what v ranges over
-    assert "tokens whose log-probabilities the sampler returns" in after and "whole vocabulary" in after
+    assert after.startswith("Each written token's REINFORCE term")        # then one paragraph: what each method sets
+    for name in ("Importance Sampling (IS)", "Truncated IS (TIS)", "CISPO", "IcePop", "Score Centering (SC)", "SC + TIS"):
+        assert name in after, name
+    assert "unbiased per token" in after
     assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the table only (user's call)
 
 
