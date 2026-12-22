@@ -202,10 +202,17 @@
     }, delay || 200);
   }
   window.addEventListener("scroll", function () { if (settleEl) settle(); }, { passive: true });
-  ["wheel", "touchstart", "keydown"].forEach(function (ev) {   // the reader takes over: stop lining up
-    window.addEventListener(ev, function () {
-      if (settleEl) { clearTimeout(settleTimer); settleEl = null; jumpTarget = null; updateSpy(); }
-    }, { passive: true });
+  function stopSettle() {
+    if (settleEl) { clearTimeout(settleTimer); settleEl = null; jumpTarget = null; updateSpy(); }
+  }
+  // the reader takes over (wheel, touch, keys, a press on the scrollbar or a button): stop lining up.
+  // The click on the link itself comes after its own press, so it is not cancelled.
+  ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"].forEach(function (ev) {
+    window.addEventListener(ev, stopSettle, { passive: true });
+  });
+  // back/forward to another place in the page
+  window.addEventListener("hashchange", function () {
+    if (settleEl && decodeURIComponent(location.hash.slice(1)) !== settleEl.id) stopSettle();
   });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -219,7 +226,7 @@
   });
   window.addEventListener("resize", onScroll);
   onScroll();
-  if (toTop) toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); });
+  if (toTop) toTop.addEventListener("click", function () { stopSettle(); window.scrollTo({ top: 0 }); });
 
   /* ── mobile table of contents ── */
   var openBtn = document.querySelector(".toc-open");

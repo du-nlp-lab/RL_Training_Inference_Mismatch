@@ -51,10 +51,15 @@
     Object.keys(o).forEach(function (k) { if (o[k] === undefined) delete o[k]; });
     return o;
   }
+  function visibleLength(t) { return t.replace(/<[^>]+>/g, "").length; }   // <sub> markup takes no room
   function wrap(text, width) {
-    var words = String(text).split(/\s+/), lines = [], cur = "";
+    var raw = String(text).split(/\s+/), words = [], lines = [], cur = "";
+    for (var i = 0; i < raw.length; i++) {   // a lone operator ("-", "=", "+", "/") stays with the next word
+      if (/^[-\u2212=+\/]$/.test(raw[i]) && i + 1 < raw.length) { words.push(raw[i] + " " + raw[i + 1]); i++; }
+      else words.push(raw[i]);
+    }
     words.forEach(function (w) {
-      if (cur && (cur + " " + w).length > width) { lines.push(cur); cur = w; } else { cur = cur ? cur + " " + w : w; }
+      if (cur && visibleLength(cur + " " + w) > width) { lines.push(cur); cur = w; } else { cur = cur ? cur + " " + w : w; }
     });
     if (cur) lines.push(cur);
     return lines;

@@ -124,6 +124,16 @@ const tests = {
     assert.strictEqual(layout.xaxis.tickangle, 0);
   },
 
+  "titles wrap on visible text, not markup, and never leave an operator alone on a line"() {
+    const title = "GRPO: largest gap |π<sub>sampler</sub>(y<sub>t</sub>) - π<sub>trainer</sub>(y<sub>t</sub>)| over the sampled tokens";
+    const spec = { size: [6.4, 3.2], axes: [axes({ title, lines: [line()] })] };
+    const phone = toPlotly(spec, { dark: false, narrow: true }).layout;
+    const lines = phone.title.text.replace(/^<b>|<\/b>$/g, "").split("<br>");
+    const visible = (t) => t.replace(/<[^>]+>/g, "");
+    assert.ok(lines.length <= 4, "title in at most 4 lines on a phone (markup takes no room), got " + JSON.stringify(lines));
+    lines.forEach((l) => assert.ok(!/^[-−=+\/]$/.test(visible(l).trim()), "operator alone on a line: " + JSON.stringify(lines)));
+    lines.forEach((l) => assert.ok(!/[-−=+]$/.test(visible(l).trim()), "line ends with an operator: " + JSON.stringify(lines)));
+  },
   "narrow screens wrap a long single title"() {
     const spec = { size: [8, 4], axes: [axes({ title: "IS recovers the true update exactly (on average)" })] };
     assert.ok(!toPlotly(spec, { dark: false }).layout.annotations[0].text.includes("<br>"), "fits on a desktop");
