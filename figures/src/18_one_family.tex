@@ -1,7 +1,7 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
 % the loss: the correction factor (w), the push (t1), the switch (c) and the whole centering term (t2) are marked
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\kappa_t}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{y_v\in\mathcal{H}}{\color{defn}\kappa_v}\;\pS(y_v)\;\log\pL(y_v)\bigg]}\;\;\Bigg)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y_t\sim\pS}\Bigg[A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\kappa_t}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{y_v\in\mathcal{H}}{\color{defn}\kappa_v}\;\pS(y_v)\;\log\pL(y_v)\bigg]}\;\;\Bigg)\Bigg]$};
 % soft highlight boxes behind the three terms
 \fill[defn, fill opacity=.10, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
 \draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
