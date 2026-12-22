@@ -1,7 +1,7 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{J}_{\text{CISPO}}(\theta) = \mathbb{E}_{(x,a)\sim\mathcal{D},\ \{o_i\}_{i=1}^{G}\sim\pO(\cdot\mid x)}\Bigg[\frac{1}{\sum_{i=1}^{G}|o_i|}\sum_{i=1}^{G}\sum_{t=1}^{|o_i|}\ubc{bad}{\operatorname{sg}\big(\tikzmarknode{r}{\hat r_{i,t}(\theta)}\big)}{clipped weight}\,\hat A_{i,t}\;\ub{score}{\log\pL(o_{i,t}\mid x, o_{i,<t})}{every token keeps its gradient}\Bigg]$};
-\node[defbox, draw=bad, above=22pt of eq.north -| r, xshift=30pt] (box) {$\displaystyle \hat r_{i,t}(\theta) = \operatorname{clip}\big(r_{i,t}(\theta),\; 1-\epsilon^{\text{IS}}_{\text{low}},\; 1+\epsilon^{\text{IS}}_{\text{high}}\big), \qquad r_{i,t}(\theta) = \frac{\pL(o_{i,t}\mid x, o_{i,<t})}{\pO(o_{i,t}\mid x, o_{i,<t})}$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{J}_{\text{CISPO}}(\theta) = \mathbb{E}_{(x,a)\sim\mathcal{D},\ \{o_i\}_{i=1}^{G}\sim\pO(\cdot\mid x)}\Bigg[\frac{1}{\sum_{i=1}^{G}|o_i|}\sum_{i=1}^{G}\sum_{t=1}^{|o_i|}\ubc{bad}{\operatorname{sg}\big(\tikzmarknode{r}{\hat\rho_{i,t}(\theta)}\big)}{clipped weight}\,\hat A_{i,t}\;\ub{score}{\log\pL(o_{i,t}\mid x, o_{i,<t})}{every token keeps its gradient}\Bigg]$};
+\node[defbox, draw=bad, above=22pt of eq.north -| r, xshift=30pt] (box) {$\displaystyle \hat\rho_{i,t}(\theta) = \operatorname{clip}\big(\rho_{i,t}(\theta),\; 1-\epsilon^{\text{IS}}_{\text{low}},\; 1+\epsilon^{\text{IS}}_{\text{high}}\big), \qquad \rho_{i,t}(\theta) = \frac{\pL(o_{i,t}\mid x, o_{i,<t})}{\pO(o_{i,t}\mid x, o_{i,<t})}$};
 \draw[link, draw=bad] (box.south -| r) -- (r.north);
 \end{tikzpicture}
 \end{document}

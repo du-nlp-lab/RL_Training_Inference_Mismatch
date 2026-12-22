@@ -1,10 +1,10 @@
 {#- Website layout of figures/src/04a_rl_system.tex (a diagram, no equation): the same text as the TikZ nodes.
     The two flows are animated in CSS (site.css, .rl-flow); they stop under prefers-reduced-motion. -#}
-<div class="rl-system" role="img" aria-label="The sampler writes answers and sends them with their log-probabilities to the trainer; the trainer sends new weights back after every update.">
+<div class="rl-system" role="img" aria-label="The sampler generates answers and sends them with their log-probabilities to the trainer; the trainer sends new weights back after every update.">
   <div class="rl-engine rl-sampler">
     <div class="rl-name">SAMPLER</div>
     <div class="rl-tech">vLLM / SGLang</div>
-    <div class="rl-role">fast inference: writes the answers</div>
+    <div class="rl-role">fast inference: generates the answers</div>
     <div class="rl-probs">its probabilities: {{ m("\\pS") }}</div>
   </div>
   <div class="rl-link">

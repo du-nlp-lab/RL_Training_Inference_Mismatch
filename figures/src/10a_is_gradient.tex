@@ -1,5 +1,5 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \nabla_\theta J \;=\; \ob{learner}{\mathbb{E}_{y\sim\pL}\big[A\,\nabla\log\pL(y)\big]}{what we want} \;=\; \mathbb{E}_{y\sim\pS}\Big[\,\ub{defn}{\frac{\pL(y)}{\pS(y)}}{importance ratio $r$}\,A\,\nabla\log\pL(y)\Big]$};
+\node[inner sep=0] (eq) {$\displaystyle \nabla_\theta J \;=\; \ob{learner}{\mathbb{E}_{y_t\sim\pL}\big[A_t\,\nabla\log\pL(y_t)\big]}{what we want} \;=\; \mathbb{E}_{y_t\sim\pS}\Big[\,\ub{defn}{\frac{\pL(y_t)}{\pS(y_t)}}{importance ratio $r_t$}\,A_t\,\nabla\log\pL(y_t)\Big]$};
 \end{tikzpicture}
 \end{document}

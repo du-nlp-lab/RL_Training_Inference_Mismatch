@@ -3,26 +3,26 @@
 # Edit freely: the next `make site` picks the change up. A figure with no entry gets its alt text as caption.
 
 00a_expected_reward: >-
-  **The objective.** $J$ is the average reward of the answers the model would write: a sum over every answer,
-  weighted by how likely the model is to write it.
+  **The objective.** $J$ is the average reward of the answers the model would generate: a sum over every answer,
+  weighted by how likely the model is to generate it.
 00b_exact_gradient: >-
   **The exact gradient.** Correct, but it needs every possible answer, so it can't be computed.
 00c_log_derivative_trick: >-
   **The log-derivative trick.** Rewriting $\nabla \pi_{\text{trainer}}$ as $\pi_{\text{trainer}}\,\nabla\log \pi_{\text{trainer}}$ turns the impossible sum into an average
-  over answers the model writes itself, which rollouts can estimate.
+  over answers the model generates itself, which rollouts can estimate.
 01_reinforce_gradient: >-
   **REINFORCE gradient.** On-policy: the answers come from the model we are training.
 02_reinforce_loss: >-
   **REINFORCE loss.** Its gradient is the update above, averaged over the $M$ sampled tokens.
 03_ppo_simplified_loss: >-
   **PPO-Simplified.** $\rho_t$ compares the trainer with the policy at the start of the batch; the clip stops the
-  update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$.
+  update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$ in the direction its advantage pushes ($\rho_t > 1+\epsilon$ with $A_t > 0$, $\rho_t < 1-\epsilon$ with $A_t < 0$).
 04_grpo_objective: >-
   **GRPO objective** (paper notation: prompt $x$, $G$ answers $o_1,\dots,o_G$ per prompt, $o_{i,t}$ = token $t$ of
   answer $i$, $R_i$ = its reward). The new idea is the group-relative advantage $\hat A_{i,t}$, so no critic is
   needed. $\beta$ weights a KL penalty to a frozen reference model; this tutorial uses $\beta = 0$.
 04a_rl_system: >-
-  **Two programs, one model.** The sampler writes the answers and records $\log \pi_{\text{sampler}}$; the trainer recomputes $\pi_{\text{trainer}}$ for
+  **Two programs, one model.** The sampler generates the answers and records $\log \pi_{\text{sampler}}$; the trainer recomputes $\pi_{\text{trainer}}$ for
   the same tokens and updates the weights, which are then sent back to the sampler.
 05_softmax_score: >-
   **The score of a softmax.** $z$ are the logits, $e_y$ is the one-hot vector of token $y$, and
@@ -43,8 +43,8 @@
 11_tis_loss: >-
   **Truncated IS.** The IS loss with the weight capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
-  **CISPO** (paper notation, as in the GRPO figure). The weight is clipped and treated as a constant, but every token
-  keeps its log-prob gradient, unlike PPO's clip. The paper's $r_t$ is this tutorial's $\rho_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{old}}(y_t)$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho_t = r_t$, and only the upper cap $\min(\rho_t, 1.2)$ is used.
+  **CISPO** (the paper's objective, with its ratio renamed $\rho_{i,t}$ as in the GRPO figure). The weight is clipped and treated as a constant, but every token
+  keeps its log-prob gradient, unlike PPO's clip. $\rho_{i,t}$ is this tutorial's $\rho_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{old}}(y_t)$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho_t = r_t$, and only the upper cap $\min(\rho_t, 1.2)$ is used.
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
 14_sc_definition: >-
@@ -57,7 +57,7 @@
 17_sc_tis_loss: >-
   **SC + TIS.** The TIS correction factor is used twice: as $\kappa_t$ on the token $y_t$ and as $\kappa_v$ inside the centering term.
 18_one_family: >-
-  **One family.** Every method in this tutorial is a choice of correction factor $\kappa$ and of $c \in \{0, 1\}$.
+  **One family.** Every method in this tutorial is a choice of correction factor $\kappa_t$ (a constant: no gradient flows through it) and of $c \in \{0, 1\}$.
 19_token_vs_sequence: >-
   **Token vs sequence.** The ratio of a whole answer, seen from position $t$. Token-level IS keeps only the middle
   factor $r_t$; the prefix and the continuation stay uncorrected.

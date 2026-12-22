@@ -2,7 +2,7 @@
 \begin{tikzpicture}[remember picture]
 \node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC+TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\operatorname{sg}({\color{bad}\kappa_t})\,\log\pL(y_t)\;-\;\sum_{y_v\in\mathcal{H}}\operatorname{sg}(\tikzmarknode{w}{{\color{bad}\kappa_v}})\,\pS(y_v)\,\log\pL(y_v)\Big)$};
 \node[defbox, draw=bad, above=20pt of eq.north -| w] (box) {$\displaystyle \kappa_v = \min\Big(\frac{\pL(y_v)}{\pS(y_v)},\; C\Big)$};
-\node[bad, above=2pt of box] {\normalsize TIS correction factor; $\kappa_t$ is $\kappa_v$ for $y_v = y_t$};
+\node[bad, above=2pt of box] {\normalsize TIS correction factor};
 \draw[link, draw=bad] (box.south) -- (w.north);
 \end{tikzpicture}
 \end{document}

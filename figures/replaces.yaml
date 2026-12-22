@@ -27,7 +27,7 @@
 - figures: [10a_is_gradient, 10b_is_loss]
   equation: '\mathcal L_{\text{IS}} = -\frac1M'
 - figures: [11_tis_loss]
-  equation: '\mathcal L_{\text{TIS}}'
+  equation: '\mathcal L_{\text{TIS}} = -\frac1M'
 - figures: [12_cispo_objective]
   equation: '\mathcal L_{\text{CISPO}}'
 - figures: [13_icepop_loss]
@@ -37,6 +37,6 @@
 - figures: [16_sc_loss]
   equation: '\mathcal L_{\text{SC}} = '
 - figures: [17_sc_tis_loss]
-  equation: '\mathcal L_{\text{SC+TIS}}'
+  equation: '\mathcal L_{\text{SC+TIS}} = -\frac1M'
 - figures: [19_token_vs_sequence]
   equation: '\underbrace{\prod_{k<t} r_k}_{\text{prefix}}'

@@ -27,7 +27,7 @@
     "#bcbd22": "magenta", // CISPO
     "#17becf": "pink",    // IcePop
     "#9400d3": "aqua",    // Score Centering
-    "#ff1493": "gold",    // SC + TIS
+    "#ff1493": "orange",  // SC + TIS (orange: only the sampler q uses it too, and never in the same chart)
     "#9467bd": "green",   // GRPO
     "#7f7f7f": "green",   // reuse 4x, no clip
     "#5aa9a3": "magenta", // every reward +1

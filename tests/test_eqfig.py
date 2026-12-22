@@ -43,8 +43,8 @@ def test_tikzmarknode_becomes_mark():
 def test_plain_text_is_the_equation_without_annotations():
     src = (SRC / "09_is_identity.tex").read_text(encoding="utf-8")
     assert eqfig.convert(src).plain == (
-        r"\mathbb{E}_{a\sim\pL}\big[R(a)\big] \;=\; \mathbb{E}_{a\sim\pS}\Bigg[\,\frac{\pL(a)}{\pS(a)}"
-        r"\cdot R(a)\,\Bigg]")
+        r"\mathbb{E}_{y\sim\pL}\big[R(y)\big] \;=\; \mathbb{E}_{y\sim\pS}\Bigg[\,\frac{\pL(y)}{\pS(y)}"
+        r"\cdot R(y)\,\Bigg]")
     src = (SRC / "11_tis_loss.tex").read_text(encoding="utf-8")
     assert eqfig.convert(src).plain == (
         r"\mathcal{L}_{\text{TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\operatorname{sg}\big(\min(r_t,\,C)\big)"
@@ -64,7 +64,7 @@ def test_defbox_with_labels():
     assert [(d.target, d.side, d.color) for d in fig.defs] == [("s", "below", "score"), ("sbar", "below", "bad")]
     assert [d.label for d in fig.defs] == ["score of the token $y_t$", "average score under the sampler"]
     fig = eqfig.convert((SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8"))
-    assert fig.defs[0].label == r"TIS correction factor; $\kappa_t$ is $\kappa_v$ for $y_v = y_t$" and fig.defs[0].target == "w"
+    assert fig.defs[0].label == "TIS correction factor" and fig.defs[0].target == "w"
 
 
 def test_all_sources_convert_except_handmade():

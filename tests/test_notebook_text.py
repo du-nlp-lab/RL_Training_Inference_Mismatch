@@ -52,7 +52,7 @@ def test_score_centering_names_the_token_y_t():
     """Section 10 and its figures write the token at position t as y_t, never a bare y (user's call)."""
     import re
     bare = re.compile(r"(?<![\\a-zA-Z])y(?![_a-zA-Z])")
-    sec = next(s for s in CELLS if 'id="sec-10-score-function-centering"' in s)
+    sec = next(s for s in CELLS if 'id="sec-10-score-centering"' in s)
     for m in re.finditer(r"\$\$?[^$]+\$\$?", sec):
         assert not bare.search(m.group(0)), m.group(0)
     for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss"):
@@ -108,3 +108,90 @@ def test_appendix_b_runs_print_nothing():
     cell = next(c for c in NB["cells"] if c["cell_type"] == "code" and "B_METHODS = [" in text(c))
     assert not [l for l in text(cell).splitlines() if l.startswith("print_monitor(")] and "show=False" in text(cell)
     assert not [o for o in cell.get("outputs", []) if o.get("name") == "stdout"]
+
+
+# ---- every place a reader sees: markdown, code (with comments), printed outputs, plot data, figures, captions ----
+def _outputs(c):
+    for o in c.get("outputs", []):
+        yield "".join(o.get("text", ""))
+        for k, v in o.get("data", {}).items():
+            if k.endswith("json"):
+                yield json.dumps(v, ensure_ascii=False)
+            elif k == "text/plain":
+                yield "".join(v)
+
+
+EVERYWHERE = [(f"cell {i}", text(c)) for i, c in enumerate(NB["cells"])] + \
+             [(f"output {i}", t) for i, c in enumerate(NB["cells"]) for t in _outputs(c)] + \
+             [(p.name, p.read_text(encoding="utf-8")) for p in sorted(SRC.glob("*.tex"))] + \
+             [(p.name, p.read_text(encoding="utf-8")) for p in sorted((ROOT / "website" / "templates" / "figures").glob("*.j2"))] + \
+             [("captions.yaml", (ROOT / "figures" / "captions.yaml").read_text(encoding="utf-8"))]
+
+
+def test_tokens_are_sampled_or_generated_never_written():
+    bad = [(w, m.group(0)) for w, s in EVERYWHERE for m in re.finditer(r"[^\n]{0,40}\b(write|writes|written|writing|wrote)\b[^\n]{0,20}", s, re.I)]
+    assert not bad, bad[:8]
+
+
+BARE_SYMBOL = re.compile(r"w = (r|ρ|rho)\b(?!<sub>|_)|\br = \d|-> r\b|importance ratio \$r\$|weight, \$\\kappa\$|factor \$\\kappa\$"
+                         r"|\br = p/q|r_\{i,t\}|weight r\b|ratio r\b(?! *=|<sub>|_)|ratio ρ\b(?!<sub>|_)|ratios r = |w\(r\)")
+
+
+def test_ratio_symbols_carry_their_token_everywhere():
+    bad = [(w, m.group(0)) for w, s in EVERYWHERE for m in BARE_SYMBOL.finditer(s)]
+    assert not bad, bad[:8]
+
+
+def test_reinforce_gradient_figure_uses_the_reward():
+    f = (SRC / "01_reinforce_gradient.tex").read_text(encoding="utf-8")
+    assert "R(y)" in f and "A(y)" not in f
+
+
+def test_ppo_caption_describes_a_one_sided_clip():
+    cap = (ROOT / "figures" / "captions.yaml").read_text(encoding="utf-8")
+    assert "direction its advantage pushes" in cap
+
+
+def test_y_is_an_answer_until_section_5_then_one_token():
+    sec5 = next(s for s in CELLS if 'id="sec-5-what-the-mismatch' in s)
+    assert "From here on, $y$ is one token" in sec5
+    assert r"a\sim" not in (SRC / "09_is_identity.tex").read_text(encoding="utf-8")
+    glossary = next(s for s in CELLS if "## E. Glossary" in s)
+    assert r"| score | $\nabla\log \pi_{\text{trainer}}(y_t)$" in glossary
+
+
+def test_sc_tis_is_explained_as_tis_plus_a_correction():
+    s = next(s for s in CELLS if "### 10.2 SC + TIS" in s)
+    assert "r_v > C" in s and "exactly IS" in s
+    code = next(s for s in CELLS if "Real rewards: SC + TIS vs SC" in s or "Real rewards: TIS, SC and SC + TIS" in s)
+    assert '"TIS": average_update(tis_loss, TOY_Q)' in code and "mean |error|" in code
+
+
+def test_appendix_c_measures_the_ratio_tails_and_cites_the_paper_exactly():
+    i = next(i for i, s in enumerate(CELLS) if "## C. A harsher sampler" in s)
+    j = next(j for j, s in enumerate(CELLS) if "## D. Using the methods in verl" in s)
+    part = "\n".join(CELLS[i:j])
+    assert "rollout(ckpt" in part and "r_t < 0.5" in part
+    assert "INT4 KV cache" in part and "§5.4" in part and "about 30%" not in part
+    assert "stand-in for heavier quantization" in part
+
+
+def test_matching_the_target_is_hedged_the_same_everywhere():
+    assert not [s for s in CELLS if "above the on-policy target" in s or "end above the on-policy target" in s]
+
+
+def test_section_10_is_called_score_centering():
+    every = "\n".join(CELLS)
+    assert "## 10. Score Centering\n" in every and "Score Function Centering" not in every
+
+
+def test_notation_table_defines_c_the_scores_and_r_v():
+    rows = [l for l in CELLS[3].splitlines() if l.startswith("| $")]
+    joined = "\n".join(rows)
+    for sym in (r"$c$", r"$s_{y_t}$", r"$\bar s$", r"$r_v$"):
+        assert sym in joined, sym
+
+
+def test_appendix_b_says_where_its_numbers_come_from():
+    i = next(i for i, s in enumerate(CELLS) if "**INT8: a tie.**" in s)
+    assert "show=True" in CELLS[i] and "print_monitor" in CELLS[i]
