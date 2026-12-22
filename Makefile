@@ -30,12 +30,10 @@ watch:
 figures:
 	$(PY) scripts/build_figures.py
 	$(PY) scripts/embed_figures.py
-	$(PY) scripts/make_blog_notebook.py
 
 figures-all:
 	$(PY) scripts/build_figures.py --all
 	$(PY) scripts/embed_figures.py
-	$(PY) scripts/make_blog_notebook.py
 
 new-figure:
 	@test -n "$(NAME)" || (echo "usage: make new-figure NAME=19_my_method" && exit 1)
@@ -58,7 +56,6 @@ check: test
 run:
 	jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 $(NB)
 	$(PY) scripts/embed_figures.py
-	$(PY) scripts/make_blog_notebook.py
 
 clean:
 	rm -rf docs docs.tmp docs.old

@@ -1,7 +1,6 @@
 # Editing the tutorial and building the site
 
-The notebook `training_inference_mismatch.ipynb` is the single source. The website (and the blog-style copy
-`training_inference_mismatch_blog.ipynb`) are generated from it.
+The notebook `training_inference_mismatch.ipynb` is the single source. The website is generated from it.
 
 ## Setup
 
@@ -34,7 +33,6 @@ comes from a different runtime.
 
 ```
 training_inference_mismatch.ipynb       the tutorial, saved with outputs
-training_inference_mismatch_blog.ipynb  generated (scripts/make_blog_notebook.py): figures in place of equations
 site.yaml                               title, authors, links, page options
 figures/  src/*.tex                     one annotated equation per file (edit these)
           svg/, png/                    built; SVG for the site, PNG embedded in the notebook
@@ -47,7 +45,6 @@ website/  build.py                      notebook → docs/index.html
           templates/, static/           page layout, CSS, JS, vendored KaTeX/Plotly/fonts
 scripts/  build_figures.py              LaTeX → SVG + PNG (--check: up to date?)
           embed_figures.py              figure PNGs → notebook cell attachments
-          make_blog_notebook.py         notebook → blog notebook
           export_artifact.py            optional: the site as one self-contained HTML file
 tests/                                  unit tests (make test)
 .github/workflows/pages.yml             build and deploy on push to main

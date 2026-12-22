@@ -73,14 +73,6 @@ def test_intro_has_a_plain_run_line_and_no_audience_note():
     assert intro.startswith("To run it, open the notebook in Colab or Jupyter")
 
 
-def test_blog_hero_is_unnumbered():
-    import make_blog_notebook
-    nb = make_blog_notebook.blog(json.loads(NB_PATH.read_text(encoding="utf-8")))
-    assert "Figure" not in re.sub(r'alt="[^"]*"', "", text(hero_cell(nb)))
-    md = "\n".join(text(c) for c in nb["cells"] if c["cell_type"] == "markdown")
-    assert [int(n) for n in re.findall(r"\*\*Figure (\d+)\.", md)] == list(range(1, 24))
-
-
 def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     soup, _ = site
     hero = soup.select_one("section.hero-intro")
