@@ -79,7 +79,7 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
     assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
-    assert "the written token's log-probability" in fig.get_text()
+    assert "the token's log-probability" in fig.get_text() and "written" not in fig.get_text()
     after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
     assert after.startswith("Each written token's REINFORCE term")        # then one paragraph: what each method sets
     for name in ("Importance Sampling (IS)", "Truncated IS (TIS)", "CISPO", "IcePop", "Score Centering (SC)", "SC + TIS"):

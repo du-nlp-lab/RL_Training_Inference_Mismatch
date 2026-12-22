@@ -48,14 +48,14 @@
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ get weight 0.
 14_sc_definition: >-
-  **Score centering: the definition.** Subtract the sampler-average score $\bar s$ from the written token's score.
+  **Score centering: the definition.** Subtract the sampler-average score $\bar s$ from the score of the token $y_t$.
 15_sc_logit_values: >-
   **Score centering in logit space.** The centered score is $e_y - \pi_{\text{sampler}}$: centered on the sampler.
 16_sc_loss: >-
   **Score centering: the loss.** The first term's gradient is the score $s_{y_t}$ and the second term's is the
   average score $\bar s$, so the total gradient is the centered score $s_{y_t} - \bar s$.
 17_sc_tis_loss: >-
-  **SC + TIS.** The TIS correction factor is used twice: as $\kappa_t$ on the written token and as $\kappa_v$ inside the centering term.
+  **SC + TIS.** The TIS correction factor is used twice: as $\kappa_t$ on the token $y_t$ and as $\kappa_v$ inside the centering term.
 18_one_family: >-
   **One family.** Every method in this tutorial is a choice of correction factor $\kappa$ and of $c \in \{0, 1\}$.
 19_token_vs_sequence: >-

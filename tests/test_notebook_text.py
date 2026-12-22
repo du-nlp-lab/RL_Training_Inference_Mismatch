@@ -23,10 +23,22 @@ def test_no_sg_on_the_sampler_probability():
 
 
 def test_sc_tis_keeps_sg_on_the_weight_only():
-    assert r"\pS(v)\,\operatorname{sg}" in (SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8")
+    f17 = (SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8")
+    assert r"\sum_{y_v\in\mathcal{H}}\operatorname{sg}(" in f17 and r"\,\pS(y_v)\,\log\pL(y_v)" in f17   # kappa_v first
     assert "operatorname{sg}" not in (SRC / "18_one_family.tex").read_text(encoding="utf-8")   # the map shows no sg (user's call)
     sc_tis = next(s for s in CELLS if r"\mathcal L_{\text{SC+TIS}}" in s)
-    assert r"\pi_{\text{sampler}}(v)\,\operatorname{sg}" in sc_tis and r"\operatorname{sg}(\kappa_t)" in sc_tis
+    assert r"\sum_{y_v\in\mathcal H} \operatorname{sg}(\kappa_v)\,\pi_{\text{sampler}}(y_v)" in sc_tis and r"\operatorname{sg}(\kappa_t)" in sc_tis
+
+
+def test_centering_sums_run_over_y_v():
+    """The centering term sums over tokens y_v in H (like y_t), never over a bare v."""
+    import re
+    bare = re.compile(r"\\sum_\{v\\in|\(v\)|(?<!y_)v\\sim")
+    for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss", "18_one_family"):
+        assert not bare.search((SRC / f"{f}.tex").read_text(encoding="utf-8")), f
+    for s in CELLS:
+        if r"\mathcal L_{\text{SC" in s or "centering term" in s:
+            assert not bare.search(s), s[:80]
 
 
 def test_sg_defined_where_it_is_first_used():

@@ -62,9 +62,9 @@ def test_defbox_parsed():
 def test_defbox_with_labels():
     fig = eqfig.convert((SRC / "14_sc_definition.tex").read_text(encoding="utf-8"))
     assert [(d.target, d.side, d.color) for d in fig.defs] == [("s", "below", "score"), ("sbar", "below", "bad")]
-    assert [d.label for d in fig.defs] == ["score of token $v$", "average score under the sampler"]
+    assert [d.label for d in fig.defs] == ["score of token $y_v$", "average score under the sampler"]
     fig = eqfig.convert((SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8"))
-    assert fig.defs[0].label == r"TIS correction factor; $\kappa_t$ is $\kappa_v$ for the written token" and fig.defs[0].target == "w"
+    assert fig.defs[0].label == r"TIS correction factor; $\kappa_t$ is $\kappa_v$ for $y_v = y_t$" and fig.defs[0].target == "w"
 
 
 def test_all_sources_convert_except_handmade():
