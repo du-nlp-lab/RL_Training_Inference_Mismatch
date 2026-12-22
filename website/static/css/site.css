@@ -1044,3 +1044,19 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 
 /* Figure C is as wide as the text column, like Figures A and B */
 .notebook #hero-20_two_ideas .eq-stage { width: 100%; box-sizing: border-box; }
+
+/* larger type everywhere (screen only): 17px text, and formulas whose sampler/trainer subscripts are easy to read */
+@media screen {
+  body { font-size: 1.0625rem; }
+  .katex, .notebook td .katex { font-size: 1.14em; }
+  .katex .mtight[style*="--eq-sampler"], .katex .mtight[style*="--eq-learner"] { -webkit-text-stroke: .25px currentColor; }
+  .notebook table { font-size: .95rem; }
+  .eq-figure figcaption, .notebook section.hero-intro figure + p { font-size: .95rem; }
+  .notebook ul.outline { font-size: 1.03rem; }
+  .rl-tech { font-size: .85rem; } .rl-role, .rl-probs { font-size: .95rem; } .rl-flow, .rl-mismatch { font-size: .92rem; }
+}
+@media screen and (max-width: 640px) {
+  body { font-size: 1rem; }
+  .katex, .notebook td .katex { font-size: 1.1em; }
+  .notebook table { font-size: .85rem; }
+}
