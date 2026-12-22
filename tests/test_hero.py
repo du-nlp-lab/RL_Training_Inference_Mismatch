@@ -1,5 +1,5 @@
 """The hero block at the top: a TL;DR box, then the story (the problem, its impact in a live chart of the gap
-during GRPO training, the fixes as one loss), with Fig 8 again and a two-ideas picture, lettered A-C (user's calls)."""
+during GRPO training, the fixes as one loss), with Fig 8 again and the one-family figure, lettered A-C (user's calls)."""
 import json
 import re
 import sys
@@ -56,7 +56,7 @@ def test_site_hero_has_opening_and_live_fig8(site):
 def test_figure_numbers_unchanged(site):
     soup, _ = site
     nums = [int(re.search(r"Figure (\d+)", f.get_text()).group(1)) for f in soup.select("figure.eq-figure .fig-num")]
-    assert nums == list(range(1, 25))
+    assert nums == list(range(1, 24))
     assert "Figure 8." in soup.select_one("figure#fig-04a_rl_system .fig-num").get_text()
 
 
@@ -73,27 +73,27 @@ def test_intro_has_a_plain_run_line_and_no_audience_note():
     assert intro.startswith("To run it, open the notebook in Colab or Jupyter")
 
 
-def test_intro_shows_the_two_ideas_and_the_summary_the_one_family_figure(site):
+def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     soup, _ = site
     hero = soup.select_one("section.hero-intro")
-    two = hero.select_one("figure#hero-20_two_ideas")            # the simple picture; the full loss waits for Part IV
-    assert two is not None and two.select_one(".fig-num") is None and "average push" in two.get_text()
-    assert hero.select_one("figure#hero-18_one_family") is None and r"\mathcal H" not in str(hero)
-    caps = [f.find_next_sibling().get_text() for f in hero.find_all("figure")]
-    assert [c[:9] for c in caps] == ["Figure A.", "Figure B.", "Figure C."]
-    fig = soup.select_one("figure#fig-18_one_family")
-    assert fig is not None and fig.find_previous("h1").get("id") == "part-iv-summary"
+    fig = hero.select_one("figure#hero-18_one_family")
+    assert fig is not None and fig.select_one(".fig-num") is None
     assert "correction factor" in fig.get_text() and "REINFORCE" not in fig.get_text()
     assert "the token's log-probability" in fig.get_text() and "written" not in fig.get_text()
-    after = " ".join(e.get_text(" ", strip=True) for e in two.find_next_siblings())
+    caps = [f.find_next_sibling().get_text() for f in hero.find_all("figure")]
+    assert [c[:9] for c in caps] == ["Figure A.", "Figure B.", "Figure C."]
+    heads = [h.get_text(" ", strip=True).split(":")[0] for h in hero.find_all("h3")]
+    assert [h.split()[-1] for h in heads] == ["setup", "problem", "fixes"]          # three separate blocks
+    after = " ".join(e.get_text(" ", strip=True) for e in fig.find_next_siblings())
     for name in ("Importance Sampling (IS)", "Truncated IS (TIS)", "CISPO", "IcePop", "Score Centering (SC)", "SC + TIS"):
         assert name in after, name
-    assert "right on average" in after and "\\kappa" not in str(hero)     # plain words; the symbols come later
+    assert "unbiased per token" in after
+    assert soup.select_one("figure#fig-18_one_family") is None          # the summary shows the equation and the table
 
 
 def test_one_family_cispo_weight_uses_rho_in_both_copies(site):
     soup, _ = site
-    for fid in ("fig-18_one_family",):
+    for fid in ("hero-18_one_family",):
         tex = " ".join(a.get_text() for a in soup.find(id=fid).find_all("annotation"))
         assert r"\min(\rho_t" in tex and r"\min(r_t,\,1{+}" not in tex, fid
 

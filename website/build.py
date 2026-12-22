@@ -784,6 +784,11 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
                     if heading.strong is not None:
                         heading.strong.unwrap()
                     nav.insert(0, heading)
+                    # the sidebar already lists every section, so the page shows the roadmap and folds the full list
+                    fold = soup.new_tag("details", attrs={"class": "outline-fold"})
+                    heading.name, heading.string = "summary", "Full outline"
+                    ul.wrap(fold)
+                    fold.insert(0, heading.extract())
         c.extract()
     wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS

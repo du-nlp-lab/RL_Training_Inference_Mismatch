@@ -66,7 +66,7 @@ def test_make_outline_is_idempotent():
 def test_outline_title_is_inside_the_card(site):
     soup = site[0] if isinstance(site, tuple) else site
     card = soup.select_one("nav.outline-card")
-    assert card is not None and card.select_one(".outline-title").get_text(strip=True) == "Outline"
+    assert card is not None and card.select_one("details:not([open]) > summary.outline-title").get_text(strip=True) == "Full outline"
     assert card.select_one("ul.outline") is not None
     assert not [p for p in soup.select(".notebook p:not(.outline-title)") if p.get_text(strip=True) == "Outline"]   # no loose title left
 

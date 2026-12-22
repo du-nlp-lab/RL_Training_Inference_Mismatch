@@ -61,5 +61,3 @@
 19_token_vs_sequence: >-
   **Token vs sequence.** The ratio of a whole answer, seen from position $t$. Token-level IS keeps only the middle
   factor $r_t$; the prefix and the continuation stay uncorrected.
-20_two_ideas: >-
-  **Two ideas.** Weight each token's push by how likely the trainer finds it compared with the sampler, or subtract the average push.
