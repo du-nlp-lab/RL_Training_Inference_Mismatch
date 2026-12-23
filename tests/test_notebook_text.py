@@ -203,3 +203,31 @@ def test_the_top_set_of_tokens_is_top_n_never_top_k():
     pat = re.compile(r"top-\$k\$(?! sampling)|\\text\{top-\}k|top-\{\{ m\(\"k\"\) \}\}|top-k(?! sampling)(?!_)|top k\b|\$k\$ (most likely |tokens)|\$k\$ = 32|\$k = 32")
     bad = [(w, m.group(0)) for w, s in EVERYWHERE if not w.startswith("output") for m in pat.finditer(s)]
     assert not bad, bad[:8]
+
+
+def test_the_text_says_adjusted_ratio_not_weight():
+    """Outside the verl appendix (whose settings verl itself calls weights) the prose calls a
+    method's multiplier the adjusted ratio, never a weight. The code may still call it
+    `weight` or `w`, as the notation table says."""
+    verl = next(i for i, c in enumerate(NB["cells"]) if re.search(r"^## D\.", "".join(c["source"]), re.M))
+    pat = re.compile(r"with weight \d|\b(?:IS|IS-type|TIS|capped|clipped) weights?\b|weight of TIS")
+    bad = [(i, m.group(0)) for i, c in enumerate(NB["cells"][:verl]) if c["cell_type"] == "markdown"
+           for m in pat.finditer("".join(c["source"]))]
+    assert not bad, bad
+
+
+def test_every_citation_in_the_text_links_to_its_paper():
+    """A reader can click any 'Author et al., year' citation, the DeepSeek reports and the
+    paper Appendix C quotes, also inside sections that open with a 'Paper Link' line."""
+    refs = next(i for i, c in enumerate(NB["cells"]) if re.search(r"^## References", "".join(c["source"]), re.M))
+    cite = re.compile(r"[A-Z][\w-]+(?:, [A-Z]\w+)? et al\.,? \(?(?:ICML )?\d{4}|\(DeepSeek-V3\.2\)|DeepSeek-R1\)|the paper's §")
+    bad = []
+    for i, c in enumerate(NB["cells"][:refs]):
+        s = "".join(c["source"])
+        if c["cell_type"] != "markdown":
+            continue
+        unlinked = re.sub(r"\[[^\]]*\]\([^)]*\)", "", s)
+        bad += [(i, m.group(0)) for m in cite.finditer(unlinked)]
+    assert not bad, bad
+    for url in ("arxiv.org/abs/2512.23075", "arxiv.org/abs/2512.02556", "richardli.xyz/rl-collapse"):
+        assert sum(url in "".join(c["source"]) for c in NB["cells"][:refs]) >= 1, url
