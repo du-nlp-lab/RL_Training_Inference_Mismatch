@@ -1,11 +1,10 @@
 \input{preamble}
+\colorlet{defn}{black!92}\colorlet{bad}{black!92}   % here only the two engines are coloured
 \begin{tikzpicture}[remember picture]
 % the loss: the adjusted ratio (w), the switch (c) and the whole centering term (t2) are marked
 \node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\tilde r_t}}\;\,\log\pL(y_t)\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\tilde r_v}\;\log\pL(v)\bigg]}\;\;\Bigg)\Bigg]$};
-% two colours only, one per choice: green = the adjusted ratio, red = the centering. Soft highlight boxes behind both
-\fill[defn, fill opacity=.10, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
+% thin grey frames around the two terms a method chooses
 \draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
-\fill[bad, fill opacity=.07, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 \draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 % label of the centering term, centred on its box
 \node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize average over all candidate tokens $v$ at position $t$\\ \normalsize ($\tilde r_v = 1$ for SC)};

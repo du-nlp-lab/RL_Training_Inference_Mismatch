@@ -883,7 +883,12 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-family .eq-weights th:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .eq-family .eq-def.eq-tag { align-self: center; font: .84rem/1.35 var(--font-text); color: var(--c); border: 0; border-radius: 6px; }
 .eq-family .eq-def.eq-tag strong { color: inherit; }
-.eq-family .eq-def:not(.is-on) { background: none; }      /* the tint is kept for the terms in the equation */
+/* only the two engines are coloured (blue, orange): the ratio, the centering and their notes stay in the text colour */
+.eq-live .eq-stage.eq-family { --eq-defn: var(--text); --eq-bad: var(--text); background: var(--surface); }      /* no background tint either */
+.eq-live .eq-stage.eq-family::before { display: none; }
+.eq-family .eq-def-title, .eq-family .eq-def.eq-tag { color: var(--text); }
+.eq-family .eq-def.eq-table { border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.eq-family .eq-def:not(.is-on) { background: none; }
 .eq-family .eq-defs { align-items: flex-start; }
 .eq-family .eq-def { position: relative; }           /* equations.js moves each box over the term it explains */
 .eq-family .eq-defs.above .eq-def.eq-tag { align-self: flex-end; }
@@ -894,7 +899,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-family .eq-main [data-eq-mark="w"] { --c: var(--eq-defn); } .eq-family .eq-main [data-eq-mark="t2"] { --c: var(--eq-bad); --up: -.5em; --down: -.1em; }
 .eq-family .eq-main [data-eq-mark="w"]::before, .eq-family .eq-main [data-eq-mark="t2"]::before {
   content: ""; position: absolute; z-index: -1; inset: var(--up, -.12em) -.2em var(--down, -.12em); border-radius: 6px; transition: background-color .2s ease;
-  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 9%, transparent); }
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 .eq-family .eq-main [data-eq-mark].is-on { background: none; box-shadow: none; }
 .eq-family .eq-main [data-eq-mark].is-on::before { background: color-mix(in srgb, var(--c) 20%, transparent); }
 
