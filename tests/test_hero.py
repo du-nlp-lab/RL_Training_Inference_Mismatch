@@ -79,7 +79,8 @@ def test_intro_shows_the_one_family_figure_with_its_explanation(site):
     fig = hero.select_one("figure#hero-18_one_family")
     assert fig is not None and fig.select_one(".fig-num") is None
     assert "adjusted ratio" in fig.get_text() and "REINFORCE" not in fig.get_text()
-    assert "the token's log-probability" in fig.get_text() and "written" not in fig.get_text()
+    assert "log-probability" not in fig.get_text() and "written" not in fig.get_text()
+    assert {d["data-eq-color"] for d in fig.select(".eq-def")} == {"defn", "bad"}      # one colour per choice: ratio, centering
     caps = [f.find_next_sibling().get_text() for f in hero.find_all("figure")]
     assert [c[:9] for c in caps] == ["Figure A.", "Figure B.", "Figure C."]
     heads = [h.get_text(" ", strip=True).split(":")[0] for h in hero.find_all("h3")]

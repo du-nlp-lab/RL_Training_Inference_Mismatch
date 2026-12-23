@@ -1,21 +1,17 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-% the loss: the adjusted ratio (w), the push (t1), the switch (c) and the whole centering term (t2) are marked
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\tilde r_t}}\;\;\;\,\tikzmarknode{t1}{\log\pL(y_t)}\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\tilde r_v}\;\log\pL(v)\bigg]}\;\;\Bigg)\Bigg]$};
-% soft highlight boxes behind the three terms
+% the loss: the adjusted ratio (w), the switch (c) and the whole centering term (t2) are marked
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\tilde r_t}}\;\,\log\pL(y_t)\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\tilde r_v}\;\log\pL(v)\bigg]}\;\;\Bigg)\Bigg]$};
+% two colours only, one per choice: green = the adjusted ratio, red = the centering. Soft highlight boxes behind both
 \fill[defn, fill opacity=.10, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
 \draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
-\fill[signal, fill opacity=.09, rounded corners=4pt] ($(t1.south west)+(-4pt,-5pt)$) rectangle ($(t1.north east)+(4pt,5pt)$);
-\draw[signal, line width=.9pt, rounded corners=4pt] ($(t1.south west)+(-4pt,-5pt)$) rectangle ($(t1.north east)+(4pt,5pt)$);
 \fill[bad, fill opacity=.07, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 \draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
-% labels of the push and of the centering term, each centred on its box
-\node[signal, align=center, anchor=north] (push) at ($(t1.south |- t2.south)+(-16pt,-14pt)$) {\normalsize \textbf{the token's log-probability}};
-\draw[link, draw=signal] (t1.south |- push.north) -- ($(t1.south)+(0,-6pt)$);
+% label of the centering term, centred on its box
 \node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize average over all candidate tokens $v$ at position $t$\\ \normalsize ($\tilde r_v = 1$ for SC)};
 \draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
 % the adjusted ratio: one choice per method, centred on its symbol
-\node[defbox, solid, draw=defn, rounded corners=6pt, fill=defn!5, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize
+\node[defbox, solid, draw=defn, rounded corners=6pt, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
 \multicolumn{4}{@{}l}{\color{defn}\textbf{the adjusted ratio $\tilde r_t$} \;(one choice per method)}\\
@@ -25,7 +21,7 @@
 \end{tabular}};
 \draw[link] (box.south) -- ($(w.north)+(0,6pt)$);
 % the switch c
-\node[defbox, solid, draw=bad, rounded corners=6pt, fill=bad!4, anchor=north west] (cbox) at ($(c.south |- t2.south)+(-18pt,-44pt)$) {\normalsize
+\node[defbox, solid, draw=bad, rounded corners=6pt, anchor=north west] (cbox) at ($(c.south |- t2.south)+(-18pt,-44pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{}}
 \multicolumn{2}{@{}l}{\color{bad}\textbf{the switch $c$}}\\[2pt]
