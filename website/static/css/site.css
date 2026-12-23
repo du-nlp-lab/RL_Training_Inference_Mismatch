@@ -823,12 +823,12 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 /* parts: focusable, highlight on hover / focus / tap */
 .eq-live [data-eq-part] { border-radius: 6px; cursor: pointer; outline: none; transition: opacity .2s ease, background-color .2s ease, box-shadow .2s ease; }
 .eq-live [data-eq-part]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.eq-live.eq-focus [data-eq-part] { opacity: .28; }
+.eq-live.eq-focus [data-eq-part] { opacity: .5; }
 .eq-live.eq-focus [data-eq-part].is-on, .eq-live.eq-focus [data-eq-part].is-host { opacity: 1; }
-.eq-live [data-eq-part].is-on { background: color-mix(in srgb, var(--c) 11%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 11%, transparent); }
+.eq-live [data-eq-part].is-on { background: color-mix(in srgb, var(--c) 5%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 5%, transparent); }
 .eq-live [data-eq-mark] { border-radius: 5px; transition: background-color .2s ease, box-shadow .2s ease; }
 .eq-live [data-eq-mark]:not([data-eq-color]) { --c: var(--eq-defn); }
-.eq-live [data-eq-mark].is-on { background: color-mix(in srgb, var(--c) 15%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 15%, transparent); }
+.eq-live [data-eq-mark].is-on { background: color-mix(in srgb, var(--c) 6%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 6%, transparent); }
 
 /* definition boxes and their connectors */
 .eq-live .eq-defs { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1.5rem; }
@@ -842,11 +842,11 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-live .eq-def:not([data-eq-color]) { --c: var(--eq-defn); }
 .eq-live .eq-def:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .eq-live .eq-def-label { color: var(--c); font: 500 .8rem/1.35 var(--font-text); margin: .15rem 0; }
-.eq-live .eq-def.is-on { border-style: solid; border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--surface)); box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--c) 60%, transparent); }
-.eq-live.eq-focus .eq-def:not(.is-on) { opacity: .45; }
+.eq-live .eq-def.is-on { border-style: solid; border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 3%, var(--surface)); }
+.eq-live.eq-focus .eq-def:not(.is-on) { opacity: .65; }
 .eq-live .eq-links { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: visible; }
 .eq-live .eq-links path { fill: none; stroke: color-mix(in srgb, var(--c) 65%, transparent); stroke-width: 1.4; stroke-dasharray: 4 4; transition: stroke .2s, stroke-width .2s; }
-.eq-live .eq-links path.is-on { stroke: var(--c); stroke-width: 2; stroke-dasharray: none; }
+.eq-live .eq-links path.is-on { stroke: var(--c); stroke-width: 1.5; stroke-dasharray: none; }
 
 /* draw-in: labels and boxes rise in one after another (only with motion allowed; JS adds .eq-anim) */
 .eq-anim .eq-live [data-eq-label], .eq-anim .eq-live .eq-def { opacity: 0; transform: translateY(5px); }
@@ -858,7 +858,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-anim .eq-live.eq-in .eq-def { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1), border-color .2s, background-color .2s, box-shadow .2s; transition-delay: calc(.35s + var(--i, 1) * .12s); }
 .eq-anim .eq-live.eq-in .eq-links path { stroke-dashoffset: 0; transition: stroke-dashoffset .8s ease .6s, stroke .2s, stroke-width .2s; }
 .eq-anim .eq-live.eq-in .eq-links path:not(.is-on) { stroke-dasharray: 4 4; transition-delay: 0s; }
-.eq-anim .eq-live.eq-focus .eq-def:not(.is-on) { opacity: .45; }
+.eq-anim .eq-live.eq-focus .eq-def:not(.is-on) { opacity: .65; }
 .eq-anim .eq-live.eq-settled [data-eq-label], .eq-anim .eq-live.eq-settled .eq-def { transition-delay: 0s; }   /* hover answers at once */
 
 /* "one family": the weight table and the switch */
@@ -892,7 +892,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
   content: ""; position: absolute; z-index: -1; inset: var(--up, -.12em) -.2em var(--down, -.12em); border-radius: 6px; transition: background-color .2s ease;
   border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 .eq-family .eq-main [data-eq-mark].is-on { background: none; box-shadow: none; }
-.eq-family .eq-main [data-eq-mark].is-on::before { background: color-mix(in srgb, var(--c) 20%, transparent); }
+.eq-family .eq-main [data-eq-mark].is-on::before { background: color-mix(in srgb, var(--c) 6%, transparent); }
 
 /* the RL system diagram (sampler ⇄ trainer) */
 .rl-system { display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: auto auto; align-items: center; gap: .9rem 0; font-family: var(--font-text); }
