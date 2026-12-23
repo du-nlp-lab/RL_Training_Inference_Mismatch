@@ -76,7 +76,7 @@ def test_no_written():
 
 
 def test_ratios_carry_their_token():
-    """Per-token ratios are r_t and rho_t, never a bare r or rho; Appendix B's sequence ratio is rho(y)."""
+    """Per-token ratios are r_t and rho_t, never a bare r or rho; Appendix B's sequence ratio is r(y)."""
     for s in MD + FIG_TEXT + LABELS:
         for m in MATH.finditer(s):
             assert not BARE_RATIO.search(m.group(0)), m.group(0)[:120]

@@ -4,7 +4,7 @@
  "00c_log_derivative_trick": "ea20b98a267941fd545653cb335f0b8c497e6403",
  "01_reinforce_gradient": "71420ecb36604272eb2fce519915b4a4301a6c26",
  "02_reinforce_loss": "509ac7a497959a6726a2b0f8d7bb7d356a9060c7",
- "03_ppo_simplified_loss": "55c97b47f861093453f395af96309b01df3ca491",
+ "03_ppo_simplified_loss": "08e4b787d3ee0133e7cd66e29a1602857113970c",
  "04_grpo_objective": "780a6c20b663bf77370a1415e119e2818920029d",
  "04a_rl_system": "4da89debbe41d94a069826c1caa15e52ed2f40b3",
  "05_softmax_score": "8b6eec86df710bf309550790c969a289f2a71f91",
@@ -22,5 +22,5 @@
  "16_sc_loss": "268bf5606fb3909038030c3c7297984b5c45c741",
  "17_sc_tis_loss": "2c8187cff4cba095bd0b4422e621b6245ec7ae22",
  "18_one_family": "4577cde81d6b52bf5fabb2bafd3cc97239af1142",
- "19_token_vs_sequence": "e71215fcbcb4fa89972ca011d30c0cf5b823fbf8"
+ "19_token_vs_sequence": "5dc7cfd56a9cd05ae0af95ee5fd585a1aadb2ef0"
 }

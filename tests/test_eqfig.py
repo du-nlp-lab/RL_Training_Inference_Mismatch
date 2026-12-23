@@ -52,7 +52,12 @@ def test_plain_text_is_the_equation_without_annotations():
 
 
 def test_defbox_parsed():
-    fig = eqfig.convert((SRC / "03_ppo_simplified_loss.tex").read_text(encoding="utf-8"))
+    src = (r"\input{preamble}\begin{tikzpicture}[remember picture]" "\n"
+           r"\node[inner sep=0] (eq) {$\displaystyle \min(\tikzmarknode{rho}{\rho_t}\,A_t)$};" "\n"
+           r"\node[defbox, above=28pt of eq.north -| rho] (box) {$\displaystyle \rho_t = \frac{\pL(y_t)}{\pO(y_t)}$};" "\n"
+           r"\draw[link, shorten >=3pt] (box.south) -- (rho.north);" "\n"
+           r"\end{tikzpicture}\end{document}")
+    fig = eqfig.convert(src)
     assert len(fig.defs) == 1
     d = fig.defs[0]
     assert (d.target, d.side, d.color, d.label) == ("rho", "above", "defn", None)
