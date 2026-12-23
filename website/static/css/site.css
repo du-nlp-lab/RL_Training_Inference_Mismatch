@@ -583,7 +583,7 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
 .title { background: linear-gradient(135deg, var(--heading) 30%, color-mix(in srgb, var(--accent) 75%, var(--heading)));
          -webkit-background-clip: text; background-clip: text; color: transparent; }
 .subtitle { font-size: 1.12rem; line-height: 1.5; font-weight: 450; max-width: 44rem; }
-.byline { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .85rem; }
+.byline { font-size: .85rem; } .byline .reading-time { white-space: nowrap; }
 .hero-links { margin-top: 1.75rem; }
 .btn { height: 2.5rem; padding: 0 1.1rem; border-radius: 999px; font-size: .86rem; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .btn.primary { background: linear-gradient(120deg, var(--accent), var(--accent-2)); border-color: transparent;
