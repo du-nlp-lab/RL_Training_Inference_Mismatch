@@ -15,7 +15,7 @@
 - figures: [00c_log_derivative_trick]
   equation: '\nabla J = \sum_y \pi_{\text{trainer}}(y)\,R(y)\,\nabla \log \pi_{\text{trainer}}(y)'
 - figures: [02_reinforce_loss]
-  equation: '\mathcal L_{\text{REINFORCE}} = -\frac{1}{M}'
+  equation: '\mathcal L_{\text{REINFORCE}} = '
 - figures: [03_ppo_simplified_loss]
   equation: '\mathcal L_{\text{PPO}}'
 - figures: [04_grpo_objective]
@@ -25,9 +25,9 @@
 - figures: [08_signal_drift]
   equation: '\underbrace{\mathbb E_{\pi_{\text{sampler}}}\big[(A - \bar A)'
 - figures: [10a_is_gradient, 10b_is_loss]
-  equation: '\mathcal L_{\text{IS}} = -\frac1M'
+  equation: '\mathcal L_{\text{IS}} = '
 - figures: [11_tis_loss]
-  equation: '\mathcal L_{\text{TIS}} = -\frac1M'
+  equation: '\mathcal L_{\text{TIS}} = '
 - figures: [12_cispo_objective]
   equation: '\mathcal L_{\text{CISPO}}'
 - figures: [13_icepop_loss]
@@ -37,6 +37,6 @@
 - figures: [16_sc_loss]
   equation: '\mathcal L_{\text{SC}} = '
 - figures: [17_sc_tis_loss]
-  equation: '\mathcal L_{\text{SC+TIS}} = -\frac1M'
+  equation: '\mathcal L_{\text{SC+TIS}} = -\,'
 - figures: [19_token_vs_sequence]
   equation: '\underbrace{\prod_{k<t} r_k}_{\text{prefix}}'

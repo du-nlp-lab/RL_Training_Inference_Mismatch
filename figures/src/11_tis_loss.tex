@@ -1,6 +1,6 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\operatorname{sg}\big(\ubc{bad}{\min(r_t,\,C)}{cap the ratio at $C$}\big)\,A_t\,\log \pL(y_t)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{TIS}} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\operatorname{sg}\big(\ubc{bad}{\min(r_t,\,C)}{cap the ratio at $C$}\big)\,\log \pL(y_t)\Bigg]$};
 
 \end{tikzpicture}
 \end{document}

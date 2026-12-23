@@ -5,15 +5,15 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{tikzmark,positioning,arrows.meta,calc}
-% ---- colours (same meaning in every figure) ----
+% ---- colours: only the two engines have one. The other names say what a mark is for; all are the text colour ----
 \definecolor{learner}{RGB}{31,95,170}    % trainer / learner  (blue, as in the notebook plots)
 \definecolor{sampler}{RGB}{222,110,0}    % sampler / inference engine (orange, as in the notebook plots)
-\definecolor{old}{RGB}{118,42,131}       % PPO's old policy (purple)
-\definecolor{defn}{RGB}{56,118,29}       % definitions, dashed boxes, arrows (green)
-\definecolor{bad}{RGB}{178,34,34}        % the problem / what a method removes (brick red)
-\definecolor{score}{RGB}{160,64,120}     % scores (plum)
-\definecolor{signal}{RGB}{0,121,121}     % signal / advantage (teal)
-\definecolor{tip}{RGB}{190,120,0}        % small notes (gold)
+\colorlet{old}{black!92}
+\colorlet{defn}{black!92}
+\colorlet{bad}{black!92}
+\colorlet{score}{black!92}
+\colorlet{signal}{black!92}
+\colorlet{tip}{black!92}
 \newcommand{\pL}{{\boldsymbol{\pi}_{\color{learner}\text{trainer}}}}
 \newcommand{\pS}{{\boldsymbol{\pi}_{\color{sampler}\text{sampler}}}}
 \newcommand{\pO}{{\boldsymbol{\pi}_{\text{old}}}}

@@ -4,12 +4,12 @@
                  align=center, inner sep=10pt},
   flow/.style={-{Stealth[length=10pt]}, line width=1.5pt}]
 % the two engines
-\node[engine, draw=sampler, fill=sampler!7] (S) {%
+\node[engine, draw=sampler] (S) {%
   {\color{sampler}\textbf{SAMPLER}}\\[1pt]
   {\normalsize\color{black!60} vLLM / SGLang}\\[6pt]
   {\normalsize fast inference: generates the answers}\\[2pt]
   {\normalsize its probabilities: $\pS$}};
-\node[engine, draw=learner, fill=learner!7, right=150pt of S] (T) {%
+\node[engine, draw=learner, right=150pt of S] (T) {%
   {\color{learner}\textbf{TRAINER}}\\[1pt]
   {\normalsize\color{black!60} FSDP / Megatron}\\[6pt]
   {\normalsize computes the gradients}\\[2pt]

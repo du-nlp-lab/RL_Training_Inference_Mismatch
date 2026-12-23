@@ -1,5 +1,5 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{IS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\ob{bad}{\operatorname{sg}(r_t)}{importance ratio}\,\ub{signal}{A_t}{advantage}\;\log \pL(y_t)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{IS}} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}\ob{signal}{A_t}{advantage}\;\ub{bad}{\operatorname{sg}(r_t)}{importance ratio}\,\log \pL(y_t)\Bigg]$};
 \end{tikzpicture}
 \end{document}

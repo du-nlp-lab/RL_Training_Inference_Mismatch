@@ -47,8 +47,8 @@ def test_plain_text_is_the_equation_without_annotations():
         r"\cdot R(y)\,\Bigg]")
     src = (SRC / "11_tis_loss.tex").read_text(encoding="utf-8")
     assert eqfig.convert(src).plain == (
-        r"\mathcal{L}_{\text{TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\operatorname{sg}\big(\min(r_t,\,C)\big)"
-        r"\,A_t\,\log \pL(y_t)")
+        r"\mathcal{L}_{\text{TIS}} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\operatorname{sg}\big(\min(r_t,\,C)\big)"
+        r"\,\log \pL(y_t)\Bigg]")
 
 
 def test_defbox_parsed():

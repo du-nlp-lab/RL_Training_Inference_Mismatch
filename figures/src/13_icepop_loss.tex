@@ -1,6 +1,6 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{IcePop}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}\operatorname{sg}\big(r_t\cdot\ubc{bad}{\mathbf{1}\big[\alpha\le r_t\le\beta\big]}{drop tokens outside the band}\big)\,A_t\,\log \pL(y_t)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{IcePop}} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\operatorname{sg}\big(r_t\cdot\ubc{bad}{\mathbf{1}\big[\alpha\le r_t\le\beta\big]}{drop tokens outside the band}\big)\,\log \pL(y_t)\Bigg]$};
 
 \end{tikzpicture}
 \end{document}

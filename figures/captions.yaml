@@ -13,7 +13,7 @@
 01_reinforce_gradient: >-
   **REINFORCE gradient.** On-policy: the answers come from the model we are training.
 02_reinforce_loss: >-
-  **REINFORCE loss.** Its gradient is the update above, averaged over the $M$ sampled tokens.
+  **REINFORCE loss.** Its gradient is the update above, with the tokens of an answer added up.
 03_ppo_simplified_loss: >-
   **PPO-Simplified.** $\rho_t$ compares the trainer with the policy at the start of the batch; the clip stops the
   update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$ in the direction its advantage pushes ($\rho_t > 1+\epsilon$ with $A_t > 0$, $\rho_t < 1-\epsilon$ with $A_t < 0$).

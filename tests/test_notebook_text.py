@@ -24,10 +24,10 @@ def test_no_sg_on_the_sampler_probability():
 
 def test_sc_tis_keeps_sg_on_the_weight_only():
     f17 = (SRC / "17_sc_tis_loss.tex").read_text(encoding="utf-8")
-    assert r"\sum_{v\in\mathcal{H}}\operatorname{sg}(" in f17 and r"\,\pS(v)\,\log\pL(v)" in f17   # the adjusted ratio first
+    assert r"\sum_{v\in\mathcal{H}}\pS(v)\,\operatorname{sg}(" in f17 and r"\,\log\pL(v)" in f17   # the order of Figure C
     assert "operatorname{sg}" not in (SRC / "18_one_family.tex").read_text(encoding="utf-8")   # the map shows no sg (user's call)
     sc_tis = next(s for s in CELLS if r"\mathcal L_{\text{SC+TIS}}" in s)
-    assert r"\sum_{v\in\mathcal H} \operatorname{sg}(\tilde r_v)\,\pi_{\text{sampler}}(v)" in sc_tis and r"\operatorname{sg}(\tilde r_t)" in sc_tis
+    assert r"\sum_{v\in\mathcal H} \pi_{\text{sampler}}(v)\,\operatorname{sg}(\tilde r_v)" in sc_tis and r"\operatorname{sg}(\tilde r_t)" in sc_tis
 
 
 def test_candidates_are_v_and_the_old_symbols_are_gone():
@@ -40,6 +40,20 @@ def test_candidates_are_v_and_the_old_symbols_are_gone():
     assert r"y\sim\pS" in fig and r"\sum_{t=1}^{T}" in fig and r"\tilde r_v" in fig      # a whole rollout, then its tokens
 
 
+def test_method_losses_are_written_like_figure_c():
+    """Every loss is an expectation over answers of a sum over their tokens, A_t first (user's call); only the two
+    engines have a colour in the figures."""
+    losses = [l for s in CELLS for l in s.split("\n") if re.match(r"(\$\$|)\\mathcal L_\{\\text\{(REINFORCE|PPO|PPO\+TIS|IS|TIS|CISPO|IcePop|SC|SC\+TIS)\}\} = ", l)]
+    assert len(losses) == 9
+    for l in losses:
+        assert re.search(r"= -\\,\\mathbb E_\{y\\sim \\pi_\{\\text\{(trainer|old|sampler)\}\}\}\\Big\[\\sum_\{t=1\}\^\{T\} ", l), l[:120]
+    for name in ("02_reinforce_loss", "03_ppo_simplified_loss", "10b_is_loss", "11_tis_loss", "13_icepop_loss", "16_sc_loss", "17_sc_tis_loss"):
+        tex = (SRC / f"{name}.tex").read_text(encoding="utf-8")
+        assert r"\sum_{t=1}^{T}" in tex and r"\frac{1}{M}" not in tex, name
+    colours = re.findall(r"\\definecolor\{(\w+)\}", (SRC.parent / "preamble.tex").read_text(encoding="utf-8"))
+    assert colours == ["learner", "sampler"]
+
+
 def test_sg_defined_where_it_is_first_used():
     md = [(i, s) for i, s in enumerate(CELLS) if NB["cells"][i]["cell_type"] == "markdown"]
     notation = next(i for i, s in md if "Notation" in s)
@@ -48,9 +62,10 @@ def test_sg_defined_where_it_is_first_used():
 
 
 def test_score_centering_names_the_token_y_t():
-    """Section 10 and its figures write the token at position t as y_t, never a bare y (user's call)."""
+    """Section 10 and its figures write the token at position t as y_t, never a bare y (user's call);
+    a y drawn from the sampler, as in Figure C, is the whole answer."""
     import re
-    bare = re.compile(r"(?<![\\a-zA-Z])y(?![_a-zA-Z])")
+    bare = re.compile(r"(?<![\\a-zA-Z])y(?![_a-zA-Z]|\\sim)")
     sec = next(s for s in CELLS if 'id="sec-10-score-centering"' in s)
     for m in re.finditer(r"\$\$?[^$]+\$\$?", sec):
         assert not bare.search(m.group(0)), m.group(0)

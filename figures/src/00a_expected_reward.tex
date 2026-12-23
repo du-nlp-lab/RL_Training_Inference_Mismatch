@@ -1,5 +1,5 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle J \;=\; \ob{learner}{\mathbb{E}_{y\sim\pL}\big[R(y)\big]}{expected reward} \;=\; \ub{tip}{\sum_{\text{all answers } y}}{every answer\\the model could generate}\ob{learner}{\pL(y)}{how likely\\$y$ is}\;\ub{signal}{R(y)}{its reward\\($\pm 1$)}$};
+\node[inner sep=0] (eq) {$\displaystyle J \;=\; \ob{tip}{\mathbb{E}_{y\sim\pL}\big[R(y)\big]}{expected reward} \;=\; \ub{tip}{\sum_{\text{all answers } y}}{every answer\\the model could generate}\ob{tip}{\pL(y)}{how likely\\$y$ is}\;\ub{signal}{R(y)}{its reward\\($\pm 1$)}$};
 \end{tikzpicture}
 \end{document}

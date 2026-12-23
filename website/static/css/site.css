@@ -754,16 +754,16 @@ details.code-fold > summary:hover { border-color: var(--ring); }
    shades (same meanings as the notebook figures). equations.js adds the highlight, connectors and draw-in. */
 :root {
   --eq-ink: var(--text);
-  --eq-learner: #1f5faa; --eq-sampler: #b45309; --eq-old: #762a83; --eq-defn: #38761d;
-  --eq-bad: #b42323;     --eq-score: #9d3b74;   --eq-signal: #00706f; --eq-tip: #8a5a00;
+  --eq-learner: #1f5faa; --eq-sampler: #b45309; --eq-old: var(--text); --eq-defn: var(--text);
+  --eq-bad: var(--text);     --eq-score: var(--text);   --eq-signal: var(--text); --eq-tip: var(--text);
 }
 :root[data-theme="dark"] {
-  --eq-learner: #82b4ff; --eq-sampler: #ffab66; --eq-old: #d7a3e6; --eq-defn: #95d475;
-  --eq-bad: #ff8a80;     --eq-score: #f29bcb;   --eq-signal: #5fd4c8; --eq-tip: #f2c25a;
+  --eq-learner: #82b4ff; --eq-sampler: #ffab66; --eq-old: var(--text); --eq-defn: var(--text);
+  --eq-bad: var(--text);     --eq-score: var(--text);   --eq-signal: var(--text); --eq-tip: var(--text);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --eq-learner: #82b4ff; --eq-sampler: #ffab66; --eq-old: #d7a3e6; --eq-defn: #95d475;
-  --eq-bad: #ff8a80;     --eq-score: #f29bcb;   --eq-signal: #5fd4c8; --eq-tip: #f2c25a;
+  --eq-learner: #82b4ff; --eq-sampler: #ffab66; --eq-old: var(--text); --eq-defn: var(--text);
+  --eq-bad: var(--text);     --eq-score: var(--text);   --eq-signal: var(--text); --eq-tip: var(--text);
 } }
 [data-eq-color="learner"] { --c: var(--eq-learner); } [data-eq-color="sampler"] { --c: var(--eq-sampler); }
 [data-eq-color="old"] { --c: var(--eq-old); }         [data-eq-color="defn"] { --c: var(--eq-defn); }
@@ -774,15 +774,8 @@ details.code-fold > summary:hover { border-color: var(--ring); }
 figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-live .eq-stage {
   position: relative; padding: 1.5rem 1.25rem 1.35rem; border: 1px solid var(--border); border-radius: var(--radius);
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 70%),
-    var(--surface);
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(15, 42, 74, .04);
-}
-.eq-live .eq-stage::before {                         /* the same gradient edge as the code cards */
-  content: ""; position: absolute; inset: -1px -1px auto; height: 2px; border-radius: var(--radius) var(--radius) 0 0;
-  background: linear-gradient(90deg, var(--eq-learner), var(--eq-sampler) 55%, transparent);
-  opacity: .55;
 }
 .eq-live figcaption { max-width: 44rem; margin: .85rem auto 0; }
 /* the card hugs its equation (labels are zero-width in KaTeX, hence the floor) instead of spanning the column */
@@ -843,7 +836,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-live .eq-defs.below { margin-top: 1.6rem; }
 .eq-live .eq-def {
   max-width: 100%; min-width: 0; box-sizing: border-box; padding: .5rem .85rem; border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent);
-  border-radius: 10px; background: color-mix(in srgb, var(--c) 4%, var(--surface)); cursor: default; outline: none;
+  border-radius: 10px; background: var(--surface); cursor: default; outline: none;
   transition: border-color .2s, background-color .2s, opacity .2s, box-shadow .2s, transform .2s;
 }
 .eq-live .eq-def:not([data-eq-color]) { --c: var(--eq-defn); }
@@ -884,8 +877,6 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 .eq-family .eq-def.eq-tag { align-self: center; font: .84rem/1.35 var(--font-text); color: var(--c); border: 0; border-radius: 6px; }
 .eq-family .eq-def.eq-tag strong { color: inherit; }
 /* only the two engines are coloured (blue, orange): the ratio, the centering and their notes stay in the text colour */
-.eq-live .eq-stage.eq-family { --eq-defn: var(--text); --eq-bad: var(--text); background: var(--surface); }      /* no background tint either */
-.eq-live .eq-stage.eq-family::before { display: none; }
 .eq-family .eq-def-title, .eq-family .eq-def.eq-tag { color: var(--text); }
 .eq-family .eq-def.eq-table { border-color: color-mix(in srgb, var(--text) 35%, transparent); }
 .eq-family .eq-def:not(.is-on) { background: none; }
@@ -905,7 +896,7 @@ figure.eq-live { margin: 1.9rem 0 2.1rem; text-align: center; }
 
 /* the RL system diagram (sampler ⇄ trainer) */
 .rl-system { display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: auto auto; align-items: center; gap: .9rem 0; font-family: var(--font-text); }
-.rl-engine { padding: .9rem 1rem; border: 1.5px solid var(--c); border-radius: 14px; background: color-mix(in srgb, var(--c) 7%, var(--surface)); line-height: 1.35; }
+.rl-engine { padding: .9rem 1rem; border: 1.5px solid var(--c); border-radius: 14px; background: var(--surface); line-height: 1.35; }
 .rl-sampler { --c: var(--eq-sampler); } .rl-trainer { --c: var(--eq-learner); }
 .rl-name { font-weight: 700; letter-spacing: .08em; color: var(--c); }
 .rl-tech { font-size: .78rem; color: var(--muted); margin-bottom: .45rem; }

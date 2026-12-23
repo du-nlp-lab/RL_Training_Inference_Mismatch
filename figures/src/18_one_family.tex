@@ -1,5 +1,4 @@
 \input{preamble}
-\colorlet{defn}{black!92}\colorlet{bad}{black!92}   % here only the two engines are coloured
 \begin{tikzpicture}[remember picture]
 % the loss: the adjusted ratio (w), the switch (c) and the whole centering term (t2) are marked
 \node[inner sep=0] (eq) {$\displaystyle \mathcal{L} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\,\Bigg(\;\;\tikzmarknode{w}{{\color{defn}\tilde r_t}}\;\,\log\pL(y_t)\;\;-\;\;\tikzmarknode{c}{{\color{bad}c}}\;\;\tikzmarknode{t2}{\bigg[\sum_{v}\pS(v)\;{\color{defn}\tilde r_v}\;\log\pL(v)\bigg]}\;\;\Bigg)\Bigg]$};

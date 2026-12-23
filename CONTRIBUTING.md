@@ -56,7 +56,7 @@ docs/                                   built site (not committed)
 A markdown image pointing at `figures/png/NN.png` becomes a numbered, captioned, zoomable figure on the site.
 `make figures` stores the PNG inside the notebook as an attachment so it also shows in Colab and on GitHub; re-run
 it after editing a figure. Colours mean the same thing everywhere: **blue** = trainer, **orange** = sampler,
-**purple** = the prefix of an answer (Appendix B), **red** = the problem, or the one thing a method changes.
+and nothing else has a colour: braces, boxes and labels stay in the text colour.
 
 Building figures needs LaTeX with TikZ (`texlive-latex-extra`, `texlive-pictures`) and poppler (`pdftocairo`,
 `pdftoppm`). Only changed figures are rebuilt (`make figures-all` rebuilds everything). CI doesn't need LaTeX;

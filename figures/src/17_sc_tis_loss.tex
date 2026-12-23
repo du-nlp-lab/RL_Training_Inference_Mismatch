@@ -1,6 +1,6 @@
 \input{preamble}
 \begin{tikzpicture}[remember picture]
-\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC+TIS}} \;=\; -\frac{1}{M}\sum_{t=1}^{M}A_t\Big(\operatorname{sg}({\color{bad}\tilde r_t})\,\log\pL(y_t)\;-\;\sum_{v\in\mathcal{H}}\operatorname{sg}(\tikzmarknode{w}{{\color{bad}\tilde r_v}})\,\pS(v)\,\log\pL(v)\Big)$};
+\node[inner sep=0] (eq) {$\displaystyle \mathcal{L}_{\text{SC+TIS}} \;=\; -\,\mathbb{E}_{y\sim\pS}\Bigg[\sum_{t=1}^{T}A_t\Big(\operatorname{sg}({\color{bad}\tilde r_t})\,\log\pL(y_t)\;-\;\sum_{v\in\mathcal{H}}\pS(v)\,\operatorname{sg}(\tikzmarknode{w}{{\color{bad}\tilde r_v}})\,\log\pL(v)\Big)\Bigg]$};
 \node[defbox, draw=bad, above=20pt of eq.north -| w] (box) {$\displaystyle \tilde r_v = \min\Big(\frac{\pL(v)}{\pS(v)},\; C\Big)$};
 \node[bad, above=2pt of box] {\normalsize capped ratio of the candidate $v$};
 \draw[link, draw=bad] (box.south) -- (w.north);
