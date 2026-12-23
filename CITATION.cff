@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If this tutorial is useful in your work, please cite it as below."
+type: software
+title: "When the Sampler Is Not the Trainer: Training–Inference Mismatch in LLM Reinforcement Learning, from REINFORCE to Score Centering"
+authors:
+  - family-names: Fahim
+    given-names: Md
+  - family-names: Du
+    given-names: Xinya
+    orcid: "https://orcid.org/0000-0003-4255-8013"
+date-released: "2026-12-23"
+url: "https://du-nlp-lab.github.io/RL_Training_Inference_Mismatch/"
+repository-code: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch"
+license: MIT

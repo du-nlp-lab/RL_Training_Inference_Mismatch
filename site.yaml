@@ -5,7 +5,7 @@
 # title: "When the Sampler Is Not the Trainer"
 # subtitle: "Training–inference mismatch in LLM reinforcement learning: from REINFORCE to Score Centering"
 
-authors: ["Xinya Du", "Md Fahim"]   # shown in the small line under the title
+authors: ["Md Fahim", "Xinya Du"]   # shown in the small line under the title
 date: "December 2026"
 description: >-
   An annotated, runnable walkthrough of training–inference mismatch in RL for language models:
