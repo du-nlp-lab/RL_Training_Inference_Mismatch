@@ -16,9 +16,9 @@ const line = (over) => Object.assign({ x: [0, 1], y: [0, 1], color: "#1f77b4", a
 const tests = {
   "one trace per line and per bar label"() {
     const spec = { size: [8, 4], axes: [axes({
-      lines: [line({ label: "TIS" }), line({ label: "IS", color: "#d4a017" })],
-      bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#008080", alpha: 1, label: "true update" },
-             { orient: "v", x: 1, y: 0, w: 0.4, h: -0.2, color: "#008080", alpha: 1, label: "true update" }],
+      lines: [line({ label: "TIS" }), line({ label: "IS", color: "#cf9400" })],
+      bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#526174", alpha: 1, label: "true update" },
+             { orient: "v", x: 1, y: 0, w: 0.4, h: -0.2, color: "#526174", alpha: 1, label: "true update" }],
     })] };
     const { data } = toPlotly(spec, { dark: false });
     const names = data.filter((t) => t.showlegend !== false).map((t) => t.name);
@@ -80,7 +80,7 @@ const tests = {
 
   "draw-in: lines start with 2 points and grow to all of them"() {
     const spec = { size: [8, 4], axes: [axes({ lines: [line({ x: [0, 1, 2, 3, 4, 5], y: [0, 1, 2, 3, 4, 5] })],
-      bars: [{ orient: "h", x: 0, y: 0, w: 0.8, h: 0.6, color: "#2ca02c", alpha: 1, label: null }] })] };
+      bars: [{ orient: "h", x: 0, y: 0, w: 0.8, h: 0.6, color: "#0b7a24", alpha: 1, label: null }] })] };
     const start = startState(toPlotly(spec, { dark: false }).data);
     const ln = start.find((t) => t._role === "line"), bar = start.find((t) => t._role === "bar");
     assert.deepStrictEqual(ln.x, [0, 1]);
@@ -107,7 +107,7 @@ const tests = {
   "narrow screens: a bars-only panel is shorter than a curve panel"() {
     const spec = { size: [13, 4], axes: [
       axes({ domain: [0.05, 0.55, 0.1, 0.9], title: "Training", lines: [line()] }),
-      axes({ domain: [0.65, 0.95, 0.1, 0.9], title: "Final", bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#d4a017", alpha: 1, label: null }] })] };
+      axes({ domain: [0.65, 0.95, 0.1, 0.9], title: "Final", bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#cf9400", alpha: 1, label: null }] })] };
     const { layout } = toPlotly(spec, { dark: false, narrow: true });
     const h1 = layout.yaxis.domain[1] - layout.yaxis.domain[0], h2 = layout.yaxis2.domain[1] - layout.yaxis2.domain[0];
     assert.ok(h2 < h1 * 0.75, `bar panel ${h2} vs curve panel ${h1}`);
@@ -117,7 +117,7 @@ const tests = {
   "narrow screens: legend below everything, no tiny value labels, flat category labels"() {
     const spec = { size: [8, 4], axes: [axes({ xticks: [[0, "token 0\nR=1.0"]],
       texts: [{ x: 0, y: 0.1, ref: "data", text: "+0.12", color: "#696969", size: 7, ha: "center", va: "bottom", rotation: 0, bold: false },
-              { x: 0, y: 0.9, ref: "data", text: "pushed up", color: "#2ca02c", size: 8, ha: "left", va: "bottom", rotation: 0, bold: false }] })] };
+              { x: 0, y: 0.9, ref: "data", text: "pushed up", color: "#0b7a24", size: 8, ha: "left", va: "bottom", rotation: 0, bold: false }] })] };
     const { layout } = toPlotly(spec, { dark: false, narrow: true });
     assert.strictEqual(layout.legend.yref, "container");
     assert.deepStrictEqual(layout.annotations.map((a) => a.text), ["pushed up"]);
@@ -156,25 +156,23 @@ const tests = {
   },
 
   // ── v2 design layer ──────────────────────────────────────────────────────────────────────────
-  "paletteFor: notebook colours map to the validated palette, per theme"() {
-    assert.strictEqual(paletteFor("#d62728", false), "#ec4647");     // REINFORCE red
-    assert.strictEqual(paletteFor("#d62728", true), "#eb6263");
-    assert.strictEqual(paletteFor("#008080", false), "#257de0");     // on-policy target: learner blue
-    assert.strictEqual(paletteFor("#2ca02c", true), "#0aac23");      // TIS green
-    assert.strictEqual(paletteFor("#123456", false), "#123456");     // unknown colours pass through
-    assert.strictEqual(paletteFor("#3b528b", false), "#3b528b");     // viridis (a sequential ramp) is kept
+  "paletteFor: the notebook's colours are the light theme, each with a dark step"() {
+    assert.strictEqual(paletteFor("#dc3b3b", false), "#dc3b3b");     // the mismatch, not fixed
+    assert.strictEqual(paletteFor("#dc3b3b", true), "#ef5f5f");
+    assert.strictEqual(paletteFor("#1f5faa", true), "#82b4ff");      // the trainer, as in the equations
+    assert.strictEqual(paletteFor("#123456", true), "#123456");      // unknown colours pass through
   },
   "lines use the palette colour of the theme"() {
-    const spec = { size: [8, 4], axes: [axes({ lines: [line({ color: "#d62728", label: "REINFORCE" })] })] };
-    assert.strictEqual(toPlotly(spec, { dark: false }).data[0].line.color, "#ec4647");
-    assert.strictEqual(toPlotly(spec, { dark: true }).data[0].line.color, "#eb6263");
+    const spec = { size: [8, 4], axes: [axes({ lines: [line({ color: "#dc3b3b", label: "REINFORCE" })] })] };
+    assert.strictEqual(toPlotly(spec, { dark: false }).data[0].line.color, "#dc3b3b");
+    assert.strictEqual(toPlotly(spec, { dark: true }).data[0].line.color, "#ef5f5f");
     assert.strictEqual(toPlotly(spec, { dark: false }).data[0].line.width, 2);
   },
   "seed bands are light and the hover card shows mean ± std"() {
     const xs = [0, 1, 2];
     const spec = { size: [8, 4], axes: [axes({
-      lines: [line({ x: xs, y: [0.2, 0.5, 0.7], color: "#d4a017", label: "IS" })],
-      fills: [{ x: [0, 1, 2, 2, 1, 0], y: [0.1, 0.4, 0.6, 0.8, 0.6, 0.3], color: "#d4a017", alpha: 0.3 }],
+      lines: [line({ x: xs, y: [0.2, 0.5, 0.7], color: "#cf9400", label: "IS" })],
+      fills: [{ x: [0, 1, 2, 2, 1, 0], y: [0.1, 0.4, 0.6, 0.8, 0.6, 0.3], color: "#cf9400", alpha: 0.3 }],
     })] };
     const { data } = toPlotly(spec, { dark: false });
     const fill = data.find((t) => t._role === "fill"), ln = data.find((t) => t._role === "line");
@@ -203,7 +201,7 @@ const tests = {
     assert.ok(ann[0].text.includes("IS") || ann[1].text.includes("IS"));
   },
   "single-panel line charts get end labels instead of a legend"() {
-    const spec = { size: [8, 3.4], axes: [axes({ lines: [line({ label: "IS", y: [0, 0.2] }), line({ label: "TIS", color: "#2ca02c", y: [0, 0.8] })] })] };
+    const spec = { size: [8, 3.4], axes: [axes({ lines: [line({ label: "IS", y: [0, 0.2] }), line({ label: "TIS", color: "#0b7a24", y: [0, 0.8] })] })] };
     const { layout } = toPlotly(spec, { dark: false });
     const ends = layout.annotations.filter((a) => a._end);
     assert.strictEqual(ends.length, 2);
@@ -218,16 +216,16 @@ const tests = {
     const curve = { size: [13, 3.8], axes: [axes({ domain: [0.05, 0.6, 0.1, 0.9], xlabel: "training step",
       lines: [line({ x: steps, y: steps.map((s) => s / 600), label: "IS" })],
       fills: [{ x: steps.concat(steps.slice().reverse()), y: steps.map(() => 0).concat(steps.map(() => 1)), color: "#1f77b4", alpha: 0.12 }] }),
-      axes({ domain: [0.7, 0.95, 0.1, 0.9], bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#d4a017", alpha: 1, label: null }] })] };
+      axes({ domain: [0.7, 0.95, 0.1, 0.9], bars: [{ orient: "h", x: 0, y: 0, w: 0.5, h: 0.4, color: "#cf9400", alpha: 1, label: null }] })] };
     assert.strictEqual(toPlotly(curve, { dark: false }).layout.meta.replay, true);
     const weights = { size: [8, 3.4], axes: [axes({ lines: [line({ label: "IS" })] })] };
     assert.ok(!(toPlotly(weights, { dark: false }).layout.meta || {}).replay);
   },
   "bars have rounded data ends"() {
-    const spec = { size: [8, 4], axes: [axes({ bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#d62728", alpha: 1, label: "REINFORCE" }] })] };
+    const spec = { size: [8, 4], axes: [axes({ bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#dc3b3b", alpha: 1, label: "REINFORCE" }] })] };
     const bar = toPlotly(spec, { dark: false }).data.find((t) => t._role === "bar");
     assert.ok(bar.marker.cornerradius >= 2);
-    assert.strictEqual(bar.marker.color[0], "rgba(236,70,71,1)");
+    assert.strictEqual(bar.marker.color[0], "rgba(220,59,59,1)");
   },
   "endLabels: a noisy line is labelled at the level it ends at, not at its last spike"() {
     const n = 600, y = Array.from({ length: n }, (_, i) => (i >= n - 30 ? (i === n - 1 ? 0.9 : 0.4) : 0.2));

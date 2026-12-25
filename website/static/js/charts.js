@@ -8,35 +8,19 @@
     light: { text: "#334155", muted: "#64748b", grid: "rgba(15, 42, 74, 0.07)", axis: "#cbd5e1", hoverbg: "#ffffff", hoverborder: "#e2e8f0" },
     dark: { text: "#dbe3ee", muted: "#94a3b8", grid: "rgba(148, 163, 184, 0.12)", axis: "#334155", hoverbg: "#111c31", hoverborder: "#24324a" },
   };
-  // The notebook's matplotlib colours -> a validated palette (dataviz skill's reference hues, light | dark steps).
-  // Each method keeps one colour on the whole page; red means only "the uncorrected run". The assignment was
-  // searched so that series that share a chart stay apart (normal vision ΔE >= 15, CVD as far as possible).
-  var HUE = { blue: ["#257de0", "#338ced"], red: ["#ec4647", "#eb6263"], gold: ["#c98f00", "#f2c94c"],
-              green: ["#008a17", "#0aac23"], magenta: ["#ee7fac", "#e24d8b"], pink: ["#d6336c", "#f783ac"],
-              aqua: ["#00b894", "#00a888"], orange: ["#f47230", "#e76624"], yellow: ["#f2a600", "#d28e05"] };
-  var PALETTE = {
-    "#008080": "blue",    // on-policy REINFORCE (the target) and the true update: the learner's blue
-    "#1f77b4": "blue",    // trainer p
-    "#ff7f0e": "orange",  // sampler q
-    "#d62728": "red",     // REINFORCE (uncorrected)
-    "#daa520": "magenta", // GRPO · INT8
-    "#d4a017": "gold",    // IS
-    "#2ca02c": "green",   // TIS
-    "#8c564b": "gold",    // PPO-Simplified
-    "#f4a460": "gold",    // PPO-Simplified on q (dashed vs solid where both appear)
-    "#bcbd22": "magenta", // CISPO
-    "#17becf": "pink",    // IcePop
-    "#9400d3": "aqua",    // Score Centering
-    "#ff1493": "orange",  // SC + TIS (orange: only the sampler q uses it too, and never in the same chart)
-    "#9467bd": "green",   // GRPO
-    "#7f7f7f": "green",   // reuse 4x, no clip
-    "#5aa9a3": "magenta", // every reward +1
-    "#3a3f47": "yellow",  // every reward -1
+  // The notebook's colours (COLORS in its plotting cell) are the light theme's; this maps each one to its dark step.
+  // Blue and orange mean only the trainer and the sampler, gray and black "no mismatch", red "mismatch, not fixed";
+  // every method has its own colour. Checked: series that share a chart stay apart, also for colour-blind readers.
+  var DARK = {
+    "#1f5faa": "#82b4ff", "#b45309": "#ffab66",   // trainer, sampler (as in the equations)
+    "#526174": "#8c9bb0", "#111827": "#f1f5f9",   // no mismatch: on-policy REINFORCE and the true update, GRPO
+    "#dc3b3b": "#ef5f5f", "#f2a3a3": "#8f4a4f",   // the mismatch, not fixed (and a lighter second series)
+    "#a8a400": "#d2cf4a", "#cf9400": "#efb93f",   // PPO-Simplified, IS
+    "#0b7a24": "#2a9d48", "#ec7fb5": "#ffaad2",   // TIS, CISPO
+    "#b526c2": "#d25be0", "#10b9a6": "#3fe0cd",   // IcePop, Score Centering
+    "#6d4bd8": "#8f75f0",                         // SC + TIS
   };
-  function paletteFor(hex, dark) {
-    var h = PALETTE[String(hex).toLowerCase()];
-    return h ? HUE[h][dark ? 1 : 0] : hex;
-  }
+  function paletteFor(hex, dark) { return dark && DARK[String(hex).toLowerCase()] || hex; }
   var FONT = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
   function rgba(hex, a) {
@@ -237,7 +221,7 @@
         shapes.push({ type: "line", layer: "above", xref: vertical ? xr : xr + " domain", yref: vertical ? yr + " domain" : yr,
                       x0: vertical ? l.x[0] : l.x[0], x1: vertical ? l.x[0] : l.x[1],
                       y0: vertical ? l.y[0] : l.y[0], y1: vertical ? l.y[1] : l.y[0],
-                      line: { color: isGray(l.color) ? th.muted : col(l.color), width: Math.max(1.5, l.width), dash: l.dash }, opacity: l.alpha });
+                      line: { color: l.color === "#d3d3d3" ? th.axis : isGray(l.color) ? th.muted : col(l.color), width: Math.max(1.5, l.width), dash: l.dash }, opacity: l.alpha });
         if (l.label && legendFor(l.label)) {
           data.push({ type: "scatter", mode: "lines", x: [null], y: [null], name: l.label, showlegend: true,
                       line: { color: isGray(l.color) ? th.muted : col(l.color), width: 2, dash: l.dash }, hoverinfo: "skip", xaxis: xr, yaxis: yr, _role: "legend" });
@@ -294,7 +278,7 @@
       if (ax.length === 1 && !narrow && mine.length >= 2 && mine.length <= 5 && !(a.bars || []).length
           && a.yscale !== "log" && ya.range) {
         var s0 = spec.size || [8, 4];
-        var est = Math.max(300, Math.min(720 * s0[1] / s0[0] + 70, 560)) - 90;
+        var est = 195;   // the plot area of a 320px-high chart (heightFor), minus title and axis: labels never collide
         endLabels(mine, ya.range, est, th.text).forEach(function (e) { annotations.push(e); });
         var longest = Math.max.apply(null, mine.map(function (t) { return t.name.length; }));
         layout.margin.r = Math.max(layout.margin.r, Math.round(24 + longest * 7.8));
@@ -312,6 +296,12 @@
     layout.shapes = shapes;
     layout.annotations = annotations;
     if (!showLegend) layout.margin.b = 56;
+    else if (!narrow) {                         // the legend gets its own rows, clear of the axis title
+      var chars = data.reduce(function (n, d) { return d.showlegend ? n + visibleLength(String(d.name || "")) + 7 : n; }, 0);
+      var twoLineTicks = ax.some(function (a) { return (a.xticks || []).some(function (x) { return /\n|<br>/.test(String(x.label || x[1] || x)); }); });
+      layout.legend.yref = "container"; layout.legend.y = 0; layout.legend.yanchor = "bottom";
+      layout.margin.b = 58 + 26 * Math.ceil(chars / 105) + (twoLineTicks ? 16 : 0);
+    }
     if (titleLines > 1) layout.margin.t += 22 * (titleLines - 1);
     if (stacked || replay) layout.meta = {};
     if (stacked) layout.meta.stacked = ax.length;
@@ -388,10 +378,12 @@
   function heightFor(box, spec, meta, layout) {
     var w = box.clientWidth || 720, s = spec.size || [8, 4];
     if (meta && meta.stacked && layout && layout.height) return layout.height;   // set by toPlotly in pixels
-    if (box.closest && box.closest(".hero-intro")) return w < 560 ? 400 : 320;   // the intro chart supports the text: keep it low
-    if (w < 560) return Math.round(Math.max(330, w * 0.8) + 120);
-    var h = w * (s[1] / s[0]) + 70;
-    return Math.round(Math.max(300, Math.min(h, 560)));
+    if (w < 560) return 400;
+    // every chart is about as low as the one in the opening section; only a long list of bars needs more room
+    var rows = 0;
+    spec.axes.forEach(function (a) { rows = Math.max(rows, a.bars.filter(function (b) { return b.orient === "h"; }).length); });
+    var below = layout && layout.margin ? layout.margin.b - 58 : 0;
+    return (rows > 4 ? 130 + 34 * rows : 320) + Math.max(0, below);
   }
 
   function animate(Plotly, box, start, D) {
