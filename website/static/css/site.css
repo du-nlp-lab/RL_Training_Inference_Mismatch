@@ -245,7 +245,7 @@ h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:
 }
 .md-cell pre code { font: inherit; background: none; border: 0; padding: 0; color: inherit; }
 .notebook details:not(.code-fold):not(.output-fold) {
-  margin: 1rem auto; padding: .1rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
+  margin: 1rem auto; padding: .1rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: none;
 }
 .notebook details:not(.code-fold):not(.output-fold) > summary {
   cursor: pointer; padding: .55rem 0; font: 600 .92rem var(--font-ui); color: var(--accent);
