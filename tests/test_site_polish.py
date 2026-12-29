@@ -48,6 +48,7 @@ def test_the_sidebar_lists_the_introduction_and_the_citation(site):
     assert groups[0].endswith("Introduction"), groups[:2]
     for hid in ("roadmap", "notation", "citation"):
         assert hid in toc, hid
+    assert toc.index("notation") < toc.index("roadmap")      # symbols right after the introduction that uses them
     assert toc.index("roadmap") < toc.index("part-1-the-dataset-the-task-and-the-tools")
     assert toc[-1] == "citation"
 
