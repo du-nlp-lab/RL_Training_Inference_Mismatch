@@ -94,8 +94,8 @@ def test_section_references_in_the_text_are_links(site):
     assert not bare, bare
     a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 3.2")
     assert a["href"] == "#sec-3-2-what-the-mismatch-does-to-reinforce-ppo-simplified-and"
-    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 3.2.2")
-    assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("3.2.2 What the failure looks like")
+    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 3.2.4")
+    assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("3.2.4 What the failure looks like")
 
 
 def test_acknowledgements_is_on_the_page_but_not_in_the_outline_or_sidebar(site):
@@ -123,3 +123,18 @@ def test_sections_are_numbered_by_part():
             if m:
                 count += 1
                 assert m.group(1) == f"{part}.{count}", ln
+
+
+def test_numbered_subsections_count_up_within_their_section():
+    """### 1.3.1, 1.3.2 … without gaps, under ## 1.3; Algorithm Details, Code, Compare and Train stay unnumbered."""
+    sec, k, seen = None, 0, 0
+    for c in json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]:
+        if c["cell_type"] != "markdown":
+            continue
+        for ln in text(c).splitlines():
+            if m := re.match(r"## (\d\.\d) ", ln):
+                sec, k = m.group(1), 0
+            elif m := re.match(r"### (\d\.\d)\.(\d) ", ln):
+                k, seen = k + 1, seen + 1
+                assert (m.group(1), int(m.group(2))) == (sec, k), ln
+    assert seen == 16

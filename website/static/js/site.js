@@ -316,7 +316,7 @@
     if (id && !el && bareId(id) !== id) {        // a link from before the sections were renumbered: same name, new number
       var name = MERGED[bareId(id)] || bareId(id);
       el = Array.prototype.filter.call(document.querySelectorAll("[id^='sec-'], [id^='part-']"),
-                                       function (e) { return bareId(e.id) === name; })[0];
+                                       function (e) { var b = bareId(e.id); return b === name || (b.length > 40 && name.indexOf(b) === 0); })[0];
       if (el) { history.replaceState(null, "", "#" + el.id); el.scrollIntoView(); }
     }
     var d = el && el.closest && el.closest("details");
