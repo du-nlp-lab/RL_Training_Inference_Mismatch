@@ -9,7 +9,7 @@
         <tr data-method="cispo"><th>CISPO</th><td>{{ m("\\min(r_t,\\,1{+}\\epsilon_{\\text{high}})") }}</td><th>IcePop</th><td>{{ m("r_t\\,\\mathbf{1}[\\alpha\\le r_t\\le\\beta]") }}</td></tr>
       </table>
     </div>
-    <div class="eq-def eq-tag" data-eq-target="t2" data-eq-color="bad"><strong>centering term</strong>, switched on by {{ m("c") }}<br>average over all candidate tokens {{ m("v") }} at position {{ m("t") }}<br>({{ m("\\tilde r_v = 1") }} for SC)</div>
+    <div class="eq-def eq-tag" data-eq-target="t2" data-eq-color="bad"><strong>centering term</strong>, switched on by {{ m("c") }}<br>average over all candidate tokens {{ m("v") }} at position {{ m("t") }}<br>{{ m("\\tilde r_v") }}: the adjusted ratio of {{ m("v") }}, from {{ m("r_v = \\pL(v)/\\pS(v)") }}<br>SC: {{ m("\\tilde r_v = 1") }}, SC + TIS: {{ m("\\tilde r_v = \\min(r_v,\\,C)") }}</div>
   </div>
   <div class="eq-main">{{ eq }}</div>
   <div class="eq-defs below">

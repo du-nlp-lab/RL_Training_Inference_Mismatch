@@ -146,3 +146,10 @@ def test_roadmap_links_every_part_and_no_tab_ate_a_backslash():
     for n in range(1, 6):
         assert f"- **[Part {n}](#part-{n}-" in text(cells[2])
     assert not [i for i, c in enumerate(cells) if c["cell_type"] == "markdown" and "\t" in text(c)]
+
+
+def test_introduction_defines_the_candidate_ratio():
+    """Figure C uses r_v, so the figure and the text next to it say what it is."""
+    intro = text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
+    assert r"r_v = \pi_{\text{trainer}}(v)/\pi_{\text{sampler}}(v)" in intro
+    assert r"r_v = \pL(v)/\pS(v)" in (NB_PATH.parent / "figures" / "src" / "18_one_family.tex").read_text(encoding="utf-8")

@@ -6,10 +6,10 @@
 \draw[defn, line width=.9pt, rounded corners=4pt] ($(w.south west)+(-4pt,-5pt)$) rectangle ($(w.north east)+(4pt,5pt)$);
 \draw[bad, line width=.9pt, rounded corners=5pt] ($(t2.south west)+(-4pt,-5pt)$) rectangle ($(t2.north east)+(4pt,5pt)$);
 % label of the centering term, centred on its box
-\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize average over all candidate tokens $v$ at position $t$\\ \normalsize ($\tilde r_v = 1$ for SC)};
+\node[bad, align=center, anchor=south] (cen) at ($(t2.north)+(0,24pt)$) {\normalsize \textbf{centering term}, switched on by $c$\\ \normalsize average over all candidate tokens $v$ at position $t$\\ \normalsize $\tilde r_v$: the adjusted ratio of $v$, from $r_v = \pL(v)/\pS(v)$\\ \normalsize SC: $\tilde r_v = 1$, \ SC + TIS: $\tilde r_v = \min(r_v,\,C)$};
 \draw[link, draw=bad] (cen.south) -- ($(t2.north)+(0,6pt)$);
 % the adjusted ratio: one choice per method, centred on its symbol
-\node[defbox, solid, draw=defn, rounded corners=6pt, anchor=south] (box) at ($(w.north |- t2.north)+(0,58pt)$) {\normalsize
+\node[defbox, solid, draw=defn, rounded corners=6pt, anchor=south] (box) at ($(w.north |- t2.north)+(0,104pt)$) {\normalsize
 \renewcommand{\arraystretch}{1.4}%
 \begin{tabular}{@{}l@{\quad}l@{\qquad\quad}l@{\quad}l@{}}
 \multicolumn{4}{@{}l}{\color{defn}\textbf{the adjusted ratio $\tilde r_t$} \;(one choice per method)}\\
