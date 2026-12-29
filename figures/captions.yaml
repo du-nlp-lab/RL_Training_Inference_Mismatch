@@ -15,11 +15,11 @@
 02_reinforce_loss: >-
   **REINFORCE loss.** Its gradient is the update above, with the tokens of an answer added up.
 03_ppo_simplified_loss: >-
-  **PPO-Simplified.** $\rho_t$ compares the trainer with the policy at the start of the batch; the clip stops the
-  update once $\rho_t$ leaves $[1-\epsilon, 1+\epsilon]$ in the direction its advantage pushes ($\rho_t > 1+\epsilon$ with $A_t > 0$, $\rho_t < 1-\epsilon$ with $A_t < 0$).
+  **PPO-Simplified.** PPO's ratio compares the trainer with the policy at the start of the batch; the clip stops the
+  update once the ratio leaves $[1-\epsilon, 1+\epsilon]$ in the direction its advantage pushes (above $1+\epsilon$ with $A_t > 0$, below $1-\epsilon$ with $A_t < 0$).
 04_grpo_objective: >-
   **GRPO objective** (paper notation: prompt $x$, $G$ answers $o_1,\dots,o_G$ per prompt, $o_{i,t}$ = token $t$ of
-  answer $i$, $R_i$ = its reward). The new idea is the group-relative advantage $\hat A_{i,t}$, so no critic is
+  answer $i$, $R_i$ = its reward; every probability is given the prompt and the earlier tokens). The new idea is the group-relative advantage $\hat A_{i,t}$, so no critic is
   needed. $\beta$ weights a KL penalty to a frozen reference model; this tutorial uses $\beta = 0$.
 04a_rl_system: >-
   **Two programs, one model.** The sampler generates the answers and records $\log \pi_{\text{sampler}}$; the trainer recomputes $\pi_{\text{trainer}}$ for
@@ -43,8 +43,8 @@
 11_tis_loss: >-
   **Truncated IS.** The IS loss with the ratio capped at $C$ ($C = 2$ here).
 12_cispo_objective: >-
-  **CISPO** (the paper's objective, with its ratio renamed $\rho_{i,t}$ as in the GRPO figure). The ratio is clipped and treated as a constant, but every token
-  keeps its log-prob gradient, unlike PPO's clip. $\rho_{i,t}$ is this tutorial's $\rho_t = \pi_{\text{trainer}}(y_t)/\pi_{\text{old}}(y_t)$. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here $\rho_t = r_t$, and only the upper cap $\min(\rho_t, 1.2)$ is used.
+  **CISPO** (the paper's objective, in the notation of the GRPO figure). The ratio is clipped and treated as a constant, but every token
+  keeps its log-prob gradient, unlike PPO's clip. The code passes the sampler's $\log \pi_{\text{sampler}}$ as $\log \pi_{\text{old}}$, so here the ratio is $r_t$, and only the upper cap $\min(r_t, 1.2)$ is used.
 13_icepop_loss: >-
   **IcePop.** Tokens whose ratio falls outside the band $[\alpha, \beta]$ are multiplied by 0.
 14_sc_definition: >-

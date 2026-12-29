@@ -39,7 +39,7 @@ def test_outline_links_every_section_in_order(site):
     toc = [a["href"][1:] for a in site.select("nav.toc a[href^='#']")]
     intro = [a["href"][1:] for a in site.select("nav.toc .toc-part:first-child a[href^='#']")]
     assert intro and site.select_one("nav.toc .toc-part:first-child > a").get_text(strip=True) == "Introduction"
-    # the Introduction group is in the sidebar only; the notebook's outline starts at Part 0
+    # the Introduction group is in the sidebar only; the notebook's outline starts at Part 1
     assert outline_links(nb) == toc[len(intro):]
     assert not set(intro) & set(outline_links(nb))
 
@@ -92,10 +92,10 @@ def test_section_references_in_the_text_are_links(site):
             linked = re.sub(r"\[[^\]]*\]\(#[\w-]+\)", "", line)  # drop the links, then look for what is left
             bare += [(i, m.group(0)) for m in REF.finditer(linked)]
     assert not bare, bare
-    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 5")
-    assert a["href"] == "#sec-5-what-the-mismatch-does-to-reinforce-ppo-simplified-and"
-    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 5.2")
-    assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("5.2 What the failure looks like")
+    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 3.2")
+    assert a["href"] == "#sec-3-2-what-the-mismatch-does-to-reinforce-ppo-simplified-and"
+    a = next(a for a in site.select(".notebook a[href^='#']") if a.get_text() == "Section 3.2.2")
+    assert site.find(id=a["href"][1:]).get_text(" ", strip=True).startswith("3.2.2 What the failure looks like")
 
 
 def test_acknowledgements_is_on_the_page_but_not_in_the_outline_or_sidebar(site):
@@ -106,3 +106,20 @@ def test_acknowledgements_is_on_the_page_but_not_in_the_outline_or_sidebar(site)
     assert h.get("id")
     assert h["id"] not in outline_links(nb)
     assert not site.select(f"nav.toc a[href='#{h['id']}']")
+
+
+def test_sections_are_numbered_by_part():
+    """Every numbered section starts with its part's number: 1.1 … 2.1 … 3.1 … (2026-12-28)."""
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    part, count = None, 0
+    for c in nb["cells"]:
+        if c["cell_type"] != "markdown":
+            continue
+        for ln in text(c).splitlines():
+            m = re.match(r"# Part (\d) ", ln)
+            if m:
+                part, count = m.group(1), 0
+            m = re.match(r"## (\d+\S*) ", ln)
+            if m:
+                count += 1
+                assert m.group(1) == f"{part}.{count}", ln

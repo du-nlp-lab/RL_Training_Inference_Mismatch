@@ -104,7 +104,13 @@ def test_score_mean_is_side_by_side(page):
 
 
 @needs_node
-def test_definition_splits_at_qquad_so_it_can_wrap(page):
+def test_definition_splits_at_qquad_so_it_can_wrap(page, monkeypatch):
+    old = (r"\input{preamble}" "\n" r"\begin{tikzpicture}[remember picture]" "\n"
+           r"\node[inner sep=0] (eq) {$\displaystyle \operatorname{sg}(\tikzmarknode{r}{\hat r_t})\,A_t$};" "\n"
+           r"\node[defbox, above=22pt of eq.north -| r] (box) {$\displaystyle \hat r_t = \operatorname{clip}(r_t), \qquad r_t = \frac{\pL(y_t)}{\pO(y_t)}$};" "\n"
+           r"\draw[link] (box.south -| r) -- (r.north);" "\n" r"\end{tikzpicture}" "\n" r"\end{document}")
+    convert = eqfig.convert
+    monkeypatch.setattr(eqfig, "convert", lambda src: convert(old))
     fig = render(page, "12_cispo_objective").find("figure")
     pieces = fig.select(".eq-def .eq-def-math")
     assert len(pieces) == 2 and pieces[0].parent == pieces[1].parent

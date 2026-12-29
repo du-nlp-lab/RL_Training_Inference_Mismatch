@@ -62,11 +62,11 @@ def test_sg_defined_where_it_is_first_used():
 
 
 def test_score_centering_names_the_token_y_t():
-    """Section 10 and its figures write the token at position t as y_t, never a bare y (user's call);
+    """Section 4.5 and its figures write the token at position t as y_t, never a bare y (user's call);
     a y drawn from the sampler, as in Figure C, is the whole answer."""
     import re
     bare = re.compile(r"(?<![\\a-zA-Z])y(?![_a-zA-Z]|\\sim)")
-    sec = next(s for s in CELLS if 'id="sec-10-score-centering"' in s)
+    sec = next(s for s in CELLS if 'id="sec-4-5-score-centering"' in s)
     for m in re.finditer(r"\$\$?[^$]+\$\$?", sec):
         assert not bare.search(m.group(0)), m.group(0)
     for f in ("14_sc_definition", "15_sc_logit_values", "16_sc_loss", "17_sc_tis_loss"):
@@ -106,7 +106,7 @@ def test_harsher_sampler_is_appendix_c_with_every_method():
     assert appendix[2] == "## C. A harsher sampler"
     assert appendix[3] == "## D. Using the methods in verl"
     assert appendix[4] == "## E. Glossary"
-    part_iv = next(i for i, l in heads if l.startswith("# Part IV"))
+    part_iv = next(i for i, l in heads if l.startswith("# Part 5"))
     harsh = [i for i, c in enumerate(NB["cells"]) if "massive=200" in text(c) and c["cell_type"] == "code"]
     assert harsh and all(i > part_iv for i in harsh)
     runs = "".join(text(NB["cells"][i]) for i in harsh)
@@ -166,8 +166,8 @@ def test_ppo_caption_describes_a_one_sided_clip():
     assert "direction its advantage pushes" in cap
 
 
-def test_y_is_an_answer_until_section_5_then_one_token():
-    sec5 = next(s for s in CELLS if 'id="sec-5-what-the-mismatch' in s)
+def test_y_is_an_answer_until_section_3_2_then_one_token():
+    sec5 = next(s for s in CELLS if 'id="sec-3-2-what-the-mismatch' in s)
     assert "In this section, $y$ is one token" in sec5
     assert r"a\sim" not in (SRC / "09_is_identity.tex").read_text(encoding="utf-8")
     glossary = next(s for s in CELLS if "## E. Glossary" in s)
@@ -175,7 +175,7 @@ def test_y_is_an_answer_until_section_5_then_one_token():
 
 
 def test_sc_tis_is_explained_as_tis_plus_a_correction():
-    s = next(s for s in CELLS if "### 10.2 SC + TIS" in s)
+    s = next(s for s in CELLS if "### 4.5.2 SC + TIS" in s)
     assert "r_v > C" in s and "exactly IS" in s
     code = next(s for s in CELLS if "Real rewards: SC + TIS vs SC" in s or "Real rewards: TIS, SC and SC + TIS" in s)
     assert '"TIS": average_update(tis_loss, TOY_Q)' in code and "mean |error|" in code
@@ -194,9 +194,9 @@ def test_matching_the_target_is_hedged_the_same_everywhere():
     assert not [s for s in CELLS if "above the on-policy target" in s or "end above the on-policy target" in s]
 
 
-def test_section_10_is_called_score_centering():
+def test_section_4_5_is_called_score_centering():
     every = "\n".join(CELLS)
-    assert "## 10. Score Centering\n" in every and "Score Function Centering" not in every
+    assert "## 4.5 Score Centering\n" in every and "Score Function Centering" not in every
 
 
 def test_notation_table_defines_c_the_scores_and_r_v():

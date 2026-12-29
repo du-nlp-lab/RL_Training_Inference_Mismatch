@@ -14,11 +14,11 @@ policy gradients and how importance sampling, TIS, CISPO, IcePop and score cente
 
 ## What's inside
 
-- **Part 0: Setup.** Mini-Countdown task, verifier, a tiny policy model with an INT8 sampler, the training loop.
-- **Part I: Policy gradients.** REINFORCE, PPO-Simplified (no critic), GRPO.
-- **Part II: The mismatch.** Where it comes from and what it does to each algorithm.
-- **Part III: The fixes.** IS, TIS, CISPO, IcePop, score centering (SC), SC + TIS.
-- **Part IV: Summary.** All methods side by side.
+- **Part 1: Setup.** Mini-Countdown task, verifier, a tiny policy model with an INT8 sampler, the training loop.
+- **Part 2: Policy gradients.** REINFORCE, PPO-Simplified (no critic), GRPO.
+- **Part 3: The mismatch.** Where it comes from and what it does to each algorithm.
+- **Part 4: The fixes.** IS, TIS, CISPO, IcePop, score centering (SC), SC + TIS.
+- **Part 5: Summary.** All methods side by side.
 - **Appendix.** Stale sampler weights, token-level vs sequence-level correction, a harsher sampler, using the methods in verl, glossary.
 
 ## Running it

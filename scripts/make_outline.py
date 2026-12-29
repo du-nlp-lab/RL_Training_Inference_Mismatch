@@ -5,8 +5,8 @@ For every Part (#) and section (##) heading, except the title:
   * an anchor line `<a id="ID" name="ID"></a>` right above the heading, so `#ID` links work in Jupyter;
     ID is the id the website gives that heading (same rule as website/build.py), so the same link works there;
   * one entry in the outline: a nested list of links between `<!-- outline:start -->` and `<!-- outline:end -->`;
-  * the same anchor above each numbered sub-section (### 5.2 …), so the text can link to it;
-  * cross-references in the text ("Section 5", "Section 0.4", "Part II", "Appendix A") become links to them.
+  * the same anchor above each numbered sub-section (### 3.2.2 …), so the text can link to it;
+  * cross-references in the text ("Section 3.2", "Section 1.4", "Part 3", "Appendix A") become links to them.
 
 A cell tagged `no-outline` (the Acknowledgements) gets no anchor and no entry. The ### headings of cells tagged
 `outline-intro` (the introduction) get an anchor only: the website lists them in the sidebar as the "Introduction"
@@ -32,8 +32,8 @@ import build  # noqa: E402
 NB = ROOT / "training_inference_mismatch.ipynb"
 START, END = "<!-- outline:start -->", "<!-- outline:end -->"
 HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}|###) +(.+)$", re.M)
-NUMBERED = re.compile(r"\d+\.\d+ ")
-REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)?)|Part (0|IV|III|II|I)|Appendix ([A-E]))\b(?![^\[]*\]\(#)")
+NUMBERED = re.compile(r"\d+(?:\.\d+)+ ")
+REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)*)|Part (\d)|Appendix ([A-E]))\b(?![^\[]*\]\(#)")
 text = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
 
 
@@ -72,8 +72,8 @@ def apply(nb: dict) -> dict:
                 return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
             if hashes == "###" and not NUMBERED.match(md):
                 return m.group(0)       # other sub-headings ("Code", "Algorithm Details", …): no anchor
-            if hashes == "###":         # a numbered sub-section: the website prefixes its section's number
-                hid = build.unique("sec-" + label.split(".")[0] + "-" + build.slugify(label), used)
+            if hashes == "###":         # a numbered sub-section
+                hid = site_id(label, used)
                 return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
             hid = site_id(label, used)
             entries.append((len(hashes), label, hid, False))
@@ -83,12 +83,12 @@ def apply(nb: dict) -> dict:
         if new != s:
             cell["source"] = new.splitlines(keepends=True)
 
-    # cross-references in the text: "Section 5" -> the section numbered 5, "Part II" -> Part II, "Appendix A" -> A
+    # cross-references in the text: "Section 3.2" -> the section numbered 3.2, "Part 3" -> Part 3, "Appendix A" -> A
     targets = {}
     for cell in nb["cells"]:
         for hid, hashes, md in re.findall(r'<a id="([\w-]+)" name="[\w-]+"></a>\n(#+) +(.+)', text(cell)):
             label = heading_text(md)
-            m = re.match(r"(Part (?:0|IV|III|II|I)|Appendix|\d+(?:\.\d+)?|[A-E])\b", label)
+            m = re.match(r"(Part \d|Appendix|\d+(?:\.\d+)*|[A-E])\b", label)
             if m:
                 key = m.group(1)
                 key = f"Section {key}" if key[0].isdigit() else f"Appendix {key}" if len(key) == 1 else key

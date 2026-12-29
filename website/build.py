@@ -790,7 +790,7 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         else:   # sub-headings ("Code", "Algorithm Details", …) get their section's number: "8-code", "5-the-math-…"
             m = re.match(r"(part-[a-z0-9]+|\d+(?:-\d+)*|[a-z])-", parent)
             short = m.group(1) if m else "-".join(parent.split("-")[:2])
-            slug = f"{short}-{own}" if short else own
+            slug = own if not short or re.match(r"\d+(?:-\d+)+-", own) else f"{short}-{own}"   # "2.2.1 …" has it already
         if slug[0].isdigit():
             slug = "sec-" + slug                       # ids that start with a letter are easier to use in CSS/JS
         h["id"] = unique(slug, used)

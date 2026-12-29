@@ -316,8 +316,14 @@
   });
 
   /* ── open folded code when a link points inside it ── */
+  function bareId(id) { return id.replace(/^(sec(-\d+)+|part-[0-9ivx]+)-/, ""); }
   function revealHash() {
-    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var id = location.hash && decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    if (id && !el && bareId(id) !== id) {        // a link from before the sections were renumbered: same name, new number
+      el = Array.prototype.filter.call(document.querySelectorAll("[id^='sec-'], [id^='part-']"),
+                                       function (e) { return bareId(e.id) === bareId(id); })[0];
+      if (el) { history.replaceState(null, "", "#" + el.id); el.scrollIntoView(); }
+    }
     var d = el && el.closest && el.closest("details");
     if (d) d.open = true;
   }

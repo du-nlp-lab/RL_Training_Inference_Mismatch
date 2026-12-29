@@ -69,7 +69,7 @@ def test_opening_paragraph_is_said_once():
 def test_run_line_sits_in_the_setup_section_not_in_the_introduction():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     assert "Run all" not in text(hero_cell(nb))
-    setup = next(text(c) for c in nb["cells"] if "## 0.1 Setup" in text(c))
+    setup = next(text(c) for c in nb["cells"] if "## 1.1 Setup" in text(c))
     assert "open the notebook in Colab or Jupyter" in setup
 
 
@@ -99,12 +99,12 @@ def test_one_family_cispo_weight_uses_r_in_the_introduction(site):
     soup, _ = site
     for fid in ("hero-18_one_family",):
         tex = " ".join(a.get_text() for a in soup.find(id=fid).find_all("annotation"))
-        assert r"\min(r_t,\,1{+}" in tex and r"\rho" not in tex, fid      # rho_t = r_t here; Section 8 introduces rho
+        assert r"\min(r_t,\,1{+}" in tex and r"\rho" not in tex, fid
 
 
 def test_summary_table_links_every_method_to_its_section(site):
     soup, _ = site
-    sec = soup.find(id="part-iv-summary")
+    sec = soup.find(id="part-5-summary")
     table = next(t for t in sec.find_all_next("table") if t.find_parent("figure") is None)
     head = [th.get_text(" ", strip=True) for th in table.select("thead th")]
     assert head[0] == "Method" and head[1].startswith("Adjusted ratio") and head[2].startswith("Centering"), head
@@ -116,14 +116,14 @@ def test_summary_table_links_every_method_to_its_section(site):
     assert intro.startswith("Every method in this notebook")
 
 
-def test_summary_defines_w_above_and_r_rho_inside_the_table():
+def test_summary_defines_w_above_and_the_ratios_inside_the_table():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     s = next(text(c) for c in nb["cells"] if "Every method in this notebook" in text(c) and "| Method |" in text(c))
     head = s[:s.index("| Method |")]
     assert r"\operatorname{sg}(\tilde r_t)\,\log \pi_{\text{trainer}}(y_t)" in head             # the adjusted ratio in the shared loss
-    assert "r_t =" not in head and r"\rho_t =" not in head                 # r and rho are defined in the table rows
+    assert "r_t =" not in head                                               # the ratios are defined in the table rows
     rows = {ln.split("|")[1].strip(): ln for ln in s.splitlines() if ln.startswith("| ")}
-    assert r"\rho_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
+    assert r"\dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{old}}(y_t)}" in rows["PPO-Simplified"]
     assert r"r_t = \dfrac{\pi_{\text{trainer}}(y_t)}{\pi_{\text{sampler}}(y_t)}" in rows["IS"]
 
 
@@ -131,3 +131,18 @@ def test_summary_has_no_numbered_section():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     every = "\n".join(text(c) for c in nb["cells"])
     assert "## 11." not in every and "sec-11-" not in every and "Section 11" not in every
+
+
+def test_no_rho_anywhere_a_reader_sees():
+    """r_t is the only ratio symbol; PPO's ratio is written out as pi_trainer/pi_old (2026-12-28)."""
+    root = NB_PATH.parent
+    seen = {f"cell {i}": text(c) for i, c in enumerate(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]) if c["cell_type"] == "markdown"}
+    seen |= {p.name: p.read_text(encoding="utf-8") for p in [*(root / "figures" / "src").glob("*.tex"), root / "figures" / "captions.yaml"]}
+    assert [k for k, s in seen.items() if "\\rho" in s or "\u03c1" in s] == []
+
+
+def test_roadmap_links_every_part_and_no_tab_ate_a_backslash():
+    cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
+    for n in range(1, 6):
+        assert f"- **[Part {n}](#part-{n}-" in text(cells[2])
+    assert not [i for i, c in enumerate(cells) if c["cell_type"] == "markdown" and "\t" in text(c)]
