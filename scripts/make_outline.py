@@ -6,7 +6,7 @@ For every Part (#) and section (##) heading, except the title:
     ID is the id the website gives that heading (same rule as website/build.py), so the same link works there;
   * one entry in the outline: a nested list of links between `<!-- outline:start -->` and `<!-- outline:end -->`;
   * the same anchor above each numbered sub-section (### 3.2.2 …), so the text can link to it;
-  * cross-references in the text ("Section 3.2", "Section 1.4", "Part 3", "Appendix A") become links to them.
+  * cross-references in the text ("Section 3.2", "Section 1.2", "Part 3", "Appendix A") become links to them.
 
 A cell tagged `no-outline` (the Acknowledgements) gets no anchor and no entry. The ### headings of cells tagged
 `outline-intro` (the introduction) get an anchor only: the website lists them in the sidebar as the "Introduction"

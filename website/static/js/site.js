@@ -316,12 +316,18 @@
   });
 
   /* ── open folded code when a link points inside it ── */
+  var MERGED = {                                   // Part 1 sections that were merged (2026-12-28): old name -> new name
+    "setup": "the-dataset-the-task-and-the-tools",
+    "the-task-from-countdown-to-mini-countdown": "the-task-mini-countdown",
+    "the-verifier-and-the-rl-view": "the-verifier-how-an-answer-is-scored"
+  };
   function bareId(id) { return id.replace(/^(sec(-\d+)+|part-[0-9ivx]+)-/, ""); }
   function revealHash() {
     var id = location.hash && decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
     if (id && !el && bareId(id) !== id) {        // a link from before the sections were renumbered: same name, new number
+      var name = MERGED[bareId(id)] || bareId(id);
       el = Array.prototype.filter.call(document.querySelectorAll("[id^='sec-'], [id^='part-']"),
-                                       function (e) { return bareId(e.id) === bareId(id); })[0];
+                                       function (e) { return bareId(e.id) === name; })[0];
       if (el) { history.replaceState(null, "", "#" + el.id); el.scrollIntoView(); }
     }
     var d = el && el.closest && el.closest("details");

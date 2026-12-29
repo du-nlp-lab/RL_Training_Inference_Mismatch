@@ -66,11 +66,11 @@ def test_opening_paragraph_is_said_once():
     assert md.count("RL for language models repeats one loop") == 1 and md.count("TL;DR") == 1
 
 
-def test_run_line_sits_in_the_setup_section_not_in_the_introduction():
+def test_run_line_opens_part_1_not_the_introduction():
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     assert "Run all" not in text(hero_cell(nb))
-    setup = next(text(c) for c in nb["cells"] if "## 1.1 Setup" in text(c))
-    assert "open the notebook in Colab or Jupyter" in setup
+    setup = next(text(c) for c in nb["cells"] if "To run everything yourself" in text(c))
+    assert "open the notebook in Colab or Jupyter" in setup and "#" not in setup.split("(#")[0]
 
 
 def test_intro_shows_the_one_family_figure_with_its_explanation(site):
