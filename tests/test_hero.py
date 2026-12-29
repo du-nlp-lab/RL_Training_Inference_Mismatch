@@ -144,7 +144,7 @@ def test_no_rho_anywhere_a_reader_sees():
 def test_roadmap_links_every_part_and_no_tab_ate_a_backslash():
     cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
     for n in range(1, 6):
-        assert f"- **[Part {n}](#part-{n}-" in text(cells[2])
+        assert f"- [Part {n}](#part-{n}-" in text(cells[2])
     assert not [i for i, c in enumerate(cells) if c["cell_type"] == "markdown" and "\t" in text(c)]
 
 
@@ -159,3 +159,7 @@ def test_summary_defines_the_candidate_ratio_before_the_shared_loss():
     cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
     s = next(text(c) for c in cells if "Every method in this notebook" in text(c) and "| Method |" in text(c))
     assert s.index(r"r_v = \pi_{\text{trainer}}(v)/\pi_{\text{sampler}}(v)") < s.index("$$")
+
+
+def test_tldr_heading_is_bold():
+    assert "> **TL;DR**\n" in text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
