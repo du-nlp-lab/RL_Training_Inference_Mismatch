@@ -182,6 +182,12 @@ def figure_spec(fig) -> dict:
 _original_show = None
 
 
+def centred(png_b64: str) -> str:
+    """The plot as HTML, centred: GitHub and Colab put a plain image output on the left (scripts/embed_figures.py
+    adds the same copy to saved outputs)."""
+    return f'<div align="center"><img src="data:image/png;base64,{png_b64}" alt="plot"></div>'
+
+
 def _display(bundle: dict) -> None:
     from IPython.display import display
     display(bundle, raw=True)
@@ -200,7 +206,8 @@ def _png(fig) -> bytes:
 def _show(*args, **kwargs) -> None:
     for num in plt.get_fignums():
         fig = plt.figure(num)
-        bundle = {"image/png": base64.b64encode(_png(fig)).decode("ascii")}
+        png = base64.b64encode(_png(fig)).decode("ascii")
+        bundle = {"image/png": png, "text/html": centred(png)}   # GitHub and Colab show the HTML copy, centred
         try:
             bundle[MIME] = figure_spec(fig)
         except Exception:

@@ -724,13 +724,24 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
     title = title or nb_path.stem.replace("_", " ")
 
     # 3) equation figures, other images, headings, tables, links
+    fig_url, plot_url = cfg.get("figure_url") or "\0", cfg.get("plot_url") or "\0"
     for img in soup.find_all("img"):
         src = img.get("src", "")
         stem = Path(src.removeprefix("attachment:")).stem
         hero = img.find_parent("section", class_="hero-intro") is not None
-        if re.match(r"(attachment:|(\./)?figures/(png|svg)/)", src) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
+        holder = img.parent                    # the notebook centres its pictures: <div align="center"><img></div>
+        if (src.startswith((fig_url, plot_url)) and holder is not None and holder.name == "div"
+                and holder.get("align") == "center" and len(holder.find_all(True)) == 1):
+            p = soup.new_tag("p")              # the site lays it out as markdown's ![alt](src) would: <p><img></p>
+            holder.replace_with(p)
+            p.append(img)
+            del img["width"]
+        if src.startswith(fig_url) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
             page.figure(img, soup, hero=hero)
-        elif hero and img.get("data-attachment") and hero_chart is not None and Path(img["data-attachment"]).stem == "impact_gap":
+        elif re.match(r"(attachment:|(\./)?figures/(png|svg)/)", src) and (FIG_DIR / "svg" / f"{stem}.svg").exists():
+            page.figure(img, soup, hero=hero)
+        elif hero and hero_chart is not None and (src.startswith(plot_url) and stem == "impact_gap" or
+                                                  img.get("data-attachment") and Path(img["data-attachment"]).stem == "impact_gap"):
             chart = BeautifulSoup(page.chart_tag(*hero_chart, img.get("alt", "")), "html.parser")
             (img.parent if img.parent.name == "p" and len(img.parent.contents) == 1 else img).replace_with(chart)
         elif src.startswith("figures/"):

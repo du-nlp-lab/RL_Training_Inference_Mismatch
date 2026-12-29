@@ -35,7 +35,8 @@ comes from a different runtime.
 training_inference_mismatch.ipynb       the tutorial, saved with outputs
 site.yaml                               title, authors, links, page options
 figures/  src/*.tex                     one annotated equation per file (edit these)
-          svg/, png/                    built; SVG for the site, PNG embedded in the notebook
+          svg/, png/                    built; SVG for the site, PNG for the notebook (loaded from GitHub)
+          plots/                        the intro's plot picture for the notebook (written by embed_figures.py)
           preamble.tex, template.tex    shared colours/macros; starting point for new figures
           captions.yaml, replaces.yaml  captions; which equation each figure replaces on the site
           build-hashes.json             content hashes for up-to-date checks
@@ -44,7 +45,7 @@ website/  build.py                      notebook → docs/index.html
           eqfig.py, katex_render.cjs    equation figures as live KaTeX math, rendered at build time
           templates/, static/           page layout, CSS, JS, vendored KaTeX/Plotly/fonts
 scripts/  build_figures.py              LaTeX → SVG + PNG (--check: up to date?)
-          embed_figures.py              figure PNGs → notebook cell attachments
+          embed_figures.py              notebook pictures for GitHub/Colab: centred, website-sized, from the repo
           export_artifact.py            optional: the site as one self-contained HTML file
 tests/                                  unit tests (make test)
 .github/workflows/pages.yml             build and deploy on push to main
@@ -54,8 +55,10 @@ docs/                                   built site (not committed)
 ## Equation figures
 
 A markdown image pointing at `figures/png/NN.png` becomes a numbered, captioned, zoomable figure on the site.
-`make figures` stores the PNG inside the notebook as an attachment so it also shows in Colab and on GitHub; re-run
-it after editing a figure. Colours mean the same thing everywhere: **blue** = trainer, **orange** = sampler,
+`make figures` turns it into a centred `<img>` that loads the PNG from GitHub (site.yaml `figure_url`) at the
+width it has on the site, so it shows in Colab (which hides cell attachments) and on GitHub at the right size, and it
+gives every plot output a centred copy. Offline Jupyter shows the plain equation above each figure. Re-run it after
+editing a figure; a changed figure shows in the notebook once it is on `main`. Colours mean the same thing everywhere: **blue** = trainer, **orange** = sampler,
 and nothing else has a colour: braces, boxes and labels stay in the text colour.
 
 Building figures needs LaTeX with TikZ (`texlive-latex-extra`, `texlive-pictures`) and poppler (`pdftocairo`,

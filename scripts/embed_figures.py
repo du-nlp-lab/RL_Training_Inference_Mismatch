@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Embed the equation-figure PNGs into the notebook as cell attachments.
+"""Make the notebook's pictures show on GitHub, in Colab and in Jupyter (the website does not depend on this).
 
-Why: a notebook opened in Colab, or downloaded from the website, does not have the repo's figures/ folder,
-so `![...](figures/png/NN.png)` would be a broken image there. Attachments travel inside the .ipynb.
+What it does:
+  * an equation figure in a markdown cell, written while editing as  ![Title](figures/png/NN_name.png)
+    (or an older  ![Title](attachment:NN_name.png)), becomes
+        <div align="center"><img src="FIGURE_URL/NN_name.png" width="W" alt="Title"></div>
+    FIGURE_URL is site.yaml `figure_url` (the PNGs on GitHub); W is the width the figure has on the website.
+    Why: Colab shows no cell attachments, and GitHub shows a 200-dpi PNG at twice its size, on the left.
+  * the intro's plot picture (impact_gap) is written from the output of the cell tagged hero-chart to
+    figures/plots/impact_gap.png and loaded from site.yaml `plot_url` the same way;
+  * every saved plot output (image/png) also gets a centred HTML copy, which GitHub and Colab show instead of the
+    plain image (website/plot_export.py adds the same copy when the notebook runs).
 
-What it does, for every markdown cell:
-  ![Title](figures/png/NN_name.png)   →   ![Title](attachment:NN_name.png)  + the PNG stored in the cell
-  ![Title](attachment:NN_name.png)    →   attachment refreshed from figures/png/NN_name.png if it changed
-
-So you can keep writing `![Title](figures/png/NN_name.png)` while editing; `make figures` converts it.
+The figures load from GitHub, so offline Jupyter shows the plain equation above each figure, not the figure.
 
     python scripts/embed_figures.py            # update the notebook in place
-    python scripts/embed_figures.py --check    # exit 1 if the notebook's figures are missing or out of date (CI)
+    python scripts/embed_figures.py --check    # exit 1 if the notebook is out of date (CI)
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import html
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -26,58 +32,103 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PNG = ROOT / "figures" / "png"
+PLOTS = ROOT / "figures" / "plots"
 SRC = ROOT / "figures" / "src"
-REF = re.compile(r"!\[([^\]]*)\]\((?:figures/png/|attachment:)([\w.-]+?)\.png\)")
+HERO_PLOT = "impact_gap"
+# a markdown image of a figure, or the HTML this script writes
+REF = re.compile(r'!\[([^\]]*)\]\((?:figures/png/|attachment:)([\w.-]+?)\.png\)'
+                 r'|<div align="center"><img src="[^"]*/([\w.-]+?)\.png" width="\d+" alt="([^"]*)"></div>')
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "website"))
 
 
-def notebook_path() -> Path:
-    cfg = yaml.safe_load((ROOT / "site.yaml").read_text(encoding="utf-8")) or {}
-    return ROOT / cfg.get("notebook", "training_inference_mismatch.ipynb")
+def config() -> dict:
+    return yaml.safe_load((ROOT / "site.yaml").read_text(encoding="utf-8")) or {}
+
+
+def png_width(raw: bytes) -> int:
+    return struct.unpack(">I", raw[16:20])[0]
+
+
+def centred(src: str, width: int, alt: str) -> str:
+    return f'<div align="center"><img src="{src}" width="{width}" alt="{html.escape(alt, quote=True)}"></div>'
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    path = notebook_path()
+    import build_figures
+    from plot_export import centred as centred_plot
+    cfg = config()
+    path = ROOT / cfg.get("notebook", "training_inference_mismatch.ipynb")
     nb = json.loads(path.read_text(encoding="utf-8"))
+    scale = float((cfg.get("page") or {}).get("figure_scale", 1.0))
+    fig_url, plot_url = cfg["figure_url"], cfg["plot_url"]
     changed, problems = 0, []
+
+    # the intro's plot picture: the PNG of the hero-chart cell's output
+    hero_png = None
+    for cell in nb["cells"]:
+        if cell["cell_type"] == "code" and "hero-chart" in cell.get("metadata", {}).get("tags", []):
+            hero_png = next((base64.b64decode("".join(o["data"]["image/png"])) for o in cell.get("outputs", [])
+                             if "image/png" in o.get("data", {})), None)
+    if hero_png is not None:
+        out = PLOTS / f"{HERO_PLOT}.png"
+        if not out.exists() or out.read_bytes() != hero_png:
+            if args.check:
+                problems.append(f"figures/plots/{HERO_PLOT}.png is out of date")
+            else:
+                PLOTS.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(hero_png)
+
     for i, cell in enumerate(nb["cells"]):
+        if cell["cell_type"] == "code":                     # plot outputs: add the centred copy
+            for o in cell.get("outputs", []):
+                d = o.get("data", {})
+                if "image/png" in d:
+                    want = centred_plot("".join(d["image/png"]).strip())
+                    if "".join(d.get("text/html", "")) != want:
+                        changed += 1
+                        if args.check:
+                            problems.append(f"cell {i}: plot output without its centred copy")
+                        else:
+                            d["text/html"] = want
+            continue
         if cell["cell_type"] != "markdown":
             continue
         src = "".join(cell["source"]) if isinstance(cell["source"], list) else cell["source"]
-        # only equation figures (a figures/src/NAME.tex exists); ordinary pasted images are left alone
-        refs = [m for m in REF.finditer(src)
-                if m.group(0).split("(", 1)[1].startswith("figures/") or (SRC / f"{m.group(2)}.tex").exists()]
-        names = [m.group(2) for m in refs if (PNG / f"{m.group(2)}.png").exists()]
-        missing = [m.group(2) for m in refs if not (PNG / f"{m.group(2)}.png").exists()]
-        problems += [f"cell {i}: figures/png/{n}.png does not exist" for n in missing]
-        if not names:
-            continue
-        new_src = REF.sub(lambda m: f"![{m.group(1)}](attachment:{m.group(2)}.png)"
-                          if m.group(2) in names else m.group(0), src)
-        att = dict(cell.get("attachments") or {})
-        for n in names:
-            data = base64.b64encode((PNG / f"{n}.png").read_bytes()).decode()
-            if att.get(f"{n}.png", {}).get("image/png") != data:
-                att[f"{n}.png"] = {"image/png": data}
-        # drop figure attachments no longer referenced in this cell
-        att = {k: v for k, v in att.items() if k[:-4] in names or not (SRC / f"{k[:-4]}.tex").exists()}
-        if new_src != src or att != (cell.get("attachments") or {}):
+
+        def repl(m: re.Match) -> str:
+            name = m.group(2) or m.group(3)
+            alt = m.group(1) if m.group(2) else html.unescape(m.group(4))
+            if name == HERO_PLOT and hero_png is not None:
+                return centred(f"{plot_url}{name}.png", png_width(hero_png), alt)
+            if not (SRC / f"{name}.tex").exists() and not (PNG / f"{name}.png").exists():
+                return m.group(0)                            # not one of ours: left alone
+            png = PNG / f"{name}.png"
+            if not png.exists():
+                problems.append(f"cell {i}: figures/png/{name}.png does not exist")
+                return m.group(0)
+            width = round(png_width(png.read_bytes()) * 96 / build_figures.PNG_DPI * scale)
+            return centred(f"{fig_url}{name}.png", width, alt)
+
+        new_src = REF.sub(repl, src)
+        if new_src != src or cell.get("attachments"):
             changed += 1
             if args.check:
-                problems.append(f"cell {i}: embedded figures are out of date ({', '.join(names)})")
+                problems.append(f"cell {i}: figures not in the GitHub/Colab form (run scripts/embed_figures.py)")
                 continue
             cell["source"] = new_src.splitlines(keepends=True)
-            cell["attachments"] = att
+            cell.pop("attachments", None)                    # the pictures load from the repo now
     for p in problems:
         print("  " + p)
     if args.check:
         print("notebook figures: " + ("up to date" if not problems else f"{len(problems)} problem(s); run `make figures`"))
         return 1 if problems else 0
     if changed:
-        path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"notebook figures: {changed} cell(s) updated")
+        path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"notebook figures: {changed} cell(s)/output(s) updated")
     return 1 if problems else 0
 
 

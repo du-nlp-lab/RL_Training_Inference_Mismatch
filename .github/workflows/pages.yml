@@ -2,7 +2,7 @@
 # One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
 #
 # CI never compiles LaTeX: equation figures are built locally with `make figures` and committed.
-# CI only checks (by content hash) that the committed figures and the notebook's embedded copies are up to date,
+# CI only checks (by content hash) that the committed figures and the notebook's picture links are up to date,
 # so a forgotten `make figures` fails the build instead of silently publishing an old figure.
 name: Website
 

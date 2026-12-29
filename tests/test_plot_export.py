@@ -114,7 +114,7 @@ def test_install_falls_back_to_png(monkeypatch):
     finally:
         plot_export.uninstall()
     (bundle,) = shown
-    assert list(bundle) == ["image/png"]
+    assert sorted(bundle) == ["image/png", "text/html"]      # the picture and its centred copy, no chart data
 
 
 def test_math_labels_become_plotly_html():

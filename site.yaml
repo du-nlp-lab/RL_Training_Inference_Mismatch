@@ -12,12 +12,15 @@ description: >-
   REINFORCE, PPO, GRPO, importance sampling, TIS, CISPO, IcePop and score centering, with code and experiments.
 
 notebook: training_inference_mismatch.ipynb   # the single source of the page
+# where the notebook loads its pictures from (Colab shows no cell attachments): scripts/embed_figures.py writes them
+figure_url: "https://raw.githubusercontent.com/du-nlp-lab/RL_Training_Inference_Mismatch/main/figures/png/"
+plot_url: "https://raw.githubusercontent.com/du-nlp-lab/RL_Training_Inference_Mismatch/main/figures/plots/"
 output_dir: docs                              # built site; deployed by .github/workflows/pages.yml
 
 links:                                        # header/hero buttons; links still containing YOUR-USER are hidden
   github: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch"
   colab: "https://colab.research.google.com/github/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"
-  notebook_download: true                     # offer the .ipynb (with embedded figures) for download
+  notebook_download: true                     # offer the .ipynb for download (its figures load from GitHub)
   notebook_url: "https://github.com/du-nlp-lab/RL_Training_Inference_Mismatch/blob/main/training_inference_mismatch.ipynb"   # the button opens it on GitHub (its own download button is there)
 
 page:
