@@ -87,3 +87,14 @@ def test_plt_show_adds_the_centred_copy(monkeypatch):
     plot_export._show()
     (bundle,) = shown
     assert bundle["text/html"] == f'<div align="center"><img src="data:image/png;base64,{bundle["image/png"]}" alt="plot"></div>'
+
+
+SUMMARY = re.compile(r"<summary>(.*?)</summary>", re.S)
+
+
+def test_every_markdown_toggle_label_is_bold():
+    """GitHub drops <details> and <summary> and shows the hidden part open; a bold label still reads as its title."""
+    labels = [(i, m) for i, c in enumerate(NB["cells"]) if c["cell_type"] == "markdown" for m in SUMMARY.findall(text(c))]
+    assert len(labels) >= 16, len(labels)
+    for i, label in labels:
+        assert re.fullmatch(r"<b>(?:(?!</?b>).)+</b>", label, re.S), f"cell {i}: {label!r}"

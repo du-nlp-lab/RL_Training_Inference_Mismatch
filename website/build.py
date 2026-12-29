@@ -754,6 +754,9 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
                 img["src"] = f"assets/images/{local.name}"
             else:
                 page.problems.append(f"image not found: {src}")
+    for b in soup.select("details > summary > b"):    # the notebook bolds toggle labels for GitHub (it drops <summary>);
+        if len(b.parent.find_all(True, recursive=False)) == 1 and not b.parent.get_text().replace(b.get_text(), "").strip():
+            b.unwrap()                                 # the site's summary style already sets them in bold
     figures_replace_equations(soup, page)
     color_marks(soup)
     for p in soup.find_all("p"):                       # "Paper Link: …" under a method heading → a quiet meta line

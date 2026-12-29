@@ -64,3 +64,11 @@ def test_references_link_arxiv_papers_the_same_way():
     labels = re.findall(r"\[([^\]]+)\]\(https://arxiv\.org/abs/([\d.]+)\)", refs)
     assert labels
     assert all(label == f"arXiv:{num}" for label, num in labels), [l for l, n in labels if l != f"arXiv:{n}"]
+
+
+def test_toggle_labels_drop_the_notebooks_bold(site):
+    """The notebook wraps each toggle label in <b> for GitHub; on the site the summary's own style does that."""
+    toggles = site.select(".notebook details:not(.code-fold):not(.output-fold):not(.outline-fold) > summary")
+    assert len(toggles) >= 16, len(toggles)
+    for s in toggles:
+        assert s.find(["b", "strong"], recursive=False) is None, str(s)[:120]
