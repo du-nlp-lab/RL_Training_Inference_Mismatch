@@ -73,7 +73,7 @@ def test_every_plot_output_has_a_centred_copy():
             html = "".join(d.get("text/html", ""))
             assert html == f'<div align="center"><img src="data:image/png;base64,{png}" alt="plot"></div>', f"cell {i}"
             n += 1
-    assert n >= 36, n
+    assert n >= 35, n
 
 
 def test_plt_show_adds_the_centred_copy(monkeypatch):

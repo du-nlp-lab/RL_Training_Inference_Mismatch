@@ -165,31 +165,25 @@ def test_tldr_heading_is_bold():
     assert "> **TL;DR**\n" in text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
 
 
-def test_toy_tables_match_the_code():
-    """The toy tables in Sections 2.1 and 3.2.2 are what average_update gives for REINFORCE."""
+def test_toy_text_matches_the_code():
+    """What Section 3.2.2 says about tokens 1, 2 and 3 is what the toy's code gives."""
     import math
     import re
     import pytest
     torch = pytest.importorskip("torch")
     cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
-    ns = {"torch": torch, "math": math}
-    for start in ("TOY_REWARDS = ", "def reinforce_loss"):
+    ns = {"torch": torch, "math": math, "plot_probs": lambda *a, **k: None, "plot_updates": lambda *a, **k: None}
+    for start in ("def reinforce_loss", "TOY_REWARDS = ", "def average_update"):
         exec(next(text(c) for c in cells if c["cell_type"] == "code" and re.search("^" + re.escape(start), text(c), re.M)), ns)
-    exec(next(ln for c in cells if c["cell_type"] == "code" for ln in text(c).splitlines() if ln.startswith("TOY_Q = ")), ns)
-    R, P, Q = ns["TOY_REWARDS"], ns["TOY_P"], ns["TOY_Q"]
-    true, off = (ns["average_update"](ns["reinforce_loss"], x) for x in (P, Q))
-    tables = []
-    for c in cells:
-        rows = re.findall(r"^\| \d \|.*[+−]0\.\d\d \|$", text(c), re.M) if c["cell_type"] == "markdown" else []
-        if len(rows) == 6:
-            tables.append([[float(x.replace("−", "-")) for x in r.strip("|").split("|")] for r in rows])
-    assert len(tables) == 2
-    for table, cols in zip(tables, ([R, P, true], [R, P, Q, true, off])):
-        for i, r in enumerate(table):
-            assert len(r) == len(cols) + 1 and all(abs(a - c[i].item()) <= 0.0051 for a, c in zip(r[1:], cols)), r
+    P, Q, true = ns["TOY_P"], ns["TOY_Q"], ns["TRUE_UPDATE"]
+    off = ns["average_update"](ns["reinforce_loss"], Q)
+    md = "\n".join(text(c) for c in cells if c["cell_type"] == "markdown")
+    assert f"token 1 with probability {Q[1]:.2f} instead of {P[1]:.2f}, and token 3 with {Q[3]:.2f} instead of {P[3]:.2f}" in md
+    assert 2.5 < off[1] / true[1] < 3.5 and 1.7 < off[3] / true[3] < 2.3    # "three times", "twice too hard"
+    assert true[2] > 0 > off[2]                                             # "moves the wrong way"
 
 
-def test_part_1_does_not_use_the_mismatch_pictures():
+def test_no_toy_before_the_mismatch():
     cells = [text(c) for c in json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]]
-    first = next(i for i, s in enumerate(cells) if "# Part 2 " in s)
-    assert not [i for i in range(3, first) if "Picture 1" in cells[i] or "true update" in cells[i] and "def plot" not in cells[i]]
+    first = next(i for i, s in enumerate(cells) if "## 3.2 " in s)
+    assert not [i for i in range(3, first) if "def plot_updates" not in cells[i] and ("TOY_" in cells[i] or "true update" in cells[i])]
