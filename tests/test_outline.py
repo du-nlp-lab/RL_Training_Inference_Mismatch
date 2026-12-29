@@ -137,4 +137,4 @@ def test_numbered_subsections_count_up_within_their_section():
             elif m := re.match(r"### (\d\.\d)\.(\d) ", ln):
                 k, seen = k + 1, seen + 1
                 assert (m.group(1), int(m.group(2))) == (sec, k), ln
-    assert seen == 16
+    assert seen == 14

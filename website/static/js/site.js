@@ -306,6 +306,7 @@
 
   /* ── open folded code when a link points inside it ── */
   var MERGED = {                                   // Part 1 sections that were merged (2026-12-28): old name -> new name
+    "the-tools-for-the-compare-pictures": "reinforce",
     "setup": "the-dataset-the-task-and-the-tools",
     "the-task-from-countdown-to-mini-countdown": "the-task-mini-countdown",
     "the-verifier-and-the-rl-view": "the-verifier-how-an-answer-is-scored"

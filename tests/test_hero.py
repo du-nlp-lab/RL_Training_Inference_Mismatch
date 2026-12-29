@@ -165,20 +165,31 @@ def test_tldr_heading_is_bold():
     assert "> **TL;DR**\n" in text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
 
 
-def test_picture_1_table_matches_the_toy_code():
-    """The numbers in the Picture 1 table are what average_update gives for REINFORCE on the toy."""
+def test_toy_tables_match_the_code():
+    """The toy tables in Sections 2.1 and 3.2.2 are what average_update gives for REINFORCE."""
     import math
     import re
     import pytest
     torch = pytest.importorskip("torch")
     cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
     ns = {"torch": torch, "math": math}
-    for start in ("TOY_REWARDS = ", "def average_update", "def reinforce_loss"):
+    for start in ("TOY_REWARDS = ", "def reinforce_loss"):
         exec(next(text(c) for c in cells if c["cell_type"] == "code" and re.search("^" + re.escape(start), text(c), re.M)), ns)
-    cols = [ns["TOY_REWARDS"], ns["TOY_P"], ns["TOY_Q"], ns["average_update"](ns["reinforce_loss"], ns["TOY_P"]),
-            ns["average_update"](ns["reinforce_loss"], ns["TOY_Q"])]
-    md = next(text(c) for c in cells if "#### Picture 1" in text(c))
-    rows = [[float(x.replace("−", "-")) for x in r.strip("|").split("|")] for r in re.findall(r"^\| \d \|.*$", md, re.M)]
-    assert len(rows) == 6
-    for i, r in enumerate(rows):
-        assert all(abs(a - c[i].item()) <= 0.0051 for a, c in zip(r[1:], cols)), r
+    exec(next(ln for c in cells if c["cell_type"] == "code" for ln in text(c).splitlines() if ln.startswith("TOY_Q = ")), ns)
+    R, P, Q = ns["TOY_REWARDS"], ns["TOY_P"], ns["TOY_Q"]
+    true, off = (ns["average_update"](ns["reinforce_loss"], x) for x in (P, Q))
+    tables = []
+    for c in cells:
+        rows = re.findall(r"^\| \d \|.*[+−]0\.\d\d \|$", text(c), re.M) if c["cell_type"] == "markdown" else []
+        if len(rows) == 6:
+            tables.append([[float(x.replace("−", "-")) for x in r.strip("|").split("|")] for r in rows])
+    assert len(tables) == 2
+    for table, cols in zip(tables, ([R, P, true], [R, P, Q, true, off])):
+        for i, r in enumerate(table):
+            assert len(r) == len(cols) + 1 and all(abs(a - c[i].item()) <= 0.0051 for a, c in zip(r[1:], cols)), r
+
+
+def test_part_1_does_not_use_the_mismatch_pictures():
+    cells = [text(c) for c in json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]]
+    first = next(i for i, s in enumerate(cells) if "# Part 2 " in s)
+    assert not [i for i in range(3, first) if "Picture 1" in cells[i] or "true update" in cells[i] and "def plot" not in cells[i]]
