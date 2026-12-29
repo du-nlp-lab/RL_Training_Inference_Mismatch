@@ -147,17 +147,6 @@
     sectionLabel.classList.add("on");
   }
 
-  /* ── cells fade in as they scroll into view (not with reduced motion) ── */
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var cells = document.querySelectorAll(".notebook > .cell");
-    var seen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.02 });
-    // cells already on screen (or above it, after a jump to an anchor) are shown at once
-    cells.forEach(function (c) { if (c.getBoundingClientRect().top < window.innerHeight) c.classList.add("in"); else seen.observe(c); });
-    body.classList.add("reveal");
-  }
-
   /* ── reading progress + back to top ── */
   var bar = document.querySelector(".progress span");
   var toTop = document.querySelector(".to-top");

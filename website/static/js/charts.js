@@ -1,5 +1,5 @@
 /* Interactive plots. Every notebook plot carries the data it was drawn from (website/plot_export.py); here it is
-   redrawn with Plotly: curves draw themselves in when they scroll into view, hovering shows exact values, clicking
+   redrawn with Plotly: each chart is complete from the start, hovering shows exact values, clicking
    a legend entry hides or shows a method. Without JavaScript, or if anything fails, the original PNG stays. */
 (function (root) {
   "use strict";
@@ -346,7 +346,7 @@
     return colorPolicies({ data: data, layout: layout }, isDark);
   }
 
-  /* Draw-in animation, as data. startState: what is drawn first (each line's first 2 points, bars at 0, bands
+  /* The Replay animation, as data. startState: what is drawn first (each line's first 2 points, bars at 0, bands
      invisible); the full values are kept in __x/__y/__v. revealFrame(start, e): the restyle payloads at progress
      e in [0, 1]: lines grow left to right, bars grow from their base, bands fade in. */
   function startState(data) {
@@ -456,13 +456,11 @@
       entry.el.classList.add("chart-drawing");             // the picture goes as the chart comes: one swap, no jump
       fig.layout.height = heightFor(entry.el, entry.spec, fig.layout.meta, fig.layout);
       box.style.height = fig.layout.height + "px";   // responsive Plotly sizes itself to its container
-      var initial = reduceMotion ? fig.data : startState(fig.data);
-      return Plotly.newPlot(box, initial, fig.layout, CONFIG).then(function () {
+      return Plotly.newPlot(box, fig.data, fig.layout, CONFIG).then(function () {
         entry.el.classList.add("chart-ready");
         entry.box = box;
         entry.height = fig.layout.height;
         if (fig.layout.meta && fig.layout.meta.replay && !reduceMotion) addReplay(Plotly, entry);
-        if (!reduceMotion) return animate(Plotly, box, initial);
       });
     }).catch(function (e) {
       if (root.console) root.console.warn("chart shown as a picture instead (could not draw it):", e);
@@ -472,7 +470,7 @@
     });
   }
 
-  // "Replay": redraw a training run over its steps, slower than the first draw-in
+  // "Replay": redraw a training run over its steps, only when the reader asks for it
   function addReplay(Plotly, entry) {
     var b = doc.createElement("button");
     b.type = "button";
@@ -519,7 +517,7 @@
         var c = charts.find(function (x) { return x.el === en.target; });
         if (c) { io.unobserve(en.target); draw(c); }
       });
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.15 });
+    }, { rootMargin: "1200px 0px" });
     charts.forEach(function (c) { io.observe(c.el); });
     // fetch Plotly while the reader is still in the introduction, so the first chart is ready in time
     var idle = root.requestIdleCallback || function (fn) { return setTimeout(fn, 1500); };

@@ -24,13 +24,6 @@
     return clientW - (parseFloat(padL) || 0) - (parseFloat(padR) || 0);
   }
 
-  // When the draw-in (site.css) is over, in ms: labels rise at .15s + i*.12s, boxes at .35s + i*.12s, each for .5s;
-  // connectors draw from .6s for .8s. After it, .eq-settled drops those delays so hover answers at once.
-  function settleMs(nParts, nDefs) {
-    var end = Math.max(0.15 + nParts * 0.12 + 0.5, nDefs ? Math.max(0.35 + nDefs * 0.12 + 0.5, 1.4) : 0);
-    return Math.round(end * 1000);
-  }
-
   // A cubic from the definition box to the term it defines. Rects are {x, y, w, h} in the stage's coordinates.
   function connectorPath(from, to, side) {
     var x1 = from.x + from.w / 2, x2 = to.x + to.w / 2, y1, y2;
@@ -66,7 +59,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { fitScale: fitScale, labelPad: labelPad, settleMs: settleMs, contentWidth: contentWidth, connectorPath: connectorPath, switchRowFor: switchRowFor, alignRow: alignRow };
+    module.exports = { fitScale: fitScale, labelPad: labelPad, contentWidth: contentWidth, connectorPath: connectorPath, switchRowFor: switchRowFor, alignRow: alignRow };
     return;
   }
 
@@ -347,22 +340,13 @@
     } else {
       root.addEventListener("resize", function () { figs.forEach(layout); });
     }
-    // draw-in and the diagram's flow animation only while on screen
+    // figures are complete from the start; only the diagram's dots move, and only while it is on screen
     doc.documentElement.classList.add("eq-js");
-    if (reduced || !("IntersectionObserver" in root)) {
-      figs.forEach(function (F) { F.fig.classList.add("eq-in"); });
-      return;
-    }
+    if (reduced || !("IntersectionObserver" in root)) return;
     doc.documentElement.classList.add("eq-anim");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         en.target.classList.toggle("eq-onscreen", en.isIntersecting);
-        if (en.isIntersecting && !en.target.classList.contains("eq-in")) {
-          var t = en.target;
-          t.classList.add("eq-in");
-          setTimeout(function () { t.classList.add("eq-settled"); },
-            settleMs(t.querySelectorAll("[data-eq-label]").length, t.querySelectorAll(".eq-def").length) + 100);
-        }
       });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.2 });
     figs.forEach(function (F) { io.observe(F.fig); });

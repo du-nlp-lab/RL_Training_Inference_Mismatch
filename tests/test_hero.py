@@ -153,3 +153,9 @@ def test_introduction_defines_the_candidate_ratio():
     intro = text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
     assert r"r_v = \pi_{\text{trainer}}(v)/\pi_{\text{sampler}}(v)" in intro
     assert r"r_v = \pL(v)/\pS(v)" in (NB_PATH.parent / "figures" / "src" / "18_one_family.tex").read_text(encoding="utf-8")
+
+
+def test_summary_defines_the_candidate_ratio_before_the_shared_loss():
+    cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
+    s = next(text(c) for c in cells if "Every method in this notebook" in text(c) and "| Method |" in text(c))
+    assert s.index(r"r_v = \pi_{\text{trainer}}(v)/\pi_{\text{sampler}}(v)") < s.index("$$")

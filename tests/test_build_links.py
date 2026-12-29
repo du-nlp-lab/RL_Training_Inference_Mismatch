@@ -17,10 +17,10 @@ def test_notebook_button_opens_github(tmp_path):
     soup = BeautifulSoup((out / "index.html").read_text(encoding="utf-8"), "html.parser")
     btn = next(a for a in soup.select(".hero-links a") if "notebook" in a.get_text().lower())
     assert btn["href"] == URL and not btn.has_attr("download")
-    # the hero links are ordinary links: no pill, colour or icon (plain look, 2026-12-28)
+    # the hero links are ordinary links: no pill; Colab and GitHub carry their icon (2026-12-28)
     links = soup.select(".hero-links a")
     assert [a.get_text(" ", strip=True) for a in links] == ["Open in Colab", "Download the notebook", "GitHub repository"]
-    assert all(not a.get("class") and a.find("svg") is None for a in links)
+    assert [a.find("svg") is not None for a in links] == [True, False, True] and not any(a.get("class") for a in links)
     # the title logo: colourful, no dark background (user's request, 2026-12-16)
     logo = soup.select_one(".brand svg.logo")
     assert logo.select_one(".logo-bg") is None and len(logo.select("linearGradient")) == 2
