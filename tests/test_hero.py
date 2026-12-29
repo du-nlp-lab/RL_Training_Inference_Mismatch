@@ -163,3 +163,22 @@ def test_summary_defines_the_candidate_ratio_before_the_shared_loss():
 
 def test_tldr_heading_is_bold():
     assert "> **TL;DR**\n" in text(json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"][1])
+
+
+def test_picture_1_table_matches_the_toy_code():
+    """The numbers in the Picture 1 table are what average_update gives for REINFORCE on the toy."""
+    import math
+    import re
+    import pytest
+    torch = pytest.importorskip("torch")
+    cells = json.loads(NB_PATH.read_text(encoding="utf-8"))["cells"]
+    ns = {"torch": torch, "math": math}
+    for start in ("TOY_REWARDS = ", "def average_update", "def reinforce_loss"):
+        exec(next(text(c) for c in cells if c["cell_type"] == "code" and re.search("^" + re.escape(start), text(c), re.M)), ns)
+    cols = [ns["TOY_REWARDS"], ns["TOY_P"], ns["TOY_Q"], ns["average_update"](ns["reinforce_loss"], ns["TOY_P"]),
+            ns["average_update"](ns["reinforce_loss"], ns["TOY_Q"])]
+    md = next(text(c) for c in cells if "#### Picture 1" in text(c))
+    rows = [[float(x.replace("−", "-")) for x in r.strip("|").split("|")] for r in re.findall(r"^\| \d \|.*$", md, re.M)]
+    assert len(rows) == 6
+    for i, r in enumerate(rows):
+        assert all(abs(a - c[i].item()) <= 0.0051 for a, c in zip(r[1:], cols)), r
