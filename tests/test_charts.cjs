@@ -17,8 +17,8 @@ const tests = {
   "one trace per line and per bar label"() {
     const spec = { size: [8, 4], axes: [axes({
       lines: [line({ label: "TIS" }), line({ label: "IS", color: "#cf9400" })],
-      bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#526174", alpha: 1, label: "true update" },
-             { orient: "v", x: 1, y: 0, w: 0.4, h: -0.2, color: "#526174", alpha: 1, label: "true update" }],
+      bars: [{ orient: "v", x: 0, y: 0, w: 0.4, h: 0.5, color: "#1e9bf0", alpha: 1, label: "true update" },
+             { orient: "v", x: 1, y: 0, w: 0.4, h: -0.2, color: "#1e9bf0", alpha: 1, label: "true update" }],
     })] };
     const { data } = toPlotly(spec, { dark: false });
     const names = data.filter((t) => t.showlegend !== false).map((t) => t.name);
@@ -240,10 +240,10 @@ const tests = {
   "value labels keep clear of the 'pushed up' and 'pushed down' corner labels"() {
     const lim = 0.13;
     const spec = { size: [8.5, 3.6], axes: [axes({ ylim: [-lim * 1.05, lim * 1.05],
-      bars: [{ orient: "v", x: 0, y: 0, w: 0.3, h: 0.12, color: "#526174", alpha: 1, label: "true update" },
-             { orient: "v", x: 1, y: 0, w: 0.3, h: -0.12, color: "#526174", alpha: 1, label: "true update" }],
-      texts: [{ text: "+0.12", x: 0, y: 0.125, ref: "data", size: 6, color: "#526174", ha: "center", va: "bottom" },
-              { text: "-0.12", x: 1, y: -0.125, ref: "data", size: 6, color: "#526174", ha: "center", va: "top" },
+      bars: [{ orient: "v", x: 0, y: 0, w: 0.3, h: 0.12, color: "#1e9bf0", alpha: 1, label: "true update" },
+             { orient: "v", x: 1, y: 0, w: 0.3, h: -0.12, color: "#1e9bf0", alpha: 1, label: "true update" }],
+      texts: [{ text: "+0.12", x: 0, y: 0.125, ref: "data", size: 6, color: "#1e9bf0", ha: "center", va: "bottom" },
+              { text: "-0.12", x: 1, y: -0.125, ref: "data", size: 6, color: "#1e9bf0", ha: "center", va: "top" },
               { text: "pushed up", x: -0.45, y: lim * 0.85, ref: "data", size: 8, color: "dimgray", ha: "left", va: "bottom" },
               { text: "pushed down", x: -0.45, y: -lim * 0.92, ref: "data", size: 8, color: "dimgray", ha: "left", va: "bottom" }] })] };
     const { layout } = toPlotly(spec, { dark: false });

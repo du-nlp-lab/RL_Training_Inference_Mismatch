@@ -9,11 +9,11 @@
     dark: { text: "#dedede", muted: "#a0a0a0", grid: "rgba(160, 160, 160, 0.12)", axis: "#4a4a4a", hoverbg: "#1e1e1e", hoverborder: "#363636" },
   };
   // The notebook's colours (COLORS in its plotting cell) are the light theme's; this maps each one to its dark step.
-  // Blue and orange mean only the trainer and the sampler, gray and black "no mismatch", red "mismatch, not fixed";
+  // Blue is the trainer (bright blue and navy: "no mismatch"), orange the sampler, red "mismatch, not fixed";
   // every method has its own colour. Checked: series that share a chart stay apart, also for colour-blind readers.
   var DARK = {
     "#1f5faa": "#82b4ff", "#b45309": "#ffab66",   // trainer, sampler (as in the equations)
-    "#526174": "#8c9bb0", "#111827": "#f1f5f9",   // no mismatch: on-policy REINFORCE and the true update, GRPO
+    "#1e9bf0": "#5bb8ff", "#17346b": "#f1f5f9",   // no mismatch: on-policy REINFORCE and the true update, GRPO
     "#dc3b3b": "#ef5f5f", "#f2a3a3": "#8f4a4f",   // the mismatch, not fixed (and a lighter second series)
     "#a8a400": "#d2cf4a", "#cf9400": "#efb93f",   // PPO-Simplified, IS
     "#0b7a24": "#2a9d48", "#ec7fb5": "#ffaad2",   // TIS, CISPO
