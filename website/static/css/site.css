@@ -539,34 +539,22 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
 /* ───────────── headings ───────────── */
 .notebook h1, .notebook h2, .notebook h3, .notebook h4 { font-family: var(--font-text); color: var(--heading); scroll-margin-top: calc(var(--topbar) + 1rem); }
 .notebook h1 {
-  display: flex; flex-direction: column; align-items: flex-start; gap: .55rem;
+  display: block;
   margin: 5rem auto 1.5rem; padding: 2.5rem 0 0; border-top: 0;
   font-size: clamp(1.75rem, 3vw, 2.15rem); font-weight: 700; letter-spacing: -.018em; line-height: 1.14;
 }
 .notebook h1::before {                          /* a thin rule above every part */
-  content: ""; display: block; width: 100%; height: 1px; margin-bottom: 1.6rem;
+  content: ""; display: block; height: 1px; margin-bottom: 1.6rem;
   background: var(--border);
-  order: -2;
 }
-.notebook h1 .h-num {
-  order: -1; display: inline-flex; align-items: center; height: 1.6rem; padding: 0 .7rem; border-radius: 999px;
-  font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--accent); background: none; border: 1px solid var(--border);
-}
+/* part and section numbers are plain heading text: no pill, no box, no colour */
+.notebook h1 .h-num::after { content: ":"; }
 .notebook h2 {
   display: flex; align-items: baseline; gap: .7rem;
   margin: 3.4rem auto 1rem; font-size: 1.42rem; font-weight: 650; letter-spacing: -.022em; line-height: 1.25;
 }
-.notebook h2 .h-num, .notebook h3 .h-num {
-  flex: none; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent);
-}
-.notebook h2 .h-num {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 2.3rem; height: 1.85rem; padding: 0 .5rem;
-  border-radius: 8px; font-size: .82rem; letter-spacing: 0;
-  background: none; border: 1px solid var(--border); transform: translateY(-.12rem);
-}
+.notebook h2 .h-num, .notebook h3 .h-num { flex: none; font-variant-numeric: tabular-nums; }
 .notebook h3 { display: flex; align-items: baseline; gap: .5rem; margin: 2.3rem auto .7rem; font-size: 1.12rem; font-weight: 680; letter-spacing: -.015em; }
-.notebook h3 .h-num { font-size: .95em; }
 .notebook h4 { font-size: 1rem; font-weight: 650; }
 .notebook .h-text { min-width: 0; }
 .anchor { position: static; order: 9; margin-left: .15rem; padding: 0; font-size: .8em; color: var(--muted); transition: opacity .15s, color .15s; }
@@ -655,7 +643,7 @@ body { font-size: .9375rem; line-height: 1.7; letter-spacing: 0; -webkit-font-sm
 .no-marker .toc a.active { background: var(--accent-soft); }
 .toc-part { margin-bottom: .2rem; }
 .toc-part > a { flex-direction: column; gap: .05rem; padding-top: .55rem; padding-bottom: .45rem; font-weight: 680; color: var(--heading); }
-.toc-part > a .h-num { font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.toc-part > a .h-num { font-size: .74rem; font-weight: 500; color: var(--muted); }
 .toc-part > a.active .h-num { color: var(--accent); }
 .toc-part > ol { margin: .05rem 0 .5rem .7rem; padding-left: .25rem; border-left: 1px solid var(--border); }
 .toc-part > ol a { font-size: .79rem; color: var(--text-2); }
@@ -738,7 +726,6 @@ details.code-fold > summary:hover { border-color: var(--ring); }
   :root { --code-size: .76rem; }
   .notebook h1 { font-size: 1.6rem; }
   .notebook h2 { font-size: 1.22rem; gap: .5rem; }
-  .notebook h2 .h-num { min-width: 2rem; height: 1.6rem; font-size: .74rem; }
   .output-chart { padding: .2rem .1rem .5rem; }
   .output-chart::after { display: none; }
   .topbar { gap: .5rem; padding: 0 .6rem; background: color-mix(in srgb, var(--bg) 92%, transparent); }
