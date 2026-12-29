@@ -3,7 +3,7 @@
 "use strict";
 const assert = require("assert");
 const path = require("path");
-const { toPlotly, startState, revealFrame, paletteFor, endLabels } = require(path.join(__dirname, "..", "website", "static", "js", "charts.js"));
+const { toPlotly, startState, revealFrame, paletteFor, endLabels, CONFIG } = require(path.join(__dirname, "..", "website", "static", "js", "charts.js"));
 
 const axes = (over) => Object.assign({
   domain: [0.1, 0.9, 0.1, 0.9], title: "", xlabel: "", ylabel: "", xlim: [0, 10], ylim: [0, 1],
@@ -226,6 +226,40 @@ const tests = {
     const bar = toPlotly(spec, { dark: false }).data.find((t) => t._role === "bar");
     assert.ok(bar.marker.cornerradius >= 2);
     assert.strictEqual(bar.marker.color[0], "rgba(220,59,59,1)");
+  },
+  "phones: a one-row legend sits right under the plot, not 200 px below it"() {
+    const bars = [0, 1, 2].map((i) => ({ orient: "v", x: i, y: 0, w: 0.4, h: 0.1, color: "#dc3b3b", alpha: 1, label: "every reward +1" }))
+      .concat([0, 1, 2].map((i) => ({ orient: "v", x: i + 0.4, y: 0, w: 0.4, h: -0.1, color: "#f2a3a3", alpha: 1, label: "every reward -1" })));
+    const spec = { size: [8.5, 3.6], axes: [axes({ bars, ylim: [-0.2, 0.2] })] };
+    const { layout } = toPlotly(spec, { dark: false, narrow: true });
+    assert.ok(layout.margin.b <= 90, `bottom margin ${layout.margin.b}px for one legend row`);
+    const many = { size: [8.5, 3.6], axes: [axes({ lines: ["REINFORCE", "PPO-Simplified", "GRPO", "IS", "TIS", "CISPO", "IcePop"].map((l) => line({ label: l })) })] };
+    const twoRows = toPlotly(many, { dark: false, narrow: true }).layout.margin.b;
+    assert.ok(twoRows >= layout.margin.b + 26, `two legend rows get a row more room (${twoRows}px vs ${layout.margin.b}px)`);
+  },
+  "value labels keep clear of the 'pushed up' and 'pushed down' corner labels"() {
+    const lim = 0.13;
+    const spec = { size: [8.5, 3.6], axes: [axes({ ylim: [-lim * 1.05, lim * 1.05],
+      bars: [{ orient: "v", x: 0, y: 0, w: 0.3, h: 0.12, color: "#526174", alpha: 1, label: "true update" },
+             { orient: "v", x: 1, y: 0, w: 0.3, h: -0.12, color: "#526174", alpha: 1, label: "true update" }],
+      texts: [{ text: "+0.12", x: 0, y: 0.125, ref: "data", size: 6, color: "#526174", ha: "center", va: "bottom" },
+              { text: "-0.12", x: 1, y: -0.125, ref: "data", size: 6, color: "#526174", ha: "center", va: "top" },
+              { text: "pushed up", x: -0.45, y: lim * 0.85, ref: "data", size: 8, color: "dimgray", ha: "left", va: "bottom" },
+              { text: "pushed down", x: -0.45, y: -lim * 0.92, ref: "data", size: 8, color: "dimgray", ha: "left", va: "bottom" }] })] };
+    const { layout } = toPlotly(spec, { dark: false });
+    const [lo, hi] = layout.yaxis.range, frac = (y) => (y - lo) / (hi - lo);
+    const up = layout.annotations.find((a) => a.text === "pushed up"), down = layout.annotations.find((a) => a.text === "pushed down");
+    const at = (a) => (a.yref.endsWith("domain") ? a.y : frac(a.y));
+    assert.ok(at(up) - frac(0.125) >= 0.12, `"pushed up" at ${at(up).toFixed(2)}, the value label at ${frac(0.125).toFixed(2)}`);
+    assert.ok(frac(-0.125) - at(down) >= 0.12, `"pushed down" at ${at(down).toFixed(2)}, the value label at ${frac(-0.125).toFixed(2)}`);
+  },
+  "chart text is never smaller than 11 px"() {
+    const spec = { size: [8, 4], axes: [axes({ texts: [{ text: "r_v = 0.91", x: 0.5, y: 0.5, ref: "data", size: 6, color: "#333", ha: "center", va: "bottom" }] })] };
+    const a = toPlotly(spec, { dark: false }).layout.annotations.find((x) => x.text === "r_v = 0.91");
+    assert.ok(a.font.size >= 11, `font ${a.font.size}px`);
+  },
+  "no Plotly toolbar over the charts"() {
+    assert.strictEqual(CONFIG.displayModeBar, false);
   },
   "endLabels: a noisy line is labelled at the level it ends at, not at its last spike"() {
     const n = 600, y = Array.from({ length: n }, (_, i) => (i >= n - 30 ? (i === n - 1 ? 0.9 : 0.4) : 0.2));

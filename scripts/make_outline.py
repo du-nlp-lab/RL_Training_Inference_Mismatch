@@ -8,7 +8,9 @@ For every Part (#) and section (##) heading, except the title:
   * the same anchor above each numbered sub-section (### 5.2 …), so the text can link to it;
   * cross-references in the text ("Section 5", "Section 0.4", "Part II", "Appendix A") become links to them.
 
-A cell tagged `no-outline` (the Acknowledgements) gets no anchor and no entry.
+A cell tagged `no-outline` (the Acknowledgements) gets no anchor and no entry. The ### headings of cells tagged
+`outline-intro` (the introduction) get an anchor only: the website lists them in the sidebar as the "Introduction"
+group (build.INTRO_LABEL), and the outline here, which sits inside the introduction, leaves them out.
 
 Run it after adding, removing or renaming a Part or a section. It is idempotent, and tests/test_outline.py fails
 when the committed notebook is out of date.
@@ -29,7 +31,8 @@ import build  # noqa: E402
 
 NB = ROOT / "training_inference_mismatch.ipynb"
 START, END = "<!-- outline:start -->", "<!-- outline:end -->"
-HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}|###(?= +\d+\.\d+ )) +(.+)$", re.M)
+HEADING = re.compile(r"^(?:<a id=\"[\w-]+\" name=\"[\w-]+\"></a>\n)?(#{1,2}|###) +(.+)$", re.M)
+NUMBERED = re.compile(r"\d+\.\d+ ")
 REF = re.compile(r"(?<!\[)\b(Section (\d+(?:\.\d+)?)|Part (0|IV|III|II|I)|Appendix ([A-E]))\b(?![^\[]*\]\(#)")
 text = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
 
@@ -53,6 +56,7 @@ def apply(nb: dict) -> dict:
         if cell["cell_type"] != "markdown" or "no-outline" in cell.get("metadata", {}).get("tags", []):
             continue                                   # a cell tagged no-outline (Acknowledgements) is left out
         s = text(cell)
+        intro = "outline-intro" in cell.get("metadata", {}).get("tags", [])
 
         def anchor(m: re.Match) -> str:
             nonlocal title_seen
@@ -61,11 +65,18 @@ def apply(nb: dict) -> dict:
                 title_seen = True
                 return f"{hashes} {md}"
             label = heading_text(md)
+            if hashes == "###" and intro and title_seen and not NUMBERED.match(md):   # the introduction group
+                hid = site_id(label, used)
+                first = not any(e[3] for e in entries)
+                entries.append((1, build.INTRO_LABEL, hid, True) if first else (2, label, hid, True))
+                return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
+            if hashes == "###" and not NUMBERED.match(md):
+                return m.group(0)       # other sub-headings ("Code", "Algorithm Details", …): no anchor
             if hashes == "###":         # a numbered sub-section: the website prefixes its section's number
                 hid = build.unique("sec-" + label.split(".")[0] + "-" + build.slugify(label), used)
                 return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
             hid = site_id(label, used)
-            entries.append((len(hashes), label, hid))
+            entries.append((len(hashes), label, hid, False))
             return f'<a id="{hid}" name="{hid}"></a>\n{hashes} {md}'
 
         new = HEADING.sub(anchor, s)
@@ -98,7 +109,9 @@ def apply(nb: dict) -> dict:
             cell["source"] = "\n".join(new).splitlines(keepends=True)
 
     lines = []
-    for level, label, hid in entries:
+    for level, label, hid, intro_entry in entries:
+        if intro_entry:
+            continue                    # sidebar only
         link = f"[{label}](#{hid})"
         lines.append(f"- **{link}**" if level == 1 else f"  - {link}")
     block = START + "\n" + "\n".join(lines) + "\n" + END

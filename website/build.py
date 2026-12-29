@@ -54,6 +54,8 @@ FIG_ENV = Environment(loader=FileSystemLoader(WEB / "templates"), autoescape=Fal
 KATEX_JS = WEB / "static" / "vendor" / "katex" / "katex.min.js"
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 PLACEHOLDER = re.compile(r"KXMATH(\d{6})Q")
+LANG_NAMES = {"bibtex": "BibTeX", "python": "Python", "bash": "Bash", "yaml": "YAML", "json": "JSON", "text": "Text"}
+INTRO_LABEL = "Introduction"          # the sidebar group for the ### headings of cells tagged outline-intro
 RESERVED_IDS = {"top", "content", "sidebar", "toc", "legend"}
 PLACEHOLDER_HINTS = ("YOUR-USER", "Your Name")   # values in site.yaml that are not filled in yet
 
@@ -297,7 +299,8 @@ class Page:
             self.problems.append(f"cell {index}: never executed / saved without outputs")
         if has_outputs and "remove-output" not in tags:
             where = " › ".join(x for x in (self.section, self.subsection) if x)
-            alt = meta.get("alt") or (f"Plot from {where}" if where else "Plot produced by the code above")
+            alt = meta.get("alt") or (f"Plot from {plain_tex(where)}" if where else "Plot produced by the code above")
+            self.own_alt = bool(meta.get("alt"))
             outs = "".join(self.output(o, index, alt) for o in cell["outputs"])
             if outs:
                 if "hide-output" in tags:
@@ -329,6 +332,10 @@ class Page:
         """A plot saved by website/plot_export.py: the PNG (shown without JavaScript) plus the data to redraw it."""
         if isinstance(spec, str):
             spec = json.loads(spec)
+        if not getattr(self, "own_alt", False):      # say what the chart shows: its titles, as plain text
+            titles = [plain_html(a.get("title", "")) for a in spec.get("axes", []) if a.get("title")]
+            if titles:
+                alt = "Chart: " + "; ".join(titles)
         img = self.image_tag(raw, ".png", alt)
         payload = json.dumps(spec, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         self.n_charts += 1
@@ -573,14 +580,35 @@ HEAD_NUM = {1: re.compile(r"^(Part\s+[0-9IVXL]+)\s*[—–-]\s*"),
             2: re.compile(r"^(\d+(?:\.\d+)*|[A-Z])\.?\s+"), 3: re.compile(r"^(\d+(?:\.\d+)+)\.?\s+")}
 
 
+def plain_tex(s: str) -> str:
+    """TeX in a short label as plain text: \\pi_{\\text{sampler}} -> π_sampler."""
+    s = re.sub(r"\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\([A-Za-z]+)", lambda m: GREEK.get(m.group(1), m.group(1)), s)
+    s = re.sub(r"_\{([^{}]*)\}", r"_\1", s).replace("{", "").replace("}", "").replace("$", "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def plain_html(s: str) -> str:
+    """A chart title (HTML with <sub>, <b>) as plain text: π<sub>sampler</sub> -> π_sampler."""
+    s = re.sub(r"<sub>(.*?)</sub>", r"_\1", s)
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s))).strip()
+
+
+GREEK = {"pi": "π", "rho": "ρ", "theta": "θ", "nabla": "∇", "mathcal": "", "tilde": "", "bar": "", "log": "log",
+         "approx": "≈", "neq": "≠", "ne": "≠", "le": "≤", "ge": "≥", "to": "→", "times": "×", "cdot": "·"}
+
+
 def number_heading(h, soup: BeautifulSoup) -> None:
     """Set a heading's leading number apart so it can be styled: "Part III — The fixes", "0.10 The tools", "6. IS"."""
     rx = HEAD_NUM.get(int(h.name[1]))
     first = h.contents[0] if h.contents else None
-    if rx is None or not isinstance(first, str):
-        return
-    m = rx.match(first)
-    if not m:
+    m = rx.match(first) if rx is not None and isinstance(first, str) else None
+    if not m:     # no number: still one box, or the words and an inline formula become separate flex items
+        if h.name in ("h2", "h3", "h4") and h.contents:
+            rest = soup.new_tag("span", attrs={"class": "h-text"})
+            for c in list(h.contents):
+                rest.append(c.extract())
+            h.append(rest)
         return
     num = soup.new_tag("span", attrs={"class": "h-num"})
     num.string = m.group(1)
@@ -665,10 +693,12 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
             # the hero block: the opening paragraph and the key picture, before the outline. Its equation figures are
             # drawn in step 3, unnumbered.
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
-            chunks.append(f'<section class="hero-intro cell md-cell">{body}</section>')
+            intro = " outline-intro" if "outline-intro" in tags else ""
+            chunks.append(f'<section class="hero-intro cell md-cell{intro}">{body}</section>')
         elif cell["cell_type"] == "markdown":
             body = page.markdown(text_of(cell["source"]), cell.get("attachments"), f"cell {i}")
             extra = " no-outline" if "no-outline" in tags else ""     # e.g. Acknowledgements: on the page, not in the contents
+            extra += " outline-intro" if "outline-intro" in tags else ""  # its ### headings: the "Introduction" group
             chunks.append(f'<div class="cell md-cell{extra}">{body}</div>')
         elif cell["cell_type"] == "code":
             chunks.append(page.code_cell(cell, i))
@@ -762,6 +792,12 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
         h.append(anchor)
         if level in cfg["page"]["toc_levels"] and h.find_parent(class_="no-outline") is None:
             toc.append({"level": level, "id": h["id"], "html": label})
+        elif level == 3 and h.find_parent(class_="outline-intro") is not None:
+            # the introduction: one group, named "Introduction", that links to its first heading
+            if not any(t.get("intro") for t in toc):
+                toc.append({"level": min(cfg["page"]["toc_levels"]), "id": h["id"], "html": INTRO_LABEL, "intro": True})
+            else:
+                toc.append({"level": max(cfg["page"]["toc_levels"]), "id": h["id"], "html": label, "intro": True})
     for a in soup.find_all("a", id=True):    # the notebook's anchor above a heading (for Jupyter): the heading has it
         h = a.find_next(["h1", "h2", "h3", "h4"])
         if not a.get("href") and not a.get_text(strip=True) and h is not None and h.get("id") == a["id"]:
@@ -790,6 +826,10 @@ def build(cfg: dict | None = None, quiet: bool = False, dev: bool = False) -> tu
                     ul.wrap(fold)
                     fold.insert(0, heading.extract())
         c.extract()
+    for code in soup.select(".md-cell pre > code[class]"):
+        lang = next((c[9:] for c in code["class"] if c.startswith("language-")), "")
+        if lang:
+            code.parent["data-lang"] = LANG_NAMES.get(lang, lang.capitalize())
     wrap_tables(soup)
     ids = {el["id"] for el in soup.find_all(id=True)} | RESERVED_IDS
     for a in soup.find_all("a", href=True):

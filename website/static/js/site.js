@@ -78,6 +78,10 @@
     for (var i = 0; i < targets.length; i++) {
       if (targets[i].getBoundingClientRect().top - y <= 0) current = targets[i]; else break;
     }
+    // at the very bottom the last section (Citation) can never reach the line above: it is the current one
+    var last = targets[targets.length - 1];
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom && last && last.getBoundingClientRect().top < window.innerHeight) current = last;
     if (jumpTarget) current = jumpTarget;
     var id = current ? current.id : null;
     if (id === active) return;

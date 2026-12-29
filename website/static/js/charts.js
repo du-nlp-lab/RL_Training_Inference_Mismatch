@@ -35,6 +35,7 @@
     Object.keys(o).forEach(function (k) { if (o[k] === undefined) delete o[k]; });
     return o;
   }
+  var MIN_TEXT = 11;                           // px: no chart text is smaller (value labels, corner labels)
   function visibleLength(t) { return t.replace(/<[^>]+>/g, "").length; }   // <sub> markup takes no room
   function wrap(text, width) {
     var raw = String(text).split(/\s+/), words = [], lines = [], cur = "";
@@ -260,9 +261,30 @@
                       x0: vx ? s.lo : 0, x1: vx ? s.hi : 1, y0: vx ? 0 : s.lo, y1: vx ? 1 : s.hi });
       });
 
+      // "pushed up" / "pushed down" name the two halves of a bar chart: pin them to the plot's top and bottom edge,
+      // and give the bars' value labels enough room that they never run into them
+      var CORNER = /^pushed (up|down)$/;
+      var values = (a.texts || []).filter(function (t) { return t.ref === "data" && !CORNER.test(t.text) && !(narrow && t.size < 7.5); });
+      if (a.yscale !== "log" && ya.range && values.length && (a.texts || []).some(function (t) { return CORNER.test(t.text); })) {
+        var vmax = Math.max.apply(null, values.map(function (t) { return t.y; })), vmin = Math.min.apply(null, values.map(function (t) { return t.y; }));
+        var lo = ya.range[0], hi = ya.range[1], ROOM = 0.18;
+        for (var pass = 0; pass < 2; pass++) {
+          if ((vmax - lo) / (hi - lo) > 1 - ROOM) hi = lo + (vmax - lo) / (1 - ROOM);
+          if ((vmin - lo) / (hi - lo) < ROOM) lo = (vmin - ROOM * hi) / (1 - ROOM);
+        }
+        ya.range = [lo, hi];
+      }
+
       (a.texts || []).forEach(function (t) {
         if (narrow && t.size < 7.5) return;        // phones: per-bar value labels would collide (hover shows them)
         var data_ = t.ref === "data";
+        var corner = data_ && CORNER.exec(t.text);
+        if (corner) {
+          annotations.push({ text: t.text, xref: xr, yref: yr + " domain", x: t.x, y: corner[1] === "up" ? 1 : 0,
+                             xanchor: "left", yanchor: corner[1] === "up" ? "top" : "bottom", yshift: corner[1] === "up" ? -2 : 2,
+                             showarrow: false, font: { size: MIN_TEXT, color: th.muted } });
+          return;
+        }
         annotations.push({ text: (t.bold ? "<b>" : "") + t.text.replace(/\n/g, "<br>") + (t.bold ? "</b>" : ""),
                            xref: data_ ? xr : xr + " domain", yref: data_ ? yr : yr + " domain",
                            x: a.xscale === "log" && data_ ? Math.log10(t.x) : t.x,
@@ -270,7 +292,7 @@
                            showarrow: false, textangle: -(t.rotation || 0),
                            xanchor: t.ha === "center" ? "center" : t.ha === "right" ? "right" : "left",
                            yanchor: t.va === "top" ? "top" : t.va === "center" ? "middle" : "bottom",
-                           font: { size: Math.max(9, t.size * 1.25), color: isGray(t.color) ? th.muted : col(t.color) } });
+                           font: { size: Math.max(MIN_TEXT, t.size * 1.25), color: isGray(t.color) ? th.muted : col(t.color) } });
       });
       if (hasBandLine) replay = true;
       // one panel of named lines (and room for it): label each line at its end instead of a legend
@@ -308,7 +330,17 @@
     if (replay) layout.meta.replay = true;
     if (narrow) {                               // phones: the legend gets its own rows under the x-axis title
       layout.legend.yref = "container"; layout.legend.y = 0; layout.legend.yanchor = "bottom";
-      layout.margin.b = showLegend ? 132 : 56; layout.margin.l = 52; layout.margin.r = 8;
+      // the legend's rows: entries packed into the phone's width (~330 px), about 7 px a character plus the swatch
+      var rowsN = 0, used = Infinity;
+      data.forEach(function (d) {
+        if (!d.showlegend) return;
+        var w = visibleLength(String(d.name || "")) * 7 + 44;
+        if (used + w > 330) { rowsN++; used = w; } else used += w;
+      });
+      var twoLine = ax.some(function (a) { return (a.xticks || []).some(function (x) { return /\n|<br>/.test(String(x[1] || "")); }); });
+      var hasX = ax.some(function (a) { return a.xlabel; });
+      layout.margin.b = showLegend ? 34 + (twoLine ? 16 : 0) + (hasX ? 24 : 0) + 26 * rowsN : 56;
+      layout.margin.l = 52; layout.margin.r = 8;
     }
     if (stacked) layout.height = stackPx + layout.margin.t + layout.margin.b;
     return colorPolicies({ data: data, layout: layout }, isDark);
@@ -341,8 +373,11 @@
     return out;
   }
 
+  // the page scrolls over the charts and nothing zooms, so no Plotly toolbar
+  var CONFIG = { responsive: true, displaylogo: false, scrollZoom: false, displayModeBar: false };
+
   if (typeof module === "object" && module.exports) {
-    module.exports = { toPlotly: toPlotly, startState: startState, revealFrame: revealFrame, paletteFor: paletteFor, endLabels: endLabels };
+    module.exports = { toPlotly: toPlotly, startState: startState, revealFrame: revealFrame, paletteFor: paletteFor, endLabels: endLabels, CONFIG: CONFIG };
     return;
   }
 
@@ -369,10 +404,6 @@
   function dark() { return html.getAttribute("data-theme") === "dark"; }
 
   var charts = [];
-  var CONFIG = { responsive: true, displaylogo: false, scrollZoom: false,
-                 // the page scrolls over the charts, so no zoom/pan tools: only "download as PNG" and "reset"
-                 modeBarButtons: [["toImage", "resetScale2d"]],
-                 toImageButtonOptions: { format: "png", scale: 2 } };
 
   function narrow(el) { return (el.clientWidth || 720) < 560; }
   function heightFor(box, spec, meta, layout) {
@@ -402,6 +433,16 @@
     });
   }
 
+  // hold the chart's final height from the start, so the page does not jump when Plotly replaces the picture
+  function reserve(entry) {
+    try {
+      var fig = toPlotly(entry.spec, { dark: dark(), narrow: narrow(entry.el) });
+      entry.reserved = heightFor(entry.el, entry.spec, fig.layout.meta, fig.layout);
+      entry.el.style.setProperty("--chart-h", entry.reserved + "px");
+      entry.el.classList.add("chart-reserved");
+    } catch (e) { /* the picture keeps its own size */ }
+  }
+
   function draw(entry) {
     if (entry.drawn) return;
     entry.drawn = true;
@@ -412,6 +453,7 @@
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", (entry.img && entry.img.alt) || "Interactive plot");
       entry.el.insertBefore(box, entry.el.firstChild);
+      entry.el.classList.add("chart-drawing");             // the picture goes as the chart comes: one swap, no jump
       fig.layout.height = heightFor(entry.el, entry.spec, fig.layout.meta, fig.layout);
       box.style.height = fig.layout.height + "px";   // responsive Plotly sizes itself to its container
       var initial = reduceMotion ? fig.data : startState(fig.data);
@@ -424,7 +466,7 @@
       });
     }).catch(function (e) {
       if (root.console) root.console.warn("chart shown as a picture instead (could not draw it):", e);
-      entry.el.classList.remove("chart-ready");             // keep the PNG
+      entry.el.classList.remove("chart-ready", "chart-drawing", "chart-reserved");   // keep the PNG
       var box = entry.el.querySelector(".chart-box");
       if (box) box.remove();
     });
@@ -467,7 +509,8 @@
     Array.prototype.forEach.call(figs, function (el) {
       var node = el.querySelector("script.chart-spec");
       try { charts.push({ el: el, img: el.querySelector("img"), spec: JSON.parse(node.textContent), drawn: false }); }
-      catch (e) { /* keep the PNG */ }
+      catch (e) { return; /* keep the PNG */ }
+      reserve(charts[charts.length - 1]);
     });
     if (!("IntersectionObserver" in root)) { charts.forEach(draw); return; }
     var io = new IntersectionObserver(function (entries) {

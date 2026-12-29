@@ -37,7 +37,11 @@ def notebook_anchors(nb):
 def test_outline_links_every_section_in_order(site):
     nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
     toc = [a["href"][1:] for a in site.select("nav.toc a[href^='#']")]
-    assert outline_links(nb) == toc
+    intro = [a["href"][1:] for a in site.select("nav.toc .toc-part:first-child a[href^='#']")]
+    assert intro and site.select_one("nav.toc .toc-part:first-child > a").get_text(strip=True) == "Introduction"
+    # the Introduction group is in the sidebar only; the notebook's outline starts at Part 0
+    assert outline_links(nb) == toc[len(intro):]
+    assert not set(intro) & set(outline_links(nb))
 
 
 def test_every_outline_link_resolves_on_the_site_and_in_the_notebook(site):
@@ -45,7 +49,9 @@ def test_every_outline_link_resolves_on_the_site_and_in_the_notebook(site):
     anchors, ids = set(notebook_anchors(nb)), {el["id"] for el in site.find_all(id=True)}
     for target in outline_links(nb):
         assert target in anchors, f"{target}: no <a id> in the notebook (Jupyter)"
-        assert site.find(id=target) is not None and site.find(id=target).name in ("h1", "h2"), target
+        h = site.find(id=target)
+        intro = h is not None and h.name == "h3" and h.find_parent(class_="outline-intro") is not None
+        assert h is not None and (h.name in ("h1", "h2") or intro), target   # intro: its ### headings
     for a in re.findall(r"\]\(#([\w-]+)\)", "".join(text(c) for c in nb["cells"] if c["cell_type"] == "markdown")):
         assert a in anchors and a in ids, f"#{a} does not resolve in both"
 
