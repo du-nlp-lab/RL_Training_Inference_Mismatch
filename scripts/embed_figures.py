@@ -5,7 +5,7 @@ What it does:
   * an equation figure in a markdown cell, written while editing as  ![Title](figures/png/NN_name.png)
     (or an older  ![Title](attachment:NN_name.png)), becomes
         <div align="center"><img src="FIGURE_URL/NN_name.png" width="W" alt="Title"></div>
-    FIGURE_URL is site.yaml `figure_url` (the PNGs on GitHub); W is the width the figure has on the website.
+    FIGURE_URL is site.yaml `figure_url` (the PNGs on GitHub); W is its LaTeX size times `notebook_figure_scale`.
     Why: Colab shows no cell attachments, and GitHub shows a 200-dpi PNG at twice its size, on the left.
   * the intro's plot picture (impact_gap) is written from the output of the cell tagged hero-chart to
     figures/plots/impact_gap.png and loaded from site.yaml `plot_url` the same way;
@@ -63,7 +63,8 @@ def main() -> int:
     cfg = config()
     path = ROOT / cfg.get("notebook", "training_inference_mismatch.ipynb")
     nb = json.loads(path.read_text(encoding="utf-8"))
-    scale = float((cfg.get("page") or {}).get("figure_scale", 1.0))
+    page = cfg.get("page") or {}
+    scale = float(page.get("notebook_figure_scale", page.get("figure_scale", 1.0)))
     fig_url, plot_url = cfg["figure_url"], cfg["plot_url"]
     changed, problems = 0, []
 

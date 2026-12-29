@@ -27,6 +27,7 @@ page:
   toc_levels: [1, 2]          # heading levels in the side table of contents (1 = parts, 2 = sections)
   number_figures: true        # "Figure 1.", "Figure 2.", ... under the equation figures
   figure_scale: 1.3           # equation figure size relative to their LaTeX size (1.0 = natural size; capped at the column width)
+  notebook_figure_scale: 1.1  # the same, in the notebook on GitHub / in Colab (scripts/embed_figures.py)
   figure_note: ""             # small label on every equation figure ("" = none)
   collapse_code_over: 40      # code cells longer than this many lines start folded (0 = never)
   show_code: true             # initial state of the "Code" toggle in the header

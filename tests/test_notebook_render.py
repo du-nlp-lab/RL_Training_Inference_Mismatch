@@ -26,7 +26,11 @@ def png_width(path: Path) -> int:
     return struct.unpack(">I", path.read_bytes()[16:20])[0]
 
 
-def test_equation_figures_load_from_the_repo_centred_at_their_website_size():
+def test_the_notebook_figures_are_a_little_smaller_than_on_the_website():
+    assert 1.0 <= CFG["page"]["notebook_figure_scale"] < CFG["page"]["figure_scale"]
+
+
+def test_equation_figures_load_from_the_repo_centred_at_their_notebook_size():
     import build_figures
     base = CFG["figure_url"]
     seen = 0
@@ -42,7 +46,7 @@ def test_equation_figures_load_from_the_repo_centred_at_their_website_size():
             name = src[len(base):]
             png = ROOT / "figures" / "png" / name
             assert png.is_file(), src
-            want = round(png_width(png) * 96 / build_figures.PNG_DPI * CFG["page"]["figure_scale"])
+            want = round(png_width(png) * 96 / build_figures.PNG_DPI * CFG["page"]["notebook_figure_scale"])
             assert int(width) == want, (name, width, want)
             seen += 1
     assert seen >= 25, seen
