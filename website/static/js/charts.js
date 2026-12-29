@@ -5,8 +5,8 @@
   "use strict";
 
   var THEMES = {
-    light: { text: "#334155", muted: "#64748b", grid: "rgba(15, 42, 74, 0.07)", axis: "#cbd5e1", hoverbg: "#ffffff", hoverborder: "#e2e8f0" },
-    dark: { text: "#dbe3ee", muted: "#94a3b8", grid: "rgba(148, 163, 184, 0.12)", axis: "#334155", hoverbg: "#111c31", hoverborder: "#24324a" },
+    light: { text: "#333333", muted: "#6b6b6b", grid: "rgba(0, 0, 0, 0.07)", axis: "#cccccc", hoverbg: "#ffffff", hoverborder: "#e2e2e2" },
+    dark: { text: "#dedede", muted: "#a0a0a0", grid: "rgba(160, 160, 160, 0.12)", axis: "#4a4a4a", hoverbg: "#1e1e1e", hoverborder: "#363636" },
   };
   // The notebook's colours (COLORS in its plotting cell) are the light theme's; this maps each one to its dark step.
   // Blue and orange mean only the trainer and the sampler, gray and black "no mismatch", red "mismatch, not fixed";
@@ -199,7 +199,7 @@
       (a.lines || []).forEach(function (l) {
         if (l.ref === "data") {
           var c = isGray(l.color) ? th.muted : col(l.color);
-          var marker = l.marker ? { symbol: l.marker, size: 8, color: c, line: { color: isDark ? "#111c31" : "#fff", width: 2 } } : undefined;
+          var marker = l.marker ? { symbol: l.marker, size: 8, color: c, line: { color: isDark ? "#1e1e1e" : "#fff", width: 2 } } : undefined;
           var band = bands[l.color], sd = null;
           if (band && l.x.length > 2) {
             sd = l.x.map(function (x) { return band[x] ? (band[x][1] - band[x][0]) / 2 : null; });
