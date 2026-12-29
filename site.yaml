@@ -29,7 +29,7 @@ page:
   figure_scale: 1.3           # equation figure size relative to their LaTeX size (1.0 = natural size; capped at the column width)
   notebook_figure_scale: 1.1  # the same, in the notebook on GitHub / in Colab (scripts/embed_figures.py)
   figure_note: ""             # small label on every equation figure ("" = none)
-  collapse_code_over: 40      # code cells longer than this many lines start folded (0 = never)
+  collapse_code_over: 12      # longer code cells start folded (0 = never); tags decide by importance: show-input keeps core code open, hide-input folds short plots
   show_code: true             # initial state of the "Code" toggle in the header
   max_output_lines: 60        # longer text outputs are folded
 
